@@ -92,3 +92,91 @@
 
 6. **퇴장 및 반납**
    - 빈 카트는 다시 **자율주행으로 카트 보관소(충전소)로 복귀**한다.
+
+# 2026-01-15
+# 📝 TIL: UWB 추종 로봇 연구 & ROS 2 자율주행 실습
+
+**📅 날짜:** 2026. 01. 15
+**🏷️ 태그:** #ROS2 #Humble #Nav2 #Gazebo #UWB #YOLO #Flask #Project
+
+## 1. UWB 하드웨어 및 시스템 설계 (연구 단계)
+
+### Q. SmartTag2 3개로 실내 GPS를 구현할 수 있는가?
+* **배운 점:** 이론적으로 삼변측량 원리를 통해 가능하지만, 현실적인 제약이 있음.
+    * **제약:** Samsung SmartThings API가 비공개라 개발자가 Raw Data(거리, 각도)를 직접 뽑아 쓰기 매우 어려움.
+* **대안 (Standard):** **ESP32 + DWM3000** 모듈 사용.
+    * **DWM1000:** 거리(Distance)만 측정 가능. 위치를 특정하려면 앵커 3개 이상 필요.
+    * **DWM3000:** 안테나 2개로 위상차(PDoA)를 계산하여 **거리 + 방위각(AoA)** 측정 가능. (앵커 1개로도 추종 로봇 구현 가능).
+
+### Q. 로봇은 키(Tag)를 어떻게 따라가는가? (좌표 변환)
+* **배운 점:** UWB 센서는 **"로봇 기준의 상대 위치"**(예: 내 앞 2m, 오른쪽 30도)를 제공함.
+* **핵심 로직:** 로봇이 자율주행(Nav2)을 하려면 이를 **"지도(Map) 기준의 절대 좌표"**로 변환해야 함.
+> $$Target\_X = Robot\_X + (Distance \times \cos(Robot\_Theta + AoA))$$
+
+---
+
+## 2. Flask (Python 웹 서버)
+
+### Q. 실행할 때마다 환경변수(`set FLASK_APP...`) 설정이 번거로움.
+* **배운 점:** 파일명이 `app.py`가 아니더라도 강제로 실행하는 간편한 방법이 존재함.
+    1. **CLI 옵션 사용 (추천 ⭐):** ```bash
+       flask --app <파일이름> run
+       ```
+    2. **Python 실행:** 코드 하단에 `if __name__ == '__main__': app.run()` 추가 후 `python <파일이름>.py` 실행.
+
+---
+
+## 3. ROS 2 시뮬레이션 & SLAM (지도 그리기)
+
+### Q. 하드웨어는 LiDAR인데 왜 RViz에서는 `LaserScan`인가?
+* **배운 점:** 2D LiDAR 센서가 전송하는 데이터의 ROS 표준 메시지 타입 이름이 **`LaserScan`**임.
+* **필수 체크:** RViz에서 정상적으로 데이터를 확인하려면:
+    * **Fixed Frame** 설정 확인 (`map` 또는 `odom`).
+    * **TF (좌표 변환)** 토픽 추가.
+    * **LaserScan** 토픽(`/scan`) 추가.
+
+### Q. 지도 저장 명령어 (`mkdir` 포함)
+* **배운 점:** 저장할 폴더를 먼저 생성하고(`-p` 옵션), `map_saver` 노드를 실행해야 함.
+    ```bash
+    # 폴더 생성
+    mkdir -p ~/articubot_ws/src/articubot_one/maps
+    
+    # 맵 저장 실행
+    ros2 run nav2_map_server map_saver_cli -f my_map
+    ```
+
+---
+
+## 4. ROS 2 Nav2 (자율주행)
+
+### Q. `apt install` 시 `Could not get lock` 에러 발생
+* **원인:** 리눅스 패키지 매니저는 중복 실행이 불가능함. 백그라운드에서 업데이트가 돌고 있거나 비정상 종료된 경우 발생.
+* **해결:**
+    ```bash
+    sudo kill -9 <PID>             # 범인 프로세스 종료
+    sudo rm /var/lib/dpkg/lock* # 잠금 파일 삭제
+    sudo dpkg --configure -a       # 패키지 설정 복구
+    ```
+
+### Q. Nav2 실행 시 `Activating...` 로그가 계속 뜸
+* **배운 점:** 에러가 아님. Nav2의 생명주기(Lifecycle) 노드들이 순차적으로 깨어나 **준비 완료(Active)** 상태가 되는 정상적인 과정임.
+
+### Q. 자율주행 시키는 순서 (RViz 조작)
+1.  **2D Pose Estimate:** "로봇, 너 지금 지도상 여기(실제 위치)에 있어." (초기 위치 추정)
+2.  **Nav2 Goal:** "로봇, 저기(목표 지점)로 이동해." (경로 생성 및 주행 시작)
+
+---
+
+## 5. 🚀 프로젝트 방향 전환 (Pivot)
+
+### 결정 사항
+* **UWB 하드웨어 구현의 복잡성 및 SmartTag2 연동 불가 문제로 인해 추종 방식을 변경함.**
+* **변경 전:** UWB (DWM3000) 기반 태그 추적.
+* **변경 후:** **YOLO (Vision AI) 기반 사람 인식 및 추종.**
+
+### 변경 후 로직 (Plan)
+1.  **Sensor:** 카메라 (Webcam or CSI Camera).
+2.  **Processing:** Jetson Orin Nano (GPU)에서 `YOLOv8` 구동.
+3.  **Algorithm:** * `Person` 객체 감지.
+    * Bounding Box의 중심점($x$) 좌표로 **조향(회전)** 결정.
+    * Bounding Box의 크기(또는 Depth 센서)로 **거리(전진/후진)** 결정.
