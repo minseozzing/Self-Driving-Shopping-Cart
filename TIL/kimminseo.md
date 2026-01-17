@@ -180,3 +180,24 @@
 3.  **Algorithm:** * `Person` 객체 감지.
     * Bounding Box의 중심점($x$) 좌표로 **조향(회전)** 결정.
     * Bounding Box의 크기(또는 Depth 센서)로 **거리(전진/후진)** 결정.
+
+# 2026-01-16
+## 🎨 Design & Data
+### 웹 디자인 및 데이터 수집
+* **Figma 활용 웹 디자인:** 프로젝트 웹 프론트엔드 UI/UX 초안 디자인 작업 진행.
+* **데이터셋 구축:** 상품 목록 페이지에 활용할 상품 이미지 데이터 수집 및 정리.
+
+## 🛠 Tech Stack & Environment
+### 개발 환경 설정 및 아키텍처 학습
+* **기술 스택 설치:**
+    * **Frontend:** Vue.js
+    * **Backend:** Flask
+    * **Database:** MySQL
+* **데이터 흐름(Data Flow) 및 연동 구조 학습:**
+    * Vue(Client) ↔ Flask(Server) 간의 API 통신 구조 이해.
+    * Flask ↔ MySQL 간의 데이터베이스 연결(Connection) 및 쿼리 동작 원리 파악.
+    * 전체적인 웹 어플리케이션의 데이터 동작 방식(Request/Response cycle) 정리.
+
+## 📝 Retrospective
+* 프론트엔드부터 백엔드, DB까지 이어지는 전체적인 데이터 흐름을 이해하는 데 집중함.
+* 수집한 이미지 데이터를 실제 DB에 어떻게 적재하고 불러올지 구상 필요.
