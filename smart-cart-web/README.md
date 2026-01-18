@@ -100,7 +100,8 @@ sudo apt install chromium-browser fontconfig -y
 파이썬 가상환경을 생성하고 서버를 백그라운드에서 실행합니다.
 
 ```bash
-cd ~/smart_cart/backend
+cd ~/smart-cart-web/backend
+backend 폴더 bash에서 열기
 
 # 가상환경 생성 및 실행 (필수)
 python3 -m venv venv
