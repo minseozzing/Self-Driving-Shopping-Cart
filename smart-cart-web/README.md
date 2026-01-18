@@ -63,7 +63,7 @@ SMART-CART/
 
 ## 프로젝트 실행 가이드 (AWS + Local)
 
-### 1. 사전 준비 (AWS 리소스)
+### 사전 준비 (AWS 리소스)
 코드를 실행하기 전, AWS 콘솔에서 아래 리소스가 준비되어 있어야 합니다.
 
 1. **RDS (MySQL)**
@@ -77,75 +77,78 @@ SMART-CART/
    - MySQL Workbench나 DBeaver 같은 툴로 AWS RDS에 접속
    - `Smart_Cart_DB.sql` 내용을 실행하여 테이블 생성
 
-### 2. 백엔드 설정 (Flask)
-터미널(backend 폴더)에서 진행:
+## 라즈베리 파이 실행 가이드 (Target Device)
+
+라즈베리 파이(또는 Jetson) 환경에서 키오스크 모드로 프로젝트를 실행하는 방법입니다. 모든 명령어는 **SSH 원격 접속** 상태에서 입력합니다.
+
+### 1. 사전 시스템 설정 (최초 1회)
+
+프로젝트 실행에 필요한 Node.js(v20)와 브라우저를 설치합니다.
 
 ```bash
-cd backend
+# 1. Node.js v20 설치
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt-get install -y nodejs
 
-# 가상환경 생성 및 실행 (선택사항)
-python -m venv venv
-# Windows:
-venv\Scripts\activate
-# Mac/Linux:
+# 2. Chromium 브라우저 및 폰트 설정 설치
+sudo apt update
+sudo apt install chromium-browser fontconfig -y
+
+```
+
+### 2. 백엔드 설정 (Backend)
+
+파이썬 가상환경을 생성하고 서버를 백그라운드에서 실행합니다.
+
+```bash
+cd ~/smart_cart/backend
+
+# 가상환경 생성 및 실행 (필수)
+python3 -m venv venv
 source venv/bin/activate
 
 # 라이브러리 설치
 pip install -r requirements.txt
+
+# ⚠️ .env 설정 확인
+# vi .env 또는 nano .env 명령어로 AWS 키와 DB 정보가 정확한지 확인하세요.
+
+# 서버 백그라운드 실행 (로그는 flask.log에 저장)
+nohup python run.py > flask.log 2>&1 &
+
 ```
 
-**환경 변수 설정 (`backend/.env`)**
-파일을 열고 실제 AWS 정보로 값을 변경하세요.
-```ini
-DATABASE_URL=mysql+pymysql://<아이디>:<비밀번호>@<RDS엔드포인트주소>:3306/SMART_CART
+### 3. 프론트엔드 설정 (Frontend)
 
-AWS_ACCESS_KEY_ID=<S3_ACCESS_KEY>
-AWS_SECRET_ACCESS_KEY=<S3_SECRET_KEY>
-AWS_REGION=ap-northeast-2
-AWS_BUCKET_NAME=<버킷이름>
-```
-
-**서버 실행**
-
-  첫 번째 터미널에서 아래 명령어들을 순서대로 입력하세요.
-
-  1. 폴더 이동
-   1 cd backend 폴더 경로
-
-  2. 가상환경 생성 및 실행
-   1 python -m venv venv
-   2 .\venv\Scripts\activate
-  (성공 시 프롬프트 왼쪽에 `(venv)`라고 뜹니다)
-
-  3. 라이브러리 설치
-
-   1 pip install -r requirements.txt
-
-  4. ⚠️ 중요: AWS 접속 정보 입력
-  실제 작동 테스트를 위해서는 backend 폴더 안의 .env 파일을 수정해야 합니다.
-   1 notepad .env
-  메모장이 열리면, 가지고 계신 AWS RDS 엔드포인트와 S3 키를 입력하고 저장해주세요.
-  (정보가 아직 없다면 일단 저장하지 않고 닫아도 서버는 켜지지만, DB 관련 기능은 에러가 납니다.)
-
-  5. 서버 켜기
-
-   python run.py
-  > 성공 확인: Running on http://0.0.0.0:5000 메시지가 뜨면 성공입니다. (이 창은 끄지 마세요)
-
-### 3. 프론트엔드 설정 (Vue 3)
-새로운 터미널(frontend 폴더)에서 진행:
+Vue 의존성을 설치하고 서버를 백그라운드에서 실행합니다.
 
 ```bash
-cd frontend
+cd ~/smart_cart/frontend
 
 # 의존성 설치
 npm install
 
-# 개발 서버 실행
-npm run dev
+# 서버 백그라운드 실행 (로그는 vue.log에 저장)
+nohup npm run dev > vue.log 2>&1 &
+
 ```
 
-### 4. 접속 확인
-브라우저에서 `http://localhost:5173` 접속
-- 상단 메뉴 이동 확인 (라우팅 테스트)
-- 백엔드 에러 로그가 없으면 AWS DB 연결 성공
+### 4. 키오스크 화면 띄우기 (Display)
+
+서버가 실행된 후, 라즈베리 파이 모니터에 전체 화면으로 웹사이트를 띄웁니다.
+
+```bash
+# 디스플레이 권한 설정 및 키오스크 모드 실행
+export DISPLAY=:0 && chromium --kiosk --password-store=basic http://localhost:5173
+
+```
+
+### 5. 종료 및 재실행 (Maintenance)
+
+실행 중인 서버를 종료하려면 다음 명령어를 사용합니다.
+
+```bash
+# 백엔드(Python)와 프론트엔드(Node) 프로세스 강제 종료
+pkill -f python
+pkill -f node
+pkill -f chromium
