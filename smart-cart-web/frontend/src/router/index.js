@@ -6,6 +6,7 @@ import GuideView from '../views/GuideView.vue'
 import FinishShopView from '../views/FinishShopView.vue'
 import PaymentView from '../views/PaymentView.vue'
 import LoginView from '../views/LoginView.vue'
+import ThanksView from '../views/ThanksView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -44,6 +45,11 @@ const router = createRouter({
       path: '/payment',
       name: 'payment',
       component: PaymentView
+    },
+    {
+      path: '/thanks',
+      name: 'thanks',
+      component: ThanksView
     }
   ]
 })
