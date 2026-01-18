@@ -1,10 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
-import LoginView from '../views/LoginView.vue'
 import ProductListView from '../views/ProductListView.vue'
 import CartView from '../views/CartView.vue'
 import GuideView from '../views/GuideView.vue'
 import FinishShopView from '../views/FinishShopView.vue'
+import PaymentView from '../views/PaymentView.vue'
+import LoginView from '../views/LoginView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -38,6 +39,11 @@ const router = createRouter({
       path: '/finish',
       name: 'finish',
       component: FinishShopView
+    },
+    {
+      path: '/payment',
+      name: 'payment',
+      component: PaymentView
     }
   ]
 })

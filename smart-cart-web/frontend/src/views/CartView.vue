@@ -146,7 +146,9 @@ const totalPrice = computed(() => {
 const formatPrice = (price) => price.toLocaleString();
 
 const goBack = () => router.go(-1);
-const goToPayment = () => router.push('/finish');
+const goToPayment = () => {
+  router.push('/payment'); // 결제 페이지로 이동
+};
 const goToGuide = () => router.push('/guide');
 const goToProducts = () => router.push('/products');
 </script>
