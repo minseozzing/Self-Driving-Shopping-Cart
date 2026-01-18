@@ -1,10 +1,5 @@
 ## 스마트 카트 Kiosk 웹 폴더 구조
-
-<<<<<<< HEAD
-```
-=======
 ```text
->>>>>>> 09ecc5b59fb718b504b22740f182d26102480fd9
 SMART-CART/
 ├── backend/                        # [Server] Flask API + AWS + DB
 │   ├── app/
