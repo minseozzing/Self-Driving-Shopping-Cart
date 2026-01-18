@@ -1,6 +1,279 @@
 <template>
-  <div class="products">
-    <h1>Product List</h1>
-    <p>Browse our products here.</p>
-  </div>
+  <v-app class="kiosk-app">
+    <div class="d-flex flex-column fill-height bg-grey-lighten-5">
+      
+      <header class="d-flex align-center px-6 py-2 bg-white elevation-1 z-index-10" style="height: 13vh; flex-shrink: 0;">
+        <div class="font-weight-bold mr-4 text-no-wrap" style="font-size: 3.5vh; min-width: 10vw;">
+          마트 이름
+        </div>
+
+        <div class="d-flex flex-grow-1 align-center mx-2" style="max-width: 70vw;">
+          <div class="position-relative flex-grow-1">
+            <v-text-field
+              v-model="searchQuery"
+              placeholder="상품 이름을 입력하세요"
+              variant="solo"
+              bg-color="#F3F4F6"
+              flat
+              hide-details
+              rounded="xl"
+              class="search-input"
+              prepend-inner-icon="mdi-magnify"
+              density="compact"
+              style="font-size: 2.2vh;" 
+            >
+            </v-text-field>
+          </div>
+          <v-btn
+            color="#111827"
+            class="ml-2 text-white font-weight-bold rounded-xl"
+            style="height: 6vh; width: 9vw; font-size: 2vh;"
+            elevation="0"
+          >
+            검색
+          </v-btn>
+        </div>
+
+        <div class="d-flex flex-column align-center ml-auto cursor-pointer" @click="goToCart">
+          <v-badge :content="cartCount" color="red" offset-x="6" offset-y="6">
+            <v-icon style="font-size: 4vh;" color="#111827">mdi-cart-outline</v-icon>
+          </v-badge>
+          <span class="font-weight-bold mt-1" style="font-size: 1.5vh;">장바구니</span>
+        </div>
+      </header>
+
+      <div class="d-flex flex-grow-1 overflow-hidden">
+        
+        <aside class="bg-white border-e d-flex flex-column pa-3 overflow-y-auto hide-scrollbar" style="width: 22vw; flex-shrink: 0;">
+          <v-list bg-color="transparent" class="d-flex flex-column w-100" density="compact">
+            <v-list-item
+              v-for="cat in categories"
+              :key="cat.id"
+              :value="cat.id"
+              rounded="xl"
+              class="mb-2"
+              style="min-height: 6vh;"
+              :class="selectedCategory === cat.id ? 'bg-grey-darken-4 text-white' : 'text-grey-darken-1'"
+              @click="filterByCategory(cat.id)"
+            >
+              <v-list-item-title class="font-weight-bold ml-1 text-center" style="font-size: 2vh;">
+                {{ cat.name }}
+              </v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </aside>
+
+        <main class="flex-grow-1 bg-grey-lighten-4 pa-4 overflow-y-auto hide-scrollbar">
+          <div class="mx-auto d-flex flex-column" style="gap: 1.5vh;">
+            
+            <v-card
+              v-for="product in filteredProducts"
+              :key="product.id"
+              flat
+              class="d-flex align-center pa-3 rounded-xl border"
+              style="height: 18vh;" 
+            >
+              <v-img
+                :src="getImageUrl(product)"
+                cover
+                class="rounded-lg bg-grey-lighten-2 mr-4 flex-grow-0"
+                style="width: 12vh; height: 12vh;"
+              >
+                <template v-slot:placeholder>
+                  <div class="d-flex align-center justify-center fill-height">
+                    <v-icon color="grey" style="font-size: 4vh;">mdi-image</v-icon>
+                  </div>
+                </template>
+              </v-img>
+
+              <div class="d-flex flex-column flex-grow-1 justify-center">
+                <span class="font-weight-bold mb-1" style="font-size: 2.5vh;">{{ product.name }}</span>
+                <span class="text-grey-darken-1" style="font-size: 2vh;">가격: {{ formatPrice(product.price) }}</span>
+              </div>
+
+              <v-btn
+                icon
+                color="#111827"
+                class="text-white"
+                style="width: 6vh; height: 6vh;"
+                elevation="0"
+                @click="moveRobotToProduct(product)"
+              >
+                <v-icon style="font-size: 3vh;">mdi-cart-arrow-down</v-icon>
+              </v-btn>
+            </v-card>
+
+            <div v-if="filteredProducts.length === 0" class="text-center py-10 text-grey">
+              <v-icon style="font-size: 8vh;" class="mb-2">mdi-store-search-outline</v-icon>
+              <div style="font-size: 2.5vh;">검색된 상품이 없습니다.</div>
+            </div>
+
+          </div>
+        </main>
+
+        <aside class="bg-white border-s d-flex flex-column pa-4 overflow-y-auto hide-scrollbar position-relative" style="width: 28vw; flex-shrink: 0;">
+          <div class="font-weight-bold d-flex align-center mb-4" style="font-size: 2.2vh;">
+            <v-icon color="blue" class="mr-2" style="font-size: 3vh;">mdi-auto-awesome</v-icon>
+            AI 추천 상품
+          </div>
+
+          <v-card class="rounded-xl border elevation-0 mb-4 overflow-hidden d-flex flex-column" style="border-color: #E5E7EB !important; flex-grow: 1; max-height: 50vh;">
+             <div class="d-flex align-center justify-center" style="height: 20vh; background-color: #EFF6FF;">
+                <v-icon style="font-size: 8vh;" color="#9CA3AF">mdi-package-variant</v-icon>
+             </div>
+             
+             <div class="pa-3 bg-white d-flex flex-column flex-grow-1 justify-space-between">
+                <div>
+                  <div class="font-weight-bold mb-1" style="font-size: 2.2vh;">{{ aiRecommendation.name }}</div>
+                  <div class="text-blue font-weight-bold mb-2" style="font-size: 2.8vh;">{{ formatPrice(aiRecommendation.price) }}</div>
+                </div>
+                
+                <v-btn
+                  block
+                  color="#F3F4F6"
+                  class="text-black font-weight-bold rounded-lg"
+                  style="height: 7vh; font-size: 2vh;"
+                  elevation="0"
+                  @click="addToCart(aiRecommendation)"
+                >
+                  담으러가기
+                </v-btn>
+             </div>
+          </v-card>
+
+          <v-btn
+            icon
+            class="position-absolute"
+            style="bottom: 2vh; right: 2vh; width: 6vh; height: 6vh; border: 1px solid #E5E7EB;"
+            elevation="2"
+            color="white"
+          >
+             <v-icon style="font-size: 3vh;">mdi-moon-waning-crescent</v-icon>
+          </v-btn>
+        </aside>
+
+      </div>
+
+      <footer class="bg-white px-6 py-2 border-t d-flex gap-3 z-index-10" style="height: 13vh; flex-shrink: 0;">
+        <v-btn
+          variant="outlined"
+          color="grey-darken-1"
+          class="flex-grow-1 rounded-xl font-weight-bold border-opacity-50"
+          style="height: 100%; font-size: 2.5vh;"
+          @click="startFollowMode"
+        >
+          <v-icon start style="font-size: 4vh;" class="mr-2">mdi-human-greeting-variant</v-icon>
+          따라가기 모드
+        </v-btn>
+
+        <v-btn
+          color="#111827"
+          class="flex-grow-1 rounded-xl text-white font-weight-bold"
+          style="height: 100%; font-size: 2.5vh;"
+          elevation="0"
+          @click="finishShopping"
+        >
+          <v-icon start style="font-size: 4vh;" class="mr-2">mdi-logout-variant</v-icon>
+          쇼핑 종료
+        </v-btn>
+      </footer>
+
+    </div>
+  </v-app>
 </template>
+
+<script setup>
+import { ref, computed } from 'vue';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
+
+// 상태 데이터
+const searchQuery = ref('');
+const selectedCategory = ref(0);
+const cartCount = ref(3);
+
+const categories = [
+  { id: 0, name: '전체 보기' },
+  { id: 1, name: '신선 식품' },
+  { id: 2, name: '과일/채소' },
+  { id: 3, name: '정육/계란' },
+  { id: 4, name: '유제품/냉장' },
+  { id: 5, name: '간식/과자' },
+  { id: 6, name: '생활 용품' },
+];
+
+const products = [
+  { id: 1, category_id: 1, name: '무선 헤드폰', price: 199000, image_url: '' },
+  { id: 2, category_id: 1, name: '스마트 워치', price: 249000, image_url: '' },
+  { id: 3, category_id: 4, name: '스포츠 스니커즈', price: 89000, image_url: '' },
+  { id: 4, category_id: 2, name: '유기농 바나나', price: 4900, image_url: '' },
+  { id: 5, category_id: 4, name: '신선한 우유 1L', price: 2800, image_url: '' },
+  { id: 6, category_id: 6, name: '크리넥스 휴지', price: 18000, image_url: '' },
+];
+
+const aiRecommendation = ref({
+  id: 99,
+  name: '연관 추천 상품 1',
+  price: 12500,
+  image_url: ''
+});
+
+// 기능 로직
+const filteredProducts = computed(() => {
+  return products.filter(product => {
+    const categoryMatch = selectedCategory.value === 0 || product.category_id === selectedCategory.value;
+    const searchMatch = product.name.includes(searchQuery.value);
+    return categoryMatch && searchMatch;
+  });
+});
+
+const formatPrice = (price) => {
+  return new Intl.NumberFormat('ko-KR').format(price) + '원';
+};
+
+const getImageUrl = (product) => {
+  return ''; 
+};
+
+const filterByCategory = (id) => {
+  selectedCategory.value = id;
+};
+
+const goToCart = () => router.push({ name: 'cart' });
+const moveRobotToProduct = (product) => {
+  alert(`${product.name} 담기 완료!`);
+  cartCount.value++;
+};
+const addToCart = (product) => {
+  cartCount.value++;
+};
+const startFollowMode = () => router.push({ name: 'guide' });
+const finishShopping = () => router.push({ name: 'finish' });
+</script>
+
+<style scoped>
+.kiosk-app {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+  /* 모바일/태블릿 드래그 방지 및 선택 방지 */
+  user-select: none; 
+}
+
+/* 스크롤바 숨김 */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+/* 검색창 내부 패딩 및 폰트 사이즈 강제 조정 */
+:deep(.v-field__input) {
+  min-height: 6vh !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  display: flex;
+  align-items: center;
+}
+</style>
