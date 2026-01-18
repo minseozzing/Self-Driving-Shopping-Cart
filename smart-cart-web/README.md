@@ -1,5 +1,6 @@
 ## 스마트 카트 Kiosk 웹 폴더 구조
 
+```text
 SMART-CART/
 ├── backend/                        # [Server] Flask API + AWS + DB
 │   ├── app/
@@ -56,6 +57,7 @@ SMART-CART/
     ├── .env                        # Vue 환경변수 (API 서버 주소 등)
     ├── vite.config.js              # Vite 빌드 설정
     └── package.json
+```
 
 ---
 
