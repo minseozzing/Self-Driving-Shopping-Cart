@@ -107,6 +107,9 @@ backend 폴더 bash에서 열기
 python3 -m venv venv
 source venv/bin/activate
 
+# 윈도우 환경이면 
+source venv/Scripts/activate
+
 # 라이브러리 설치
 pip install -r requirements.txt
 
@@ -127,6 +130,8 @@ cd ~/smart_cart/frontend
 
 # 의존성 설치
 npm install
+npm install vuetify @mdi/font
+npm install socket.io-client
 
 # 서버 백그라운드 실행 (로그는 vue.log에 저장)
 nohup npm run dev > vue.log 2>&1 &
