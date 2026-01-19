@@ -21,30 +21,24 @@
         </v-card>
       </div>
 
-      <footer class="bg-white px-6 py-4 border-t d-flex gap-4 z-index-10" style="height: 15vh; flex-shrink: 0;">
-        
-        <v-btn
-          variant="outlined"
-          color="grey-darken-4"
-          class="flex-grow-1 rounded-xl font-weight-bold border-opacity-50 bg-white"
-          style="height: 100%; font-size: 3vh; border: 2px solid #E5E7EB;"
-          @click="goToProductList"
-        >
-          <v-icon start style="font-size: 4vh;" class="mr-2">mdi-magnify</v-icon>
-          상품 검색
-        </v-btn>
+      <footer class="footer-section">
+        <div class="footer-container">
+          <v-btn class="footer-btn-follow" variant="outlined" @click="goToProductList">
+            <div class="footer-btn-content">
+              <div class="footer-icon-wrapper">
+                <v-img :src="iconToList" alt="Search" class="footer-icon-follow"></v-img>
+              </div>
+              <div class="footer-text-follow">상품 검색</div>
+            </div>
+          </v-btn>
 
-        <v-btn
-          color="#111827"
-          class="flex-grow-1 rounded-xl text-white font-weight-bold"
-          style="height: 100%; font-size: 3vh;"
-          elevation="0"
-          @click="stopFollowing"
-        >
-          <v-icon start style="font-size: 4vh;" class="mr-2">mdi-exit-to-app</v-icon>
-          따라가기 종료
-        </v-btn>
-
+          <v-btn class="footer-btn-list" @click="stopFollowing">
+            <div class="footer-btn-content">
+              <v-img :src="iconFinish" alt="Stop" class="footer-icon-list"></v-img>
+              <div class="footer-text-list">따라가기 종료</div>
+            </div>
+          </v-btn>
+        </div>
       </footer>
     </div>
   </v-app>
@@ -55,6 +49,10 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 // npm install socket.io-client 필요
 import { io } from "socket.io-client"; 
+
+// Icon Imports
+import iconToList from '@/assets/ToList.png';
+import iconFinish from '@/assets/finish.png';
 
 const router = useRouter();
 
@@ -142,5 +140,99 @@ const stopFollowing = () => {
 .camera-frame {
   border: 4px solid #374151; /* 진한 회색 테두리 (모니터 느낌) */
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Footer Navigation */
+.footer-section {
+  align-items: flex-start;
+  background-color: #ffffff;
+  border-top: 1px solid #f8fafc;
+  display: flex;
+  flex-direction: column;
+  padding: 2.67vh 1.56vw;
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.footer-container {
+  align-items: flex-start;
+  align-self: stretch;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 1.56vw;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+}
+
+.footer-btn-follow {
+  all: unset;
+  align-items: center;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  padding: 2.67vh 0px !important;
+  min-height: 10.67vh;
+  position: relative;
+  width: 47.75vw;
+  cursor: pointer;
+  text-transform: none !important;
+}
+
+.footer-btn-content {
+  display: flex;
+  align-items: center;
+  gap: 0.78vw;
+}
+
+.footer-icon-wrapper {
+  align-items: flex-start;
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  position: relative;
+}
+
+.footer-icon-follow {
+  height: 4vh !important;
+  width: 2.34vw !important;
+}
+
+.footer-text-follow {
+  color: #0f172a;
+  font-size: 2.34vw;
+  font-weight: 700;
+  line-height: 5.33vh;
+}
+
+.footer-btn-list {
+  all: unset;
+  align-items: center;
+  background-color: #111827 !important;
+  border-radius: 16px !important;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  padding: 2.67vh 0px !important;
+  min-height: 10.67vh;
+  position: relative;
+  width: 47.56vw;
+  cursor: pointer;
+  text-transform: none !important;
+}
+
+.footer-icon-list {
+  height: 3.75vh !important;
+  width: 2.2vw !important;
+}
+
+.footer-text-list {
+  color: #ffffff;
+  font-size: 2.34vw;
+  font-weight: 700;
+  line-height: 5.33vh;
 }
 </style>

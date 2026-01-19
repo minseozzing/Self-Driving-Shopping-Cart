@@ -1,113 +1,115 @@
 <template>
-  <div class="payment-page">
-    <!-- Header Section -->
-    <header class="header-section">
-      <div class="header-container">
-        <div class="store-name">SMART MART</div>
-        <div class="header-actions">
-          <button class="contrast-button">
-            <img :src="iconContrast" alt="Contrast" class="action-icon" />
-          </button>
-          <div class="cart-info" @click="goToCart">
-            <img :src="iconCart" alt="Cart" class="cart-icon-img" />
+  <v-app>
+    <div class="payment-page">
+      <!-- Header Section -->
+      <header class="header-section">
+        <div class="header-container">
+          <div class="store-name">SMART MART</div>
+          <div class="header-actions">
+            <button class="contrast-button">
+              <v-img :src="iconContrast" alt="Contrast" class="action-icon"></v-img>
+            </button>
+            <div class="cart-info" @click="goToCart">
+              <v-img :src="iconCart" alt="Cart" class="cart-icon-img"></v-img>
+            </div>
           </div>
         </div>
-      </div>
-    </header>
+      </header>
 
-    <!-- Main Section -->
-    <main class="main-section">
-      <div class="main-container">
-        <!-- 쿠폰 섹션 -->
-        <div class="coupon-section">
-          <div class="section-header">
-            <div class="section-title">
-              <img :src="iconCoupon" alt="Coupon" class="title-icon" />
-              <span class="title-text">사용 가능한 쿠폰</span>
+      <!-- Main Section -->
+      <main class="main-section">
+        <div class="main-container">
+          <!-- 쿠폰 섹션 -->
+          <div class="coupon-section">
+            <div class="section-header">
+              <div class="section-title">
+                <v-img :src="iconCoupon" alt="Coupon" class="title-icon"></v-img>
+                <span class="title-text">사용 가능한 쿠폰</span>
+              </div>
+              <div class="section-description">
+                쿠폰을 선택하여 할인을 적용하세요.
+              </div>
             </div>
-            <div class="section-description">
-              쿠폰을 선택하여 할인을 적용하세요.
-            </div>
-          </div>
 
-          <!-- 쿠폰 리스트 -->
-          <div class="coupon-scroll-wrapper">
-            <div class="coupon-grid">
-              <div 
-                v-for="(coupon, index) in coupons" 
-                :key="index"
-                class="coupon-item"
-                :class="{ selected: selectedCoupon === index }"
-                @click="selectCoupon(index)"
-              >
-                <div class="coupon-radio">
-                  <div class="radio-circle" :class="{ selected: selectedCoupon === index }"></div>
+            <!-- 쿠폰 리스트 -->
+            <div class="coupon-scroll-wrapper">
+              <div class="coupon-grid">
+                <div 
+                  v-for="(coupon, index) in coupons" 
+                  :key="index"
+                  class="coupon-item"
+                  :class="{ selected: selectedCoupon === index }"
+                  @click="selectCoupon(index)"
+                >
+                  <div class="coupon-radio">
+                    <div class="radio-circle" :class="{ selected: selectedCoupon === index }"></div>
+                  </div>
+                  <div class="coupon-content">
+                    <div class="coupon-name">{{ coupon.name }}</div>
+                    <div class="coupon-condition">{{ coupon.condition }}</div>
+                  </div>
+                  <div class="coupon-discount">-{{ formatPrice(coupon.discount) }}원</div>
                 </div>
-                <div class="coupon-content">
-                  <div class="coupon-name">{{ coupon.name }}</div>
-                  <div class="coupon-condition">{{ coupon.condition }}</div>
-                </div>
-                <div class="coupon-discount">-{{ formatPrice(coupon.discount) }}원</div>
               </div>
             </div>
           </div>
+
+          <!-- 결제 방법 섹션 -->
+          <div class="payment-methods">
+            <div class="payment-button" :class="{ active: paymentMethod === 'card' }" @click="paymentMethod = 'card'">
+              <div class="payment-icon-wrapper">
+                <v-img :src="iconCreditCard" alt="Credit Card" class="payment-icon"></v-img>
+              </div>
+              <div class="payment-name">신용카드</div>
+              <div class="payment-description">할부 및 일시불 결제</div>
+            </div>
+
+            <div class="payment-button" :class="{ active: paymentMethod === 'mobile' }" @click="paymentMethod = 'mobile'">
+              <div class="payment-icon-wrapper">
+                <v-img :src="iconMobile" alt="Mobile Pay" class="payment-icon"></v-img>
+              </div>
+              <div class="payment-name">모바일 페이</div>
+              <div class="payment-description">카카오페이 / 네이버페이</div>
+            </div>
+
+            <div class="payment-button" :class="{ active: paymentMethod === 'point' }" @click="paymentMethod = 'point'">
+              <div class="payment-icon-wrapper">
+                <v-img :src="iconPoint" alt="Point" class="payment-icon"></v-img>
+              </div>
+              <div class="payment-name">포인트 결제</div>
+              <div class="payment-description">멤버십 포인트 사용</div>
+            </div>
+          </div>
         </div>
+      </main>
 
-        <!-- 결제 방법 섹션 -->
-        <div class="payment-methods">
-          <div class="payment-button" :class="{ active: paymentMethod === 'card' }" @click="paymentMethod = 'card'">
-            <div class="payment-icon-wrapper">
-              <img :src="iconCreditCard" alt="Credit Card" class="payment-icon" />
-            </div>
-            <div class="payment-name">신용카드</div>
-            <div class="payment-description">할부 및 일시불 결제</div>
-          </div>
-
-          <div class="payment-button" :class="{ active: paymentMethod === 'mobile' }" @click="paymentMethod = 'mobile'">
-            <div class="payment-icon-wrapper">
-              <img :src="iconMobile" alt="Mobile Pay" class="payment-icon" />
-            </div>
-            <div class="payment-name">모바일 페이</div>
-            <div class="payment-description">카카오페이 / 네이버페이</div>
-          </div>
-
-          <div class="payment-button" :class="{ active: paymentMethod === 'point' }" @click="paymentMethod = 'point'">
-            <div class="payment-icon-wrapper">
-              <img :src="iconPoint" alt="Point" class="payment-icon" />
-            </div>
-            <div class="payment-name">포인트 결제</div>
-            <div class="payment-description">멤버십 포인트 사용</div>
-          </div>
+      <!-- 최종 금액 -->
+      <div class="total-amount-section">
+        <div class="total-label">최종 결제 금액</div>
+        <div class="total-price">
+          <span class="price-number">{{ formatPrice(finalPrice) }}</span>
+          <span class="price-unit">원</span>
         </div>
       </div>
-    </main>
 
-    <!-- 최종 금액 -->
-    <div class="total-amount-section">
-      <div class="total-label">최종 결제 금액</div>
-      <div class="total-price">
-        <span class="price-number">{{ formatPrice(finalPrice) }}</span>
-        <span class="price-unit">원</span>
-      </div>
+      <!-- Footer Navigation -->
+      <footer class="footer-section">
+        <div class="footer-container">
+          <v-btn class="footer-btn-back" variant="outlined" @click="goBack">
+            <div class="footer-icon-wrapper">
+              <v-img :src="iconArrowBack" alt="Back" class="footer-icon"></v-img>
+            </div>
+            <div class="footer-text">이전으로 돌아가기</div>
+          </v-btn>
+
+          <v-btn class="footer-btn-cancel" @click="finishShopping">
+            <v-img :src="iconFinish" alt="Finish" class="footer-icon"></v-img>
+            <div class="footer-text">결제 및 쇼핑 종료</div>
+          </v-btn>
+        </div>
+      </footer>
     </div>
-
-    <!-- Footer Navigation -->
-    <footer class="footer-section">
-      <div class="footer-container">
-        <button class="footer-btn-back" @click="goBack">
-          <div class="footer-icon-wrapper">
-            <img :src="iconArrowBack" alt="Back" class="footer-icon" />
-          </div>
-          <div class="footer-text">이전으로 돌아가기</div>
-        </button>
-
-        <button class="footer-btn-cancel" @click="finishShopping">
-          <img :src="iconFinish" alt="Finish" class="footer-icon" />
-          <div class="footer-text">결제 및 쇼핑 종료</div>
-        </button>
-      </div>
-    </footer>
-  </div>
+  </v-app>
 </template>
 
 <script setup>
@@ -177,14 +179,14 @@ const goToCart = () => {
 </script>
 
 <style scoped>
-/* Reset & Base */
+/* Reset & Base - 기존 1024x600 기준을 vw/vh로 변환 */
 * {
   box-sizing: border-box;
 }
 
 .payment-page {
-  width: 1024px;
-  height: 600px;
+  width: 100%;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   background: linear-gradient(0deg, #f9fafb 0%, #f9fafb 100%);
@@ -194,10 +196,10 @@ const goToCart = () => {
   border: 1px solid #ddd;
 }
 
-/* Header */
+/* Header - 48px 기준 */
 .header-section {
   background-color: #ffffff;
-  padding: 16px 32px;
+  padding: 2.67vh 3.13vw; /* 16px 32px / 600px & 1024px */
   border-bottom: 1px solid #e5e7eb;
   flex-shrink: 0;
 }
@@ -209,7 +211,7 @@ const goToCart = () => {
 }
 
 .store-name {
-  font-size: 20px;
+  font-size: 1.95vw; /* 20px/1024px */
   font-weight: 700;
   color: #111827;
 }
@@ -217,53 +219,51 @@ const goToCart = () => {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 1.95vw; /* 20px/1024px */
 }
 
 .contrast-button {
   background-color: transparent;
   border: none;
   cursor: pointer;
-  padding: 4px;
+  padding: 0.67vh; /* 4px/600px */
 }
 
 .action-icon {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
+  width: 2.34vw !important; /* 24px/1024px */
+  height: 4vh !important; /* 24px/600px */
 }
 
 .cart-info {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.78vw; /* 8px/1024px */
   cursor: pointer;
 }
 
 .cart-icon-img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
+  width: 2.93vw !important; /* 30px/1024px */
+  height: 5vh !important; /* 30px/600px */
 }
 
 /* Main Section */
 .main-section {
   flex: 1;
-  padding: 24px 32px;
+  padding: 4vh 3.13vw; /* 24px 32px / 600px & 1024px */
   overflow-y: auto;
 }
 
 .main-container {
-  max-width: 960px;
+  max-width: 93.75vw; /* 960px/1024px */
   margin: 0 auto;
 }
 
 /* Coupon Section */
 .coupon-section {
   background-color: #ffffff;
-  padding: 24px;
-  border-radius: 12px;
-  margin-bottom: 24px;
+  padding: 4vh 2.34vw; /* 24px / 600px & 1024px */
+  border-radius: 1.17vw; /* 12px/1024px */
+  margin-bottom: 4vh; /* 24px/600px */
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
@@ -271,54 +271,54 @@ const goToCart = () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 3.33vh; /* 20px/600px */
   width: 100%;
 }
 
 .section-title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.78vw; /* 8px/1024px */
 }
 
 .title-icon {
-  width: 24px;
-  height: 24px;
+  width: 2.34vw !important; /* 24px/1024px */
+  height: 4vh !important; /* 24px/600px */
 }
 
 .title-text {
-  font-size: 20px;
+  font-size: 1.95vw; /* 20px/1024px */
   font-weight: 700;
   color: #0f172a;
-  line-height: 28px;
+  line-height: 4.67vh; /* 28px/600px */
 }
 
 .section-description {
-  font-size: 14px;
+  font-size: 1.37vw; /* 14px/1024px */
   font-weight: 300;
   color: #64748b;
-  line-height: 20px;
+  line-height: 3.33vh; /* 20px/600px */
   padding-left: 0;
 }
 
 .coupon-scroll-wrapper {
-  max-height: 240px;
+  max-height: 40vh; /* 240px/600px */
   overflow-y: auto;
-  padding-right: 4px;
+  padding-right: 0.39vw; /* 4px/1024px */
 }
 
 .coupon-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  gap: 1.56vw; /* 16px/1024px */
 }
 
 .coupon-item {
   display: flex;
   align-items: center;
-  padding: 16px;
+  padding: 2.67vh 1.56vw; /* 16px / 600px & 1024px */
   border: 2px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: 0.78vw; /* 8px/1024px */
   cursor: pointer;
   transition: all 0.2s;
   background-color: #ffffff;
@@ -334,13 +334,13 @@ const goToCart = () => {
 }
 
 .coupon-radio {
-  margin-right: 12px;
+  margin-right: 1.17vw; /* 12px/1024px */
   flex-shrink: 0;
 }
 
 .radio-circle {
-  width: 20px;
-  height: 20px;
+  width: 1.95vw; /* 20px/1024px */
+  height: 3.33vh; /* 20px/600px */
   border: 2px solid #d1d5db;
   border-radius: 50%;
   position: relative;
@@ -358,8 +358,8 @@ const goToCart = () => {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 8px;
-  height: 8px;
+  width: 0.78vw; /* 8px/1024px */
+  height: 1.33vh; /* 8px/600px */
   background-color: #ffffff;
   border-radius: 50%;
 }
@@ -369,22 +369,22 @@ const goToCart = () => {
 }
 
 .coupon-name {
-  font-size: 14px;
+  font-size: 1.37vw; /* 14px/1024px */
   font-weight: 600;
   color: #111827;
-  margin-bottom: 4px;
+  margin-bottom: 0.67vh; /* 4px/600px */
 }
 
 .coupon-condition {
-  font-size: 12px;
+  font-size: 1.17vw; /* 12px/1024px */
   color: #6b7280;
 }
 
 .coupon-discount {
-  font-size: 16px;
+  font-size: 1.56vw; /* 16px/1024px */
   font-weight: 700;
   color: #dc2626;
-  margin-left: 12px;
+  margin-left: 1.17vw; /* 12px/1024px */
   flex-shrink: 0;
 }
 
@@ -392,17 +392,17 @@ const goToCart = () => {
 .payment-methods {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 1.56vw; /* 16px/1024px */
 }
 
 .payment-button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24px 16px;
+  padding: 4vh 1.56vw; /* 24px 16px / 600px & 1024px */
   background-color: #ffffff;
   border: 2px solid #e5e7eb;
-  border-radius: 12px;
+  border-radius: 1.17vw; /* 12px/1024px */
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -418,32 +418,31 @@ const goToCart = () => {
 }
 
 .payment-icon-wrapper {
-  width: 80px;
-  height: 80px;
+  width: 7.81vw; /* 80px/1024px */
+  height: 13.33vh; /* 80px/600px */
   background-color: #f3f4f6;
-  border-radius: 50%; /* Circle or very rounded */
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 12px;
+  margin-bottom: 2vh; /* 12px/600px */
 }
 
 .payment-icon {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
+  width: 2.73vw !important; /* 28px/1024px */
+  height: 4.67vh !important; /* 28px/600px */
 }
 
 .payment-name {
-  font-size: 14px;
+  font-size: 1.37vw; /* 14px/1024px */
   font-weight: 600;
   color: #111827;
-  margin-bottom: 4px;
+  margin-bottom: 0.67vh; /* 4px/600px */
   text-align: center;
 }
 
 .payment-description {
-  font-size: 12px;
+  font-size: 1.17vw; /* 12px/1024px */
   color: #6b7280;
   text-align: center;
 }
@@ -452,7 +451,7 @@ const goToCart = () => {
 .total-amount-section {
   background-color: #ffffff;
   border-top: 1px solid #e5e7eb;
-  padding: 16px 32px;
+  padding: 2.67vh 3.13vw; /* 16px 32px / 600px & 1024px */
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -460,7 +459,7 @@ const goToCart = () => {
 }
 
 .total-label {
-  font-size: 14px;
+  font-size: 1.37vw; /* 14px/1024px */
   font-weight: 600;
   color: #374151;
 }
@@ -468,17 +467,17 @@ const goToCart = () => {
 .total-price {
   display: flex;
   align-items: baseline;
-  gap: 4px;
+  gap: 0.39vw; /* 4px/1024px */
 }
 
 .price-number {
-  font-size: 28px;
+  font-size: 2.73vw; /* 28px/1024px */
   font-weight: 700;
   color: #111827;
 }
 
 .price-unit {
-  font-size: 16px;
+  font-size: 1.56vw; /* 16px/1024px */
   font-weight: 500;
   color: #111827;
 }
@@ -489,7 +488,7 @@ const goToCart = () => {
   border-top: 1px solid #f8fafc;
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  padding: 2.67vh 1.56vw; /* 16px / 600px & 1024px */
   position: relative;
   width: 100%;
   flex-shrink: 0;
@@ -497,7 +496,7 @@ const goToCart = () => {
 
 .footer-container {
   display: flex;
-  gap: 16px;
+  gap: 1.56vw; /* 16px/1024px */
   justify-content: center;
   width: 100%;
 }
@@ -505,42 +504,45 @@ const goToCart = () => {
 .footer-btn-back {
   all: unset;
   align-items: center;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 1.56vw !important; /* 16px/1024px */
   box-sizing: border-box;
   display: flex;
-  gap: 8px;
+  gap: 0.78vw; /* 8px/1024px */
   justify-content: center;
-  padding: 16px 0px;
-  width: 489px;
+  padding: 2.67vh 0px !important; /* 16px/600px */
+  width: 47.75vw; /* 489px/1024px */
   cursor: pointer;
-  background-color: white;
+  background-color: white !important;
+  text-transform: none !important;
+  min-height: 10.67vh; /* 64px/600px */
 }
 
 .footer-btn-cancel {
   all: unset;
   align-items: center;
-  background-color: #111827;
-  border-radius: 16px;
+  background-color: #111827 !important;
+  border-radius: 1.56vw !important; /* 16px/1024px */
   box-sizing: border-box;
   display: flex;
-  gap: 8px;
+  gap: 0.78vw; /* 8px/1024px */
   justify-content: center;
-  padding: 16.5px 0px 17.5px;
-  width: 487px;
+  padding: 2.67vh 0px !important; /* 16px/600px */
+  width: 47.56vw; /* 487px/1024px */
   cursor: pointer;
+  text-transform: none !important;
+  min-height: 10.67vh; /* 64px/600px */
 }
 
 .footer-icon {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
+  width: 2.34vw !important; /* 24px/1024px */
+  height: 4vh !important; /* 24px/600px */
 }
 
 .footer-text {
-  font-size: 24px;
+  font-size: 2.34vw; /* 24px/1024px */
   font-weight: 700;
-  line-height: 32px;
+  line-height: 5.33vh; /* 32px/600px */
 }
 
 .footer-btn-back .footer-text {

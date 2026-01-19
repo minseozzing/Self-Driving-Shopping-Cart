@@ -1,44 +1,48 @@
 <template>
-  <main class="guide-page">
-    <section class="panel info-panel">
-      <div class="status">
-        <p class="status-line">{{ statusText }}</p>
-      </div>
-      <div class="icon-wrap" aria-hidden="true">
-        <img :src="iconSrc" alt="icon" class="icon-image" />
-      </div>
-      <div class="destination">
-        <p class="dest-title">유기농 야채 코너</p>
-        <p class="dest-code">A3</p>
-      </div>
-    </section>
+  <v-app class="kiosk-app">
+    <div class="d-flex flex-column fill-height bg-grey-lighten-5">
+      <div class="d-flex flex-grow-1 overflow-hidden">
+        <section class="panel info-panel">
+          <div class="status">
+            <p class="status-line">{{ statusText }}</p>
+          </div>
+          <div class="icon-wrap" aria-hidden="true">
+            <img :src="iconSrc" alt="icon" class="icon-image" />
+          </div>
+          <div class="destination">
+            <p class="dest-title">유기농 야채 코너</p>
+            <p class="dest-code">A3</p>
+          </div>
+        </section>
 
-    <section class="panel map-panel" aria-label="지도">
-      <div class="map-body">
-        <div class="map-placeholder">지도 영역</div>
+        <section class="panel map-panel" aria-label="지도">
+          <div class="map-body">
+            <div class="map-placeholder">지도 영역</div>
+          </div>
+        </section>
       </div>
-    </section>
 
-    <div class="actions">
-      <button class="action-btn ghost" type="button" @click="goBack">
-        <span class="btn-icon" aria-hidden="true">
-          <img :src="locationIcon" alt="location icon" class="btn-icon-image" />
-        </span>
-        목적지 변경 (Change)
-      </button>
+      <footer class="footer-section">
+        <div class="footer-container">
+          <v-btn class="footer-btn-follow" variant="outlined" @click="goBack">
+            <div class="footer-btn-content">
+              <div class="footer-icon-wrapper">
+                <v-img :src="locationIcon" alt="location icon" class="footer-icon-follow"></v-img>
+              </div>
+              <div class="footer-text-follow">목적지 변경 (Change)</div>
+            </div>
+          </v-btn>
 
-      <button
-        class="action-btn primary"
-        type="button"
-        @click="togglePause"
-      >
-        <span class="btn-icon" aria-hidden="true">
-          <img :src="btnIconSrc" alt="pause/play icon" class="btn-icon-image" />
-        </span>
-        {{ pauseLabel }}
-      </button>
+          <v-btn class="footer-btn-list" @click="togglePause">
+            <div class="footer-btn-content">
+              <v-img :src="btnIconSrc" alt="pause/play icon" class="footer-icon-list"></v-img>
+              <div class="footer-text-list">{{ pauseLabel }}</div>
+            </div>
+          </v-btn>
+        </div>
+      </footer>
     </div>
-  </main>
+  </v-app>
 </template>
 
 <script setup>
@@ -93,54 +97,31 @@ const togglePause = () => {
 </script>
 
 <style scoped>
-/* 1. 키오스크 전체 화면에서 스크롤과 여백을 완전히 제거 */
-:global(body), :global(html) {
-  margin: 0;
-  padding: 0;
-  overflow: hidden; /* 스크롤 방지 */
-  width: 100%;
-  height: 100%;
-}
-
-.guide-page {
-  --brand-orange: #f5a100;
-  --ink: #101010;
-  
-  /* 2. 고정 픽셀 대신 뷰포트(화면 전체) 단위 사용 */
-  width: 100vw; 
-  height: 100vh;
-  
-  display: grid;
-  /* 상단 패널 영역(1fr)과 하단 버튼 영역(고정 높이) 분리 */
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 120px; /* 하단 버튼 높이를 적절히 조절 */
-  
-  background: #f7f7f7;
-  font-family: "Jua", "NanumSquare", "Noto Sans KR", sans-serif;
-  color: var(--ink);
-  box-sizing: border-box;
+.kiosk-app {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+  user-select: none;
 }
 
 .panel {
   background: #ffffff;
-  /* 여백을 %나 화면 비율에 맞게 조정하여 꽉 차게 만듦 */
-  margin: 10px; 
+  margin: 1vh; 
   border-radius: 20px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
   border: 1px solid #ececec;
   display: flex;
+  flex: 1;
   flex-direction: column;
   justify-content: center;
-  align-items: center; /* 내용 중앙 정렬 */
+  align-items: center;
 }
 
 .info-panel {
-  gap: 20px;
+  gap: 3.33vh;
 }
 
 /* 지도 영역이 패널 안에서 꽉 차도록 설정 */
 .map-panel {
-  padding: 20px;
+  padding: 3.33vh;
 }
 
 .map-body {
@@ -154,13 +135,13 @@ const togglePause = () => {
 }
 
 .status {
-  font-size: 32px;
+  font-size: 5.33vh;
   font-weight: 600;
 }
 
 .icon-wrap {
-  width: 140px;
-  height: 140px;
+  width: 23.33vh;
+  height: 23.33vh;
   border-radius: 50%;
   background: #0b0b0b;
   display: grid;
@@ -168,8 +149,8 @@ const togglePause = () => {
 }
 
 .icon-image {
-  width: 80px;
-  height: 80px;
+  width: 13.33vh;
+  height: 13.33vh;
 }
 
 .destination {
@@ -178,58 +159,106 @@ const togglePause = () => {
 }
 
 .dest-title {
-  font-size: 24px;
+  font-size: 4vh;
   margin: 0;
 }
 
 .dest-code {
-  font-size: 30px;
-  margin: 10px 0 0;
+  font-size: 5vh;
+  margin: 1.67vh 0 0;
 }
 
-/* 3. 하단 버튼 영역을 바닥에 딱 붙이고 꽉 채우기 */
-.actions {
-  grid-column: 1 / -1; /* 가로 전체 차지 */
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
-  height: 100%; /* grid-template-rows에서 설정한 120px을 다 씀 */
+/* Footer Navigation */
+.footer-section {
+  align-items: flex-start;
+  background-color: #ffffff;
+  border-top: 1px solid #f8fafc;
+  display: flex;
+  flex-direction: column;
+  padding: 2.67vh 1.56vw;
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
 }
 
-.action-btn {
-  height: 100%; /* 부모 높이 꽉 채우기 */
-  border: none;
-  font-size: 24px;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
+.footer-container {
+  align-items: flex-start;
+  align-self: stretch;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 1.56vw;
   justify-content: center;
-  gap: 15px;
+  position: relative;
+  width: 100%;
 }
 
-/* 왼쪽 버튼 (하얀색) */
-.action-btn.ghost {
-  background: #ffffff;
-  border-top: 1px solid #d6d8dc;
-  color: var(--ink);
+.footer-btn-follow {
+  all: unset;
+  align-items: center;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  padding: 2.67vh 0px !important;
+  min-height: 10.67vh;
+  position: relative;
+  width: 47.75vw;
+  cursor: pointer;
+  text-transform: none !important;
 }
 
-/* 오른쪽 버튼 (검정색) */
-.action-btn.primary {
-  background: #0a0a0a;
-  color: #ffffff;
-}
-
-.btn-icon {
+.footer-btn-content {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 0.78vw;
 }
 
-.btn-icon-image {
-  width: 30px;
-  height: 30px;
-  display: block;
+.footer-icon-wrapper {
+  align-items: flex-start;
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  position: relative;
+}
+
+.footer-icon-follow {
+  height: 4vh !important;
+  width: 2.34vw !important;
+}
+
+.footer-text-follow {
+  color: #0f172a;
+  font-size: 2.34vw;
+  font-weight: 700;
+  line-height: 5.33vh;
+}
+
+.footer-btn-list {
+  all: unset;
+  align-items: center;
+  background-color: #111827 !important;
+  border-radius: 16px !important;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  padding: 2.67vh 0px !important;
+  min-height: 10.67vh;
+  position: relative;
+  width: 47.56vw;
+  cursor: pointer;
+  text-transform: none !important;
+}
+
+.footer-icon-list {
+  height: 3.75vh !important;
+  width: 2.2vw !important;
+}
+
+.footer-text-list {
+  color: #ffffff;
+  font-size: 2.34vw;
+  font-weight: 700;
+  line-height: 5.33vh;
 }
 </style>

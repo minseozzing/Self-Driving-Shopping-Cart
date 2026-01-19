@@ -1,123 +1,129 @@
 <template>
-  <div class="kiosk-container">
-    <!-- Header -->
-    <header class="header-section">
-      <div class="header-content">
-        <div class="title-group">
-          <img :src="iconCart" alt="Cart" class="header-icon" />
-          <h1 class="page-title">장바구니</h1>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main Body -->
-    <main class="body-section">
-      <!-- Left Column: Product List -->
-      <section class="product-list-column">
-        <div class="scroll-wrapper">
-          <div v-for="item in cartItems" :key="item.id" class="product-card">
-            <!-- Left Group: Image & Info -->
-            <div class="card-left-group">
-              <div class="product-img-box">
-                <span class="img-placeholder-icon">📷</span>
-              </div>
-              
-              <div class="product-info">
-                <div class="product-name">{{ item.name }}</div>
-                <div class="product-price">{{ formatPrice(item.price) }}원</div>
-              </div>
-            </div>
-
-            <!-- Right Group: Quantity & Total -->
-            <div class="card-right-group">
-              <div class="qty-display">{{ item.quantity }}개</div>
-              <div class="item-total-display">{{ formatPrice(item.price * item.quantity) }}원</div>
-            </div>
-          </div>
-          
-          <!-- Dummy items -->
-          <div v-for="n in 3" :key="'dummy-'+n" class="product-card dummy">
-             <div class="card-left-group">
-               <div class="product-img-box"><span class="img-placeholder-icon">📷</span></div>
-               <div class="product-info">
-                 <div class="product-name">테스트 상품 {{ n }}</div>
-                 <div class="product-price">1,000원</div>
-               </div>
-             </div>
-             <div class="card-right-group">
-               <div class="qty-display">1개</div>
-               <div class="item-total-display">1,000원</div>
-             </div>
+  <v-app>
+    <div class="kiosk-container">
+      <!-- Header -->
+      <header class="header-section">
+        <div class="header-content">
+          <div class="title-group">
+            <v-img :src="iconCart" alt="Cart" class="header-icon"></v-img>
+            <h1 class="page-title">장바구니</h1>
           </div>
         </div>
-      </section>
+      </header>
 
-      <!-- Right Column: Payment Summary (Requested Layout) -->
-      <aside class="payment-column">
-        <div class="desktop-outer-wrapper">
-          <div class="background-shadow">
-            
-            <!-- Row 1: Item Total -->
-            <div class="summary-row row-item-price">
-              <div class="text-wrapper-label">상품 금액</div>
-              <div class="text-wrapper-value">{{ formatPrice(totalPrice) }} 원</div>
-            </div>
-
-            <!-- Row 2: Discount -->
-            <div class="summary-row row-discount">
-              <div class="text-wrapper-label">할인 금액</div>
-              <div class="text-wrapper-discount">- 0 원</div>
-            </div>
-
-            <!-- Divider -->
-            <div class="horizontal-border">
-              <!-- Row 3: Final Total -->
-              <div class="summary-row row-final">
-                <div class="text-wrapper-label-sm">최종 결제 금액</div>
-                <div class="paragraph-total">
-                  <div class="element-total">{{ formatPrice(totalPrice) }}</div>
-                  <div class="text-wrapper-unit">원</div>
+      <!-- Main Body -->
+      <main class="body-section">
+        <!-- Left Column: Product List -->
+        <section class="product-list-column">
+          <div class="scroll-wrapper">
+            <div v-for="item in cartItems" :key="item.id" class="product-card">
+              <!-- Left Group: Image & Info -->
+              <div class="card-left-group">
+                <div class="product-img-box">
+                  <span class="img-placeholder-icon">📷</span>
+                </div>
+                
+                <div class="product-info">
+                  <div class="product-name">{{ item.name }}</div>
+                  <div class="product-price">{{ formatPrice(item.price) }}원</div>
                 </div>
               </div>
-            </div>
 
-            <!-- Spacer for breathing room -->
-            <div class="spacer-v"></div>
-
-            <!-- Pay Button (Fixed 240x60) -->
-            <button class="pay-btn-white" @click="goToPayment">
-              <div class="btn-content">
-                <img :src="iconToPurchase" alt="Pay" class="btn-icon-img" />
-                <span class="text-wrapper-btn">결제하기</span>
+              <!-- Right Group: Quantity & Total -->
+              <div class="card-right-group">
+                <div class="qty-display">{{ item.quantity }}개</div>
+                <div class="item-total-display">{{ formatPrice(item.price * item.quantity) }}원</div>
               </div>
-            </button>
-
-            <!-- Footer Notice (Aligned to button start) -->
-            <div class="container-footer-notice">
-              <p class="p-notice">포인트 적립은 결제 완료 후 진행됩니다.</p>
+            </div>
+            
+            <!-- Dummy items -->
+            <div v-for="n in 3" :key="'dummy-'+n" class="product-card dummy">
+              <div class="card-left-group">
+                <div class="product-img-box"><span class="img-placeholder-icon">📷</span></div>
+                <div class="product-info">
+                  <div class="product-name">테스트 상품 {{ n }}</div>
+                  <div class="product-price">1,000원</div>
+                </div>
+              </div>
+              <div class="card-right-group">
+                <div class="qty-display">1개</div>
+                <div class="item-total-display">1,000원</div>
+              </div>
             </div>
           </div>
-        </div>
-      </aside>
-    </main>
+        </section>
 
-    <!-- Footer Navigation -->
-    <footer class="footer-section">
-      <div class="footer-container">
-        <button class="footer-btn-follow" @click="goToGuide">
-          <div class="footer-icon-wrapper">
-            <img :src="iconToFollow" alt="Follow" class="footer-icon-follow" />
+        <!-- Right Column: Payment Summary (Requested Layout) -->
+        <aside class="payment-column">
+          <div class="desktop-outer-wrapper">
+            <v-card class="background-shadow" elevation="24">
+              
+              <!-- Row 1: Item Total -->
+              <div class="summary-row row-item-price">
+                <div class="text-wrapper-label">상품 금액</div>
+                <div class="text-wrapper-value">{{ formatPrice(totalPrice) }} 원</div>
+              </div>
+
+              <!-- Row 2: Discount -->
+              <div class="summary-row row-discount">
+                <div class="text-wrapper-label">할인 금액</div>
+                <div class="text-wrapper-discount">- 0 원</div>
+              </div>
+
+              <!-- Divider -->
+              <div class="horizontal-border">
+                <!-- Row 3: Final Total -->
+                <div class="summary-row row-final">
+                  <div class="text-wrapper-label-sm">최종 결제 금액</div>
+                  <div class="paragraph-total">
+                    <div class="element-total">{{ formatPrice(totalPrice) }}</div>
+                    <div class="text-wrapper-unit">원</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Spacer for breathing room -->
+              <div class="spacer-v"></div>
+
+              <!-- Pay Button (Fixed 240x60) -->
+              <v-btn class="pay-btn-white" elevation="2" @click="goToPayment">
+                <div class="btn-content">
+                  <v-img :src="iconToPurchase" alt="Pay" class="btn-icon-img"></v-img>
+                  <span class="text-wrapper-btn">결제하기</span>
+                </div>
+              </v-btn>
+
+              <!-- Footer Notice (Aligned to button start) -->
+              <div class="container-footer-notice">
+                <p class="p-notice">포인트 적립은 결제 완료 후 진행됩니다.</p>
+              </div>
+            </v-card>
           </div>
-          <div class="footer-text-follow">따라가기 모드</div>
-        </button>
+        </aside>
+      </main>
 
-        <button class="footer-btn-list" @click="goToProducts">
-          <img :src="iconToList" alt="List" class="footer-icon-list" />
-          <div class="footer-text-list">상품 목록</div>
-        </button>
-      </div>
-    </footer>
-  </div>
+      <!-- Footer Navigation -->
+      <footer class="footer-section">
+        <div class="footer-container">
+          <v-btn class="footer-btn-follow" variant="outlined" @click="goToGuide">
+            <div class="footer-btn-content">
+              <div class="footer-icon-wrapper">
+                <v-img :src="iconToFollow" alt="Follow" class="footer-icon-follow"></v-img>
+              </div>
+              <div class="footer-text-follow">따라가기 모드</div>
+            </div>
+          </v-btn>
+
+          <v-btn class="footer-btn-list" @click="goToProducts">
+            <div class="footer-btn-content">
+              <v-img :src="iconToList" alt="List" class="footer-icon-list"></v-img>
+              <div class="footer-text-list">상품 목록</div>
+            </div>
+          </v-btn>
+        </div>
+      </footer>
+    </div>
+  </v-app>
 </template>
 
 <script setup>
@@ -147,21 +153,21 @@ const formatPrice = (price) => price.toLocaleString();
 
 const goBack = () => router.go(-1);
 const goToPayment = () => {
-  router.push('/payment'); // 결제 페이지로 이동
+  router.push('/payment');
 };
 const goToGuide = () => router.push('/guide');
 const goToProducts = () => router.push('/products');
 </script>
 
 <style scoped>
-/* Reset & Base */
+  
 * {
   box-sizing: border-box;
 }
 
 .kiosk-container {
-  width: 1024px;
-  height: 600px;
+  width: 100%;
+  height: 100vh;
   background-color: #ffffff;
   margin: 0 auto;
   display: flex;
@@ -171,10 +177,10 @@ const goToProducts = () => router.push('/products');
   font-family: 'Inter', sans-serif;
 }
 
-/* Header */
+/* Header - 64px = 10.67% of 600px */
 .header-section {
-  height: 64px;
-  padding: 0 24px;
+  height: 10.67vh;
+  padding: 0 2.34vw; /* 24px/1024px */
   display: flex;
   align-items: center;
   border-bottom: 1px solid #e0e0e0;
@@ -185,24 +191,23 @@ const goToProducts = () => router.push('/products');
 .header-content {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 1.56vw; /* 16px/1024px */
   width: 100%;
 }
 
 .title-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.78vw; /* 8px/1024px */
 }
 
 .header-icon {
-  width: 36px;
-  height: 44px;
-  object-fit: contain;
+  width: 3.52vw !important; /* 36px/1024px */
+  height: 7.33vh !important; /* 44px/600px */
 }
 
 .page-title {
-  font-size: 22px;
+  font-size: 2.15vw; /* 22px/1024px */
   font-weight: 700;
   color: #111;
   margin: 0;
@@ -210,6 +215,7 @@ const goToProducts = () => router.push('/products');
 
 /* Main Body */
 .body-section {
+  
   flex: 1;
   display: flex;
   overflow: hidden;
@@ -218,8 +224,8 @@ const goToProducts = () => router.push('/products');
 
 /* Left Column: Product List */
 .product-list-column {
-  flex: 1;
-  padding: 16px;
+  flex: 70.7;
+  padding: 0.39vw; /* 4px/1024px */
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -228,10 +234,10 @@ const goToProducts = () => router.push('/products');
 .scroll-wrapper {
   flex: 1;
   overflow-y: auto;
-  padding: 24px;
+  padding: 0.78vw 0.39vw; /* 상하 8px, 좌우 4px */
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 1.56vw; /* 16px/1024px */
 }
 
 .scroll-wrapper::-webkit-scrollbar {
@@ -244,9 +250,9 @@ const goToProducts = () => router.push('/products');
 
 .product-card {
   background-color: #f9fafb;
-  border-radius: 24px;
-  height: 104px;
-  padding: 24px;
+  border-radius: 24px; /* 고정값 */
+  height: 17.33vh; /* 104px/600px */
+  padding: 2.34vw; /* 24px/1024px */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -257,67 +263,70 @@ const goToProducts = () => router.push('/products');
 .card-left-group {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 2.34vw; /* 24px/1024px */
 }
 
 .product-img-box {
-  width: 80px;
-  height: 80px;
+  width: 7.81vw; /* 80px/1024px */
+  height: 13.33vh; /* 80px/600px */
   background-color: #e5e7eb;
-  border-radius: 8px;
+  border-radius: 8px; /* 고정값 */
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.img-placeholder-icon { font-size: 24px; color: #999; }
+.img-placeholder-icon { 
+  font-size: 2.34vw; /* 24px/1024px */
+  color: #999; 
+}
 
 .product-info {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0.67vh; /* 4px/600px */
 }
 
 .product-name {
-  font-size: 24px;
+  font-size: 2.34vw; /* 24px/1024px */
   font-weight: 600;
   color: #111827;
-  line-height: 32px;
+  line-height: 5.33vh; /* 32px/600px */
 }
 
 .product-price {
-  font-size: 17.7px;
+  font-size: 1.73vw; /* 17.7px/1024px */
   font-weight: 400;
   color: #6b7280;
-  line-height: 28px;
+  line-height: 4.67vh; /* 28px/600px */
 }
 
 .card-right-group {
   display: flex;
   align-items: center;
-  gap: 48px;
+  gap: 4.69vw; /* 48px/1024px */
 }
 
 .qty-display {
-  font-size: 20px;
+  font-size: 1.95vw; /* 20px/1024px */
   font-weight: 500;
   color: #4b5563;
-  line-height: 28px;
+  line-height: 4.67vh; /* 28px/600px */
 }
 
 .item-total-display {
-  font-size: 22.1px;
+  font-size: 2.16vw; /* 22.1px/1024px */
   font-weight: 700;
   color: #111827;
-  line-height: 32px;
-  min-width: 128px;
+  line-height: 5.33vh; /* 32px/600px */
+  min-width: 12.5vw; /* 128px/1024px */
   text-align: right;
 }
 
-/* Right Column: Requested Layout */
+/* Right Column: 300px = 29.3% of 1024px */
 .payment-column {
-  width: 300px;
+  flex: 29.3;
   background-color: #e9f8fd;
   border-left: 1px solid #e0e0e0;
   display: flex;
@@ -327,23 +336,24 @@ const goToProducts = () => router.push('/products');
 
 .desktop-outer-wrapper {
   display: flex;
-  width: 280px;
-  padding: 11px 10px 252px 10px;
+  width: 100%; 
+  height: 100%;
+  padding: 1.83vh 0 42vh 0; /* 11px 0 252px 0 */
   flex-direction: column;
   align-items: center;
-  height: 100%;
+  justify-content: flex-start; 
 }
 
 .background-shadow {
   display: flex;
-  width: 260px;
+  width: 25.39vw; /* 260px/1024px */
   height: auto;
-  min-height: 280px; 
-  padding: 20px 10px 10px 10px; /* Top 20, Right 10, Bottom 10, Left 10 */
+  min-height: 46.67vh; /* 280px/600px */
+  padding: 3.33vh 0.98vw 1.67vh 0.98vw; /* 20px 10px 10px 10px */
   flex-direction: column;
-  align-items: center; 
-  background-color: #18181b;
-  border-radius: 12px;
+  align-items: center;
+  background-color: #18181b !important;
+  border-radius: 12px !important; /* 고정값 */
   box-shadow: 0px 25px 50px -12px #00000040;
   overflow: hidden;
   position: relative;
@@ -352,45 +362,45 @@ const goToProducts = () => router.push('/products');
 .summary-row {
   display: flex;
   justify-content: space-between;
-  width: 240px; 
+  width: 23.44vw; /* 240px/1024px */
 }
 
 .row-item-price {
-  height: 28px;
-  margin-bottom: 8px;
+  height: 4.67vh; /* 28px/600px */
+  margin-bottom: 1.33vh; /* 8px/600px */
 }
 
 .row-discount {
-  height: 28px;
-  margin-bottom: 16px;
+  height: 4.67vh; /* 28px/600px */
+  margin-bottom: 2.67vh; /* 16px/600px */
 }
 
 .text-wrapper-label {
   color: #a1a1aa;
-  font-size: 20px;
+  font-size: 1.95vw; /* 20px/1024px */
   font-weight: 400;
-  line-height: 28px;
+  line-height: 4.67vh; /* 28px/600px */
 }
 
 .text-wrapper-value {
   color: #ffffff;
-  font-size: 18.9px;
+  font-size: 1.85vw; /* 18.9px/1024px */
   font-weight: 400;
-  line-height: 28px;
+  line-height: 4.67vh; /* 28px/600px */
 }
 
 .text-wrapper-discount {
   color: #f87171;
-  font-size: 19.1px;
+  font-size: 1.87vw; /* 19.1px/1024px */
   font-weight: 400;
-  line-height: 28px;
+  line-height: 4.67vh; /* 28px/600px */
 }
 
 .horizontal-border {
-  width: 240px;
+  width: 23.44vw; /* 240px/1024px */
   border-top: 1px solid #3f3f46;
-  padding-top: 16px;
-  margin-bottom: 20px;
+  padding-top: 2.67vh; /* 16px/600px */
+  margin-bottom: 3.33vh; /* 20px/600px */
   position: relative;
 }
 
@@ -403,9 +413,9 @@ const goToProducts = () => router.push('/products');
 
 .text-wrapper-label-sm {
   color: #a1a1aa;
-  font-size: 18px;
+  font-size: 1.76vw; /* 18px/1024px */
   font-weight: 400;
-  line-height: 28px;
+  line-height: 4.67vh; /* 28px/600px */
 }
 
 .paragraph-total {
@@ -415,68 +425,68 @@ const goToProducts = () => router.push('/products');
 
 .element-total {
   color: #ffffff;
-  font-size: 24px;
+  font-size: 2.34vw; /* 24px/1024px */
   font-weight: 700;
   letter-spacing: -1.2px;
 }
 
 .text-wrapper-unit {
   color: #ffffff;
-  font-size: 20px;
+  font-size: 1.95vw; /* 20px/1024px */
   font-weight: 400;
   letter-spacing: -1.2px;
-  line-height: 32px;
-  margin-left: 2px;
+  line-height: 5.33vh; /* 32px/600px */
+  margin-left: 0.2vw; /* 2px/1024px */
 }
 
 .spacer-v {
-  height: 8px;
+  height: 1.33vh; /* 8px/600px */
 }
 
 .pay-btn-white {
   all: unset;
-  background-color: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0px 8px 10px -6px #0000001a, 0px 20px 25px -5px #0000001a;
+  background-color: #ffffff !important;
+  border-radius: 12px !important; /* 고정값 */
+  box-shadow: 0px 8px 10px -6px #0000001a, 0px 20px 25px -5px #0000001a !important;
   box-sizing: border-box;
-  width: 240px;
-  height: 60px;
-  margin-bottom: 12px;
+  width: 23.44vw !important; /* 240px/1024px */
+  height: 10vh !important; /* 60px/600px */
+  margin-bottom: 2vh; /* 12px/600px */
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  text-transform: none !important;
 }
 
 .btn-content {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 1.17vw; /* 12px/1024px */
 }
 
 .btn-icon-img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
+  width: 2.73vw !important; /* 28px/1024px */
+  height: 4.67vh !important; /* 28px/600px */
 }
 
 .text-wrapper-btn {
   color: #000000;
-  font-size: 20px;
+  font-size: 1.95vw; /* 20px/1024px */
   font-weight: 900;
-  line-height: 32px;
+  line-height: 5.33vh; /* 32px/600px */
 }
 
 .container-footer-notice {
-  width: 240px;
+  width: 23.44vw; /* 240px/1024px */
   text-align: left;
 }
 
 .p-notice {
   color: #71717a;
-  font-size: 12px;
+  font-size: 1.17vw; /* 12px/1024px */
   font-weight: 400;
-  line-height: 20px;
+  line-height: 3.33vh; /* 20px/600px */
   margin: 0;
 }
 
@@ -487,9 +497,9 @@ const goToProducts = () => router.push('/products');
   border-top: 1px solid #f8fafc;
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  padding: 2.67vh 1.56vw; /* 16px/600px & 16px/1024px */
   position: relative;
-  width: 1024px;
+  width: 100%;
   flex-shrink: 0;
 }
 
@@ -498,7 +508,7 @@ const goToProducts = () => router.push('/products');
   align-self: stretch;
   display: flex;
   flex: 0 0 auto;
-  gap: 16px;
+  gap: 1.56vw; /* 16px/1024px */
   justify-content: center;
   position: relative;
   width: 100%;
@@ -507,16 +517,23 @@ const goToProducts = () => router.push('/products');
 .footer-btn-follow {
   all: unset;
   align-items: center;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important; /* 고정값 */
   box-sizing: border-box;
   display: flex;
-  gap: 8px;
   justify-content: center;
-  padding: 16px 0px;
+  padding: 2.67vh 0px !important; /* 16px/600px */
+  min-height: 10.67vh; /* 64px/600px */
   position: relative;
-  width: 489px;
+  width: 47.75vw; /* 489px/1024px */
   cursor: pointer;
+  text-transform: none !important;
+}
+
+.footer-btn-content {
+  display: flex;
+  align-items: center;
+  gap: 0.78vw;
 }
 
 .footer-icon-wrapper {
@@ -528,43 +545,42 @@ const goToProducts = () => router.push('/products');
 }
 
 .footer-icon-follow {
-  height: 24px;
-  width: 24px;
-  object-fit: contain;
+  height: 4vh !important; /* 24px/600px */
+  width: 2.34vw !important; /* 24px/1024px */
 }
 
 .footer-text-follow {
   color: #0f172a;
-  font-size: 24px;
+  font-size: 2.34vw; /* 24px/1024px */
   font-weight: 700;
-  line-height: 32px;
+  line-height: 5.33vh; /* 32px/600px */
 }
 
 .footer-btn-list {
   all: unset;
   align-items: center;
-  background-color: #111827;
-  border-radius: 16px;
+  background-color: #111827 !important;
+  border-radius: 16px !important; /* 고정값 */
   box-sizing: border-box;
   display: flex;
-  gap: 8px;
   justify-content: center;
-  padding: 16.5px 0px 17.5px;
+  padding: 2.67vh 0px !important; 
+  min-height: 10.67vh; /* 64px/600px */
   position: relative;
-  width: 487px;
+  width: 47.56vw; /* 487px/1024px */
   cursor: pointer;
+  text-transform: none !important;
 }
 
 .footer-icon-list {
-  height: 22.5px;
-  width: 22.5px;
-  object-fit: contain;
+  height: 3.75vh !important; /* 22.5px/600px */
+  width: 2.2vw !important; /* 22.5px/1024px */
 }
 
 .footer-text-list {
   color: #ffffff;
-  font-size: 24px;
+  font-size: 2.34vw; /* 24px/1024px */
   font-weight: 700;
-  line-height: 32px;
+  line-height: 5.33vh; /* 32px/600px */
 }
 </style>

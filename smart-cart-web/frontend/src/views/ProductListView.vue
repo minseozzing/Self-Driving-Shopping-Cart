@@ -154,28 +154,24 @@
 
       </div>
 
-      <footer class="bg-white px-6 py-2 border-t d-flex gap-3 z-index-10" style="height: 13vh; flex-shrink: 0;">
-        <v-btn
-          variant="outlined"
-          color="grey-darken-1"
-          class="flex-grow-1 rounded-xl font-weight-bold border-opacity-50"
-          style="height: 100%; font-size: 2.5vh;"
-          @click="startFollowMode"
-        >
-          <v-icon start style="font-size: 4vh;" class="mr-2">mdi-human-greeting-variant</v-icon>
-          따라가기 모드
-        </v-btn>
+      <footer class="footer-section">
+        <div class="footer-container">
+          <v-btn class="footer-btn-follow" variant="outlined" @click="startFollowMode">
+            <div class="footer-btn-content">
+              <div class="footer-icon-wrapper">
+                <v-img :src="iconToFollow" alt="Follow" class="footer-icon-follow"></v-img>
+              </div>
+              <div class="footer-text-follow">따라가기 모드</div>
+            </div>
+          </v-btn>
 
-        <v-btn
-          color="#111827"
-          class="flex-grow-1 rounded-xl text-white font-weight-bold"
-          style="height: 100%; font-size: 2.5vh;"
-          elevation="0"
-          @click="finishShopping"
-        >
-          <v-icon start style="font-size: 4vh;" class="mr-2">mdi-logout-variant</v-icon>
-          쇼핑 종료
-        </v-btn>
+          <v-btn class="footer-btn-list" @click="finishShopping">
+            <div class="footer-btn-content">
+              <v-img :src="iconFinish" alt="Finish" class="footer-icon-list"></v-img>
+              <div class="footer-text-list">쇼핑 종료</div>
+            </div>
+          </v-btn>
+        </div>
       </footer>
 
     </div>
@@ -185,6 +181,9 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+
+import iconToFollow from '@/assets/ToFollow.png';
+import iconFinish from '@/assets/finish.png';
 
 const router = useRouter();
 
@@ -276,5 +275,98 @@ const finishShopping = () => router.push({ name: 'finish' });
   padding-bottom: 0 !important;
   display: flex;
   align-items: center;
+}
+/* Footer Navigation */
+.footer-section {
+  align-items: flex-start;
+  background-color: #ffffff;
+  border-top: 1px solid #f8fafc;
+  display: flex;
+  flex-direction: column;
+  padding: 2.67vh 1.56vw;
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.footer-container {
+  align-items: flex-start;
+  align-self: stretch;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 1.56vw;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+}
+
+.footer-btn-follow {
+  all: unset;
+  align-items: center;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  padding: 2.67vh 0px !important;
+  min-height: 10.67vh;
+  position: relative;
+  width: 47.75vw;
+  cursor: pointer;
+  text-transform: none !important;
+}
+
+.footer-btn-content {
+  display: flex;
+  align-items: center;
+  gap: 0.78vw;
+}
+
+.footer-icon-wrapper {
+  align-items: flex-start;
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  position: relative;
+}
+
+.footer-icon-follow {
+  height: 4vh !important;
+  width: 2.34vw !important;
+}
+
+.footer-text-follow {
+  color: #0f172a;
+  font-size: 2.34vw;
+  font-weight: 700;
+  line-height: 5.33vh;
+}
+
+.footer-btn-list {
+  all: unset;
+  align-items: center;
+  background-color: #111827 !important;
+  border-radius: 16px !important;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  padding: 2.67vh 0px !important;
+  min-height: 10.67vh;
+  position: relative;
+  width: 47.56vw;
+  cursor: pointer;
+  text-transform: none !important;
+}
+
+.footer-icon-list {
+  height: 3.75vh !important;
+  width: 2.2vw !important;
+}
+
+.footer-text-list {
+  color: #ffffff;
+  font-size: 2.34vw;
+  font-weight: 700;
+  line-height: 5.33vh;
 }
 </style>
