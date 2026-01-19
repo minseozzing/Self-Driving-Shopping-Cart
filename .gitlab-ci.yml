@@ -1,32 +1,28 @@
 stages:
   - deploy
 
-deploy-to-ec2:
+deploy-local:
   stage: deploy
-  image: alpine:latest
+  tags:
   
-  before_script:
-    - apk update && apk add openssh-client
-    - eval $(ssh-agent -s)
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
-
   script:
-    - echo "AWS EC2 배포를 시작합니다. DB 쿼리는 직접 실행 바랍니다."
-
-    - ssh ubuntu@$SERVER_IP "
-        cd ~/server-app && 
-        git pull origin master && 
-        cd smart-cart-web/backend && 
-        pip install -r requirements.txt && 
-        pkill -f 'run.py' || true && 
-        nohup python3 run.py > /dev/null 2>&1 &
-      "
-      
-    - echo "배포 완료! 서버가 재시작되었습니다."
-  
+    - echo "EC2 내부에서 직접 배포를 시작합니다..."
+    
+    # 1. 내 프로젝트 폴더로 이동 (본인 폴더명으로 수정 필수!)
+    - cd /home/ubuntu/server-app
+    
+    # 2. 최신 코드 받기
+    - git pull origin master
+    
+    # 3. Backend 폴더 이동
+    - cd smart-cart-web/backend
+    
+    # 4. 서버 재시작 (sudo를 써도 비번을 안 물어봄)
+    - pip install -r requirements.txt
+    - sudo pkill -f 'app.py' || true
+    - nohup python3 app.py > /dev/null 2>&1 &
+    
+    - echo "배포 완료!"
+    
   only:
     - master
-    - server
