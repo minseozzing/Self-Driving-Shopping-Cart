@@ -1,0 +1,31 @@
+stages:
+  - deploy
+
+deploy-to-ec2:
+  stage: deploy
+  image: alpine:latest
+  
+  before_script:
+    - apk update && apk add openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
+
+  script:
+    - echo "AWS EC2 배포를 시작합니다. DB 쿼리는 직접 실행 바랍니다."
+
+    - ssh ubuntu@$SERVER_IP "
+        cd ~/server-app && 
+        git pull origin master && 
+        cd smart-cart-web/backend && 
+        pip install -r requirements.txt && 
+        pkill -f 'run.py' || true && 
+        nohup python3 run.py > /dev/null 2>&1 &
+      "
+      
+    - echo "배포 완료! 서버가 재시작되었습니다."
+  
+  only:
+    - master
