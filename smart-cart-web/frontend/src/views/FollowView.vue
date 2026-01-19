@@ -124,7 +124,6 @@ const stopFollowing = () => {
     socket.value.emit('command', { type: 'stop_follow' });
   }
 
-  alert("안내를 종료하고 복귀합니다.");
   router.push({ name: 'products' });
 };
 

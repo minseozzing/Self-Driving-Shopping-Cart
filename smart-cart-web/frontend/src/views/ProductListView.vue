@@ -10,6 +10,7 @@
         <div class="d-flex flex-grow-1 align-center mx-2" style="max-width: 70vw;">
           <div class="position-relative flex-grow-1">
             <v-text-field
+              ref="searchInput"
               v-model="searchQuery"
               placeholder="상품 이름을 입력하세요"
               variant="solo"
@@ -20,7 +21,8 @@
               class="search-input"
               prepend-inner-icon="mdi-magnify"
               density="compact"
-              style="font-size: 2.2vh;" 
+              style="font-size: 2.2vh;"
+              @focus="showSearchKeyboard = true"
             >
             </v-text-field>
           </div>
@@ -140,19 +142,16 @@
                 </v-btn>
              </div>
           </v-card>
-
-          <v-btn
-            icon
-            class="position-absolute"
-            style="bottom: 2vh; right: 2vh; width: 6vh; height: 6vh; border: 1px solid #E5E7EB;"
-            elevation="2"
-            color="white"
-          >
-             <v-icon style="font-size: 3vh;">mdi-moon-waning-crescent</v-icon>
-          </v-btn>
         </aside>
 
       </div>
+
+      <virtual-keyboard
+        :isActive="showSearchKeyboard"
+        @input="handleSearchKeyboardInput"
+        @done="showSearchKeyboard = false"
+        @close="showSearchKeyboard = false"
+      />
 
       <footer class="footer-section">
         <div class="footer-container">
@@ -181,6 +180,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue';
 
 import iconToFollow from '@/assets/ToFollow.png';
 import iconFinish from '@/assets/finish.png';
@@ -191,6 +191,7 @@ const router = useRouter();
 const searchQuery = ref('');
 const selectedCategory = ref(0);
 const cartCount = ref(3);
+const showSearchKeyboard = ref(false);
 
 const categories = [
   { id: 0, name: '전체 보기' },
@@ -240,6 +241,13 @@ const filterByCategory = (id) => {
 };
 
 const goToCart = () => router.push({ name: 'cart' });
+const handleSearchKeyboardInput = (key) => {
+  if (key === 'Backspace') {
+    searchQuery.value = searchQuery.value.slice(0, -1);
+  } else {
+    searchQuery.value += key;
+  }
+};
 const moveRobotToProduct = (product) => {
   cartCount.value++;
   router.push({ name: 'guide' });
@@ -249,7 +257,7 @@ const addToCart = (product) => {
   router.push({ name: 'guide' });
 };
 const startFollowMode = () => router.push({ name: 'follow' });
-const finishShopping = () => router.push({ name: 'finish' });
+const finishShopping = () => router.push({ name: 'payment' });
 </script>
 
 <style scoped>

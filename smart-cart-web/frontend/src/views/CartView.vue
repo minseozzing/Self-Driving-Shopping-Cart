@@ -155,7 +155,7 @@ const goBack = () => router.go(-1);
 const goToPayment = () => {
   router.push('/payment');
 };
-const goToGuide = () => router.push('/guide');
+const goToGuide = () => router.push('/follow');
 const goToProducts = () => router.push('/products');
 </script>
 

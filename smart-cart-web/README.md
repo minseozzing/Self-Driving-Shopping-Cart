@@ -32,7 +32,7 @@ S14P11D201/smart-cart-web/
     │   │
     │   ├── components/             # [UI] 재사용 컴포넌트
     │   │   ├── auth/               # 로그인 관련 (LoginDialog.vue)
-    │   │   ├── common/             # 공통 (Navbar, Alert)
+    │   │   ├── common/             # 공통 (Navbar, Keyboard)
     │   │   ├── product/            # 상품 (ProductCard, CategoryTabs)
     │   │   ├── cart/               # 장바구니 (CartItem, PaymentDialog)
     │   │   └── navigation/         # 안내 (RobotMap)
@@ -134,6 +134,9 @@ cd ~/smart_cart/frontend
 npm install
 npm install vuetify @mdi/font
 npm install socket.io-client
+
+# 가상 키보드 한글 라이브러리 설치
+npm install hangul-js
 
 # 서버 백그라운드 실행 (로그는 vue.log에 저장)
 nohup npm run dev > vue.log 2>&1 &

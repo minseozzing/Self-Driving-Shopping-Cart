@@ -7,29 +7,71 @@
     <section class="login-card" aria-label="회원 로그인">
       <label class="field">
         <span class="field-label">아이디</span>
-        <input type="text" placeholder="아이디를 입력하세요" v-model="username" :class="{ 'input-error': errorUsername }" @input="errorUsername = false" />
+        <input 
+          ref="usernameInput"
+          type="text" 
+          placeholder="아이디를 입력하세요" 
+          v-model="username" 
+          :class="{ 'input-error': errorUsername }" 
+          @focus="focusedInput = 'username'; showKeyboard = true"
+        />
         <p v-if="errorUsername" class="error-message">아이디를 입력해주세요.</p>
       </label>
       <label class="field">
         <span class="field-label">비밀번호</span>
-        <input type="password" placeholder="비밀번호를 입력하세요" v-model="password" :class="{ 'input-error': errorPassword }" @input="errorPassword = false" />
+        <input 
+          ref="passwordInput"
+          type="password" 
+          placeholder="비밀번호를 입력하세요" 
+          v-model="password" 
+          :class="{ 'input-error': errorPassword, 'password-input': true }" 
+          @focus="focusedInput = 'password'; showKeyboard = true"
+        />
         <p v-if="errorPassword" class="error-message">비밀번호를 입력해주세요.</p>
       </label>
       <button class="primary-btn" type="button" @click="handleLogin">로그인</button>
       <button class="secondary-btn" type="button" @click="goToProducts">비회원으로 계속하기</button>
     </section>
+
+    <virtual-keyboard
+      :isActive="showKeyboard"
+      @input="handleKeyboardInput"
+      @done="showKeyboard = false"
+      @close="showKeyboard = false"
+    />
   </main>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue'
 
 const router = useRouter()
 const username = ref('')
 const password = ref('')
 const errorUsername = ref(false)
 const errorPassword = ref(false)
+const showKeyboard = ref(false)
+const focusedInput = ref('')
+const usernameInput = ref(null)
+const passwordInput = ref(null)
+
+const handleKeyboardInput = (key) => {
+  if (key === 'Backspace') {
+    if (focusedInput.value === 'username') {
+      username.value = username.value.slice(0, -1)
+    } else if (focusedInput.value === 'password') {
+      password.value = password.value.slice(0, -1)
+    }
+  } else {
+    if (focusedInput.value === 'username') {
+      username.value += key
+    } else if (focusedInput.value === 'password') {
+      password.value += key
+    }
+  }
+}
 
 const goToProducts = () => {
   router.push('/products')
@@ -102,8 +144,23 @@ const handleLogin = () => {
   border-radius: 14px;
   border: 1px solid #2a2a2a;
   padding: 0 14px;
-  font-size: 16px;
+  font-size: 18px;
+  font-weight: 500;
   font-family: inherit;
+  /* 일반 입력창은 자간을 넓게 유지해도 좋습니다 */
+  letter-spacing: 0.05em; 
+}
+
+.password-input {
+  /* 비밀번호 점(●)의 자간이 너무 넓으면 안 보일 수 있으므로 적절히 조절 */
+  letter-spacing: 0.3em; 
+  /* 일부 폰트에서 점이 작게 나오는 문제를 방지하기 위해 시스템 폰트 우선 적용 */
+  font-family: 'caption', sans-serif !important;
+}
+
+/* 비밀번호 입력 시 점의 크기를 키우고 싶을 때 */
+.password-input::placeholder {
+  letter-spacing: normal; /* placeholder는 자간 정상으로 */
 }
 
 .input-error {

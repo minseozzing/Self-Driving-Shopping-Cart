@@ -32,11 +32,12 @@
       <div class="input-row">
         <label class="field">
           <input
+            ref="parkingInput"
             v-model="parkingSpot"
             type="text"
             placeholder="예: B2-14"
             :class="{ 'input-error': errorParking }"
-            @input="errorParking = false"
+            @focus="showParkingKeyboard = true"
           />
           <p v-if="errorParking" class="error-message">주차 위치를 입력해주세요.</p>
         </label>
@@ -45,12 +46,20 @@
         </button>
       </div>
     </section>
+
+    <virtual-keyboard
+      :isActive="showParkingKeyboard"
+      @input="handleParkingKeyboardInput"
+      @done="showParkingKeyboard = false"
+      @close="showParkingKeyboard = false"
+    />
   </main>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue'
 import returnIcon from '@/assets/return.png'
 import parkingIcon from '@/assets/parking.png'
 
@@ -58,9 +67,19 @@ const router = useRouter()
 const showParking = ref(false)
 const parkingSpot = ref('')
 const errorParking = ref(false)
+const showParkingKeyboard = ref(false)
+const parkingInput = ref(null)
 
 const goThanks = () => {
   router.push('/thanks')
+}
+
+const handleParkingKeyboardInput = (key) => {
+  if (key === 'Backspace') {
+    parkingSpot.value = parkingSpot.value.slice(0, -1)
+  } else {
+    parkingSpot.value += key
+  }
 }
 
 const goGuide = () => {
