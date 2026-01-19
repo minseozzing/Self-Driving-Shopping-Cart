@@ -1,6 +1,6 @@
 ## 스마트 카트 Kiosk 웹 폴더 구조
 ```text
-SMART-CART/
+S14P11D201/smart-cart-web/
 ├── backend/                        # [Server] Flask API + AWS + DB
 │   ├── app/
 │   │   ├── __init__.py             # App Factory (Flask 앱 생성)
@@ -41,6 +41,7 @@ SMART-CART/
     │   │   ├── HomeView.vue        # 메인 (로그인 진입)
     │   │   ├── ProductListView.vue # 상품 목록
     │   │   ├── GuideView.vue       # 물건/주차장까지 로봇 안내
+    │   │   ├── FollowView.vue      # 사람 추적 모드
     │   │   ├── CartView.vue        # 장바구니 확인
     │   │   ├── FinishShopView.vue  # 쇼핑 종료 (카트 반납/주차장까지 이동)
     │   │   └── ThanksView.vue      # 카트 반납 시 감사 인사
