@@ -242,13 +242,14 @@ const filterByCategory = (id) => {
 
 const goToCart = () => router.push({ name: 'cart' });
 const moveRobotToProduct = (product) => {
-  alert(`${product.name} 담기 완료!`);
   cartCount.value++;
+  router.push({ name: 'guide' });
 };
 const addToCart = (product) => {
   cartCount.value++;
+  router.push({ name: 'guide' });
 };
-const startFollowMode = () => router.push({ name: 'guide' });
+const startFollowMode = () => router.push({ name: 'follow' });
 const finishShopping = () => router.push({ name: 'finish' });
 </script>
 
