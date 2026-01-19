@@ -3,26 +3,29 @@ stages:
 
 deploy-local:
   stage: deploy
-  tags:
-  
   script:
     - echo "EC2 내부에서 직접 배포를 시작합니다..."
     
-    # 1. 내 프로젝트 폴더로 이동 (본인 폴더명으로 수정 필수!)
+    # 1. 프로젝트 루트 폴더로 이동
     - cd /home/ubuntu/server-app
     
-    # 2. 최신 코드 받기
+    # 2. 최신 코드 받기 (권한 문제가 있다면 sudo git pull 사용 가능)
     - git pull origin master
     
     # 3. Backend 폴더 이동
     - cd smart-cart-web/backend
     
-    # 4. 서버 재시작 (sudo를 써도 비번을 안 물어봄)
+    # 4. 가상환경 활성화 및 패키지 설치
+    # 만약 venv가 없다면 최초 1회 생성: python3 -m venv venv
+    - source venv/bin/activate
     - pip install -r requirements.txt
-    - sudo pkill -f 'app.py' || true
-    - nohup python3 app.py > /dev/null 2>&1 &
     
-    - echo "배포 완료!"
+    # 5. 기존 Flask 서버 종료 및 재실행
+    # pkill 실패 시 에러 방지를 위해 || true 추가
+    - pkill -f 'python run.py' || true
+    - nohup python run.py > flask.log 2>&1 &
+    
+    - echo "배포 완료! Flask 서버가 i14d201.p.ssafy.io에서 구동 중입니다."
     
   only:
     - master
