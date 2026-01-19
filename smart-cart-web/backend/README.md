@@ -183,6 +183,7 @@ tail -f -n 50 flask.log
 
 | 작업 | 명령어 |
 | --- | --- |
+| **SSH 접속** | `ssh -i "I14D201T.pem" ubuntu@i14d201.p.ssafy.io` |
 | **폴더 이동** | `cd /home/ubuntu/server-app/smart-cart-web/backend` |
 | **가상환경 켜기** | `source venv/bin/activate` |
 | **서버 켜기(배경)** | `nohup python run.py > flask.log 2>&1 &` |
