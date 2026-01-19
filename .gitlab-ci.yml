@@ -29,3 +29,4 @@ deploy-to-ec2:
   
   only:
     - master
+    - server
