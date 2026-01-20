@@ -186,12 +186,15 @@ import iconToFollow from '@/assets/ToFollow.png';
 import iconFinish from '@/assets/finish.png';
 
 const router = useRouter();
+const cartStore = useCartStore();
 
 // 상태 데이터
 const searchQuery = ref('');
 const selectedCategory = ref(0);
-const cartCount = ref(3);
 const showSearchKeyboard = ref(false);
+
+const products = computed(() => cartStore.allProducts);
+const cartCount = computed(() => cartStore.cartCount);
 
 const categories = [
   { id: 0, name: '전체 보기' },
@@ -203,15 +206,6 @@ const categories = [
   { id: 6, name: '생활 용품' },
 ];
 
-const products = [
-  { id: 1, category_id: 1, name: '무선 헤드폰', price: 199000, image_url: '' },
-  { id: 2, category_id: 1, name: '스마트 워치', price: 249000, image_url: '' },
-  { id: 3, category_id: 4, name: '스포츠 스니커즈', price: 89000, image_url: '' },
-  { id: 4, category_id: 2, name: '유기농 바나나', price: 4900, image_url: '' },
-  { id: 5, category_id: 4, name: '신선한 우유 1L', price: 2800, image_url: '' },
-  { id: 6, category_id: 6, name: '크리넥스 휴지', price: 18000, image_url: '' },
-];
-
 const aiRecommendation = ref({
   id: 99,
   name: '연관 추천 상품 1',
@@ -221,7 +215,7 @@ const aiRecommendation = ref({
 
 // 기능 로직
 const filteredProducts = computed(() => {
-  return products.filter(product => {
+  return products.value.filter(product => {
     const categoryMatch = selectedCategory.value === 0 || product.category_id === selectedCategory.value;
     const searchMatch = product.name.includes(searchQuery.value);
     return categoryMatch && searchMatch;
@@ -249,11 +243,11 @@ const handleSearchKeyboardInput = (key) => {
   }
 };
 const moveRobotToProduct = (product) => {
-  cartCount.value++;
+  // 여기에 로봇 이동 명령 추가 가능
   router.push({ name: 'guide' });
 };
 const addToCart = (product) => {
-  cartCount.value++;
+  cartStore.cartItems.push({ ...product, quantity: 1 });
   router.push({ name: 'guide' });
 };
 const startFollowMode = () => router.push({ name: 'follow' });
