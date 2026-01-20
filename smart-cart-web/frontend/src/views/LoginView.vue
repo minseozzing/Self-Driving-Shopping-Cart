@@ -45,9 +45,11 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useUserStore } from '@/store/user'
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue'
 
 const router = useRouter()
+const userStore = useUserStore()
 const username = ref('')
 const password = ref('')
 const errorUsername = ref(false)
@@ -77,15 +79,29 @@ const goToProducts = () => {
   router.push('/products')
 }
 
-const handleLogin = () => {
+const handleLogin = async() => {
   errorUsername.value = !username.value.trim()
   errorPassword.value = !password.value.trim()
   if (errorUsername.value || errorPassword.value) {
     return
   }
   // 실제 로그인 로직을 여기에 추가 (예: API 호출)
-  // 임시로 /products로 이동
-  router.push('/products')
+  try {
+    // 스토어의 login 액션 호출
+    await userStore.login(username.value, password.value)
+    
+    // 3. 로그인 성공 시 처리
+    // (선택사항) 상세 정보를 확실히 가져오고 싶으면 여기서 호출
+    // await userStore.fetchUserInfo() 
+    
+    alert(`${userStore.getUserName}님 환영합니다!`)
+    router.push('/products')
+    
+  } catch (error) {
+    // 4. 실패 시 처리 (백엔드 에러 메시지 띄우기)
+    alert('아이디 또는 비밀번호를 확인해주세요.')
+    // console.log(error.response.data.message) // 백엔드 메시지 확인용
+  }
 }
 </script>
 
