@@ -1,9 +1,9 @@
 from flask import Blueprint, jsonify, request
 from app.services.cart_service import rent_cart as rent_cart_service
 from app.services.cart_service import return_cart as return_cart_service
+from app.schemas.cart_schema import cart_schema
 
 cart_bp = Blueprint('cart', __name__)
-
 
 @cart_bp.route('/rent', methods=['POST'])
 def rent_cart():
@@ -40,8 +40,20 @@ def rent_cart():
     user_id = data.get('user_id')
     cart_id = data.get('cart_id')
 
-    cart = rent_cart_service(user_id, cart_id)
-    return jsonify({"message": "cart rented successfully", "cart": cart})
+    try:
+        cart = rent_cart_service(user_id, cart_id)
+        
+        serialized_cart = cart_schema.dump(cart)
+        
+        return jsonify({
+            "message": "cart rented successfully", 
+            "cart": serialized_cart
+        }), 200
+
+    except ValueError as e:
+        return jsonify({"message": str(e)}), 400
+    except Exception as e:
+        return jsonify({"message": "서버 내부 에러가 발생했습니다."}), 500
 
 
 @cart_bp.route('/return', methods=['POST'])
@@ -73,5 +85,18 @@ def return_cart():
     """
     data = request.get_json() or {}
     cart_id = data.get('cart_id')
-    cart = return_cart_service(cart_id)
-    return jsonify({"message": "cart returned successfully", "cart": cart})
+    try:
+        cart = return_cart_service(cart_id)
+        
+        # 마찬가지로 직렬화 수행
+        serialized_cart = cart_schema.dump(cart)
+        
+        return jsonify({
+            "message": "cart returned successfully", 
+            "cart": serialized_cart
+        }), 200
+
+    except ValueError as e:
+        return jsonify({"message": str(e)}), 400
+    except Exception as e:
+        return jsonify({"message": "서버 내부 에러가 발생했습니다."}), 500

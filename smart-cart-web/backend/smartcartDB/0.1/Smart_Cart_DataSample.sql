@@ -89,6 +89,8 @@ INSERT INTO products (category_id, location_id, product_name, price, image_url, 
 -- [5] 쿠폰
 INSERT INTO coupons (user_id, coupon_name, discount_amount, expire_date) VALUES 
 (1, '신규가입 2000원 쿠폰', 2000, '2025-12-31 23:59:59');
+INSERT INTO coupons (user_id, coupon_name, discount_amount, expire_date, is_used)
+VALUES (1, '2026 상반기 깜짝 할인 쿠폰', 5000, '2026-06-30 23:59:59', 0);
 
 -- [6] 카트
 -- cart_id는 1, 2, 3으로 자동 생성되며, 모두 대기 상태(WAITING)로 시작합니다.

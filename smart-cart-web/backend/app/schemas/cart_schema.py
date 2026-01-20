@@ -1,10 +1,9 @@
-from app.extensions import Marshmallow
-from app.models.cart import Cart
+from marshmallow import Schema, fields
 
-ma = Marshmallow()
+class CartSchema(Schema):
+    cart_id = fields.Integer(dump_only=True) # 서버에서 생성하므로 dump_only
+    user_id = fields.Integer(allow_none=True) # 사용 중이지 않을 수 있으므로
+    status = fields.String()
 
-class CartSchema(ma.SQLAlchemyAutoSchema):
-    class Meta:
-        model = Cart
-        load_instance = True    # 역직렬화 (JSON(프론트) -> 객체(백엔드))
-        include_fk = True  
+# 단건 조회 및 리스트 조회용 인스턴스
+cart_schema = CartSchema()

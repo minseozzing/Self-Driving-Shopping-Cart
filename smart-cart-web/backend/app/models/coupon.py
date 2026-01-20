@@ -9,3 +9,6 @@ class Coupon(db.Model):
     discount_amount = db.Column(db.Integer, nullable=False)
     is_used = db.Column(db.Boolean, default=False)
     expire_date = db.Column(db.DateTime)
+
+    def __repr__(self):
+        return f'<Coupon {self.coupon_name}: {self.discount_amount}원>'
