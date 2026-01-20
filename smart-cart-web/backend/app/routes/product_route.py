@@ -1,148 +1,55 @@
-from flask import Blueprint, request, jsonify, current_app
-from sqlalchemy.sql.expression import func
-from app.extensions import db
-from app.models import Product, Category, Location
+from flask import Blueprint, jsonify, request
+from app.schemas.product_schema import product_schema, products_schema, categories_schema
+from app.services import product_service
 
 product_bp = Blueprint('product', __name__)
 
-def get_image_url(image_filename):
-    if not image_filename:
-        return None
-    # 로컬 static 폴더 기준
-    return f"/static/{image_filename}"
-
-def serialize_product(product):
-    """Product 모델 객체를 JSON 딕셔너리로 변환"""
-    return {
-        "product_id": product.product_id,
-        "category_id": product.category_id,
-        "location_id": product.location_id,
-        "product_name": product.product_name,
-        "price": product.price,
-        "image_url": get_image_url(product.image_url),
-        "description": product.description,
-        "amount": product.amount,
-        "category_name": product.category.category_name if product.category else None
-    }
-
-# 전체 조회 : GET /products
+# 상품 조회
 @product_bp.route('/', methods=['GET'])
 def get_products():
-    page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 10, type=int)
+    """
+    상품 목록 조회
+    파라미터값 없으면 전체 목록
+    카테고리 기반
+    검색어 기반
+    """
+    category_id = request.args.get('category_id', type=int)
+    keyword = request.args.get('keyword', type=str)
     
-    pagination = Product.query.order_by(Product.product_id.desc()).paginate(
-        page=page, per_page=per_page, error_out=False
+    products = product_service.get_filtered_products(
+        category_id=category_id, 
+        search_keyword=keyword
     )
     
-    products = pagination.items
     return jsonify({
-        "products": [serialize_product(p) for p in products],
-        "total": pagination.total,
-        "pages": pagination.pages,
-        "current_page": page
+        "products": products_schema.dump(products), 
+        "count": len(products)
     })
 
-# 상세 조회 : GET /products/{product_id}
 @product_bp.route('/<int:product_id>', methods=['GET'])
-def get_product(product_id):
-    product = Product.query.get_or_404(product_id)
-    return jsonify(serialize_product(product))
+def get_product_byID(product_id):
+    """상품 상세 조회, """
+    product = product_service.get_product_by_id(product_id)
+    return jsonify(product_schema.dump(product))
 
-# 상품 등록 : POST /products
-@product_bp.route('/', methods=['POST'])
-def create_product():
-    data = request.json
-    
-    # 필수 필드 확인
-    required_fields = ['category_id', 'location_id', 'product_name', 'price']
-    for field in required_fields:
-        if field not in data:
-            return jsonify({"error": f"'{field}' is required"}), 400
+@product_bp.route('/categories', methods=['GET'])
+def get_categories():
+    """카테고리 조회"""
+    categories = product_service.get_all_categories()
+    return jsonify(categories_schema.dump(categories))
 
-    new_product = Product(
-        category_id=data['category_id'],
-        location_id=data['location_id'],
-        product_name=data['product_name'],
-        price=data['price'],
-        image_url=data.get('image_url'),
-        description=data.get('description'),
-        amount=data.get('amount', 0)
-    )
+@product_bp.route('/recommend', methods=['POST'])
+def recommend_products():
+    """카트 ID, 해당 카트의 상품 목록을 받아 AI 추천 (장바구니 기반)"""
+    data = request.json or {}
+    cart_id = data.get('cart_id')
+    product_ids = data.get('product_ids', [])
     
-    db.session.add(new_product)
-    db.session.commit()
+    if not cart_id:
+        return jsonify({"error": "cart_id is required"}), 400
     
-    return jsonify(serialize_product(new_product)), 201
-
-# 상품 수정 : PUT /products/{product_id}
-@product_bp.route('/<int:product_id>', methods=['PUT'])
-def update_product(product_id):
-    product = Product.query.get_or_404(product_id)
-    data = request.json
+    recommendation = product_service.recommend_product_by_ai(product_ids)
+    if not recommendation:
+        return jsonify({"message": "추천 실패"}), 404
     
-    if 'category_id' in data:
-        product.category_id = data['category_id']
-    if 'location_id' in data:
-        product.location_id = data['location_id']
-    if 'product_name' in data:
-        product.product_name = data['product_name']
-    if 'price' in data:
-        product.price = data['price']
-    if 'image_url' in data:
-        product.image_url = data['image_url']
-    if 'description' in data:
-        product.description = data['description']
-    if 'amount' in data:
-        product.amount = data['amount']
-        
-    db.session.commit()
-    return jsonify(serialize_product(product))
-
-# 상품 삭제 : DELETE /products/{product_id}
-@product_bp.route('/<int:product_id>', methods=['DELETE'])
-def delete_product(product_id):
-    product = Product.query.get_or_404(product_id)
-    db.session.delete(product)
-    db.session.commit()
-    return jsonify({"message": "Product deleted successfully"}), 200
-
-# 상품 목록 검색 (검색어 기준) : GET /products/search?keyword=상품명
-@product_bp.route('/search', methods=['GET'])
-def search_products():
-    keyword = request.args.get('keyword', '').strip()
-    
-    query = Product.query
-    
-    if keyword:
-        search_filter = (Product.product_name.ilike(f'%{keyword}%')) | \
-                        (Product.description.ilike(f'%{keyword}%'))
-        query = query.filter(search_filter)
-    
-    products = query.all()
-    return jsonify([serialize_product(p) for p in products])
-
-# 카테고리별 상품 검색: GET /products/searchByCategory?category_id=1
-@product_bp.route('/searchByCategory', methods=['GET'])
-def search_by_category():
-    category_id = request.args.get('category_id')
-    
-    if not category_id:
-        return jsonify({"error": "Category ID is required"}), 400
-        
-    if int(category_id) == 0:
-        products = Product.query.all()
-    else:
-        products = Product.query.filter_by(category_id=category_id).all()
-    
-    return jsonify([serialize_product(p) for p in products])
-
-# AI 추천 상품 (랜덤 추천) : GET /products/recommend
-@product_bp.route('/recommend', methods=['GET'])
-def recommend_product():
-    random_product = Product.query.order_by(func.random()).first()
-    
-    if not random_product:
-        return jsonify({"message": "추천할 상품이 없습니다."}, 404)
-        
-    return jsonify(serialize_product(random_product))
+    return jsonify(product_schema.dump(recommendation))

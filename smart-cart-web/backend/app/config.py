@@ -27,3 +27,9 @@ class Config:
     
     # Security
     SECRET_KEY = os.getenv('SECRET_KEY')
+    
+    # AI (GMS) 설정
+    GMS_API_URL = os.environ.get('GMS_API_URL')
+    GMS_API_KEY = os.environ.get('GMS_API_KEY')
+    GMS_MODEL = os.environ.get('GMS_MODEL', 'gpt-5.2')
+    
