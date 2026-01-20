@@ -134,6 +134,7 @@ cd ~/smart_cart/frontend
 npm install
 npm install vuetify @mdi/font
 npm install socket.io-client
+npm install roslib
 # 가상 키보드 한글 라이브러리 설치
 npm install hangul-js
 

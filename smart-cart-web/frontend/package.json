@@ -11,6 +11,7 @@
     "axios": "^1.6.0",
     "hangul-js": "^0.2.6",
     "pinia": "^2.1.0",
+    "roslib": "^2.0.1",
     "socket.io-client": "^4.8.3",
     "virtual-keyboard": "^1.30.4",
     "vue": "^3.3.0",

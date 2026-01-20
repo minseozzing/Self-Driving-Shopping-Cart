@@ -9,14 +9,16 @@
           style="width: 100%; height: 100%; max-height: 80vh;"
         >
           <img 
+            v-if="isConnected"
             :src="videoUrl" 
             alt="Robot Camera Feed"
             style="width: 100%; height: 100%; object-fit: contain;"
           />
 
           <div v-if="!isConnected" class="position-absolute text-white text-center">
-            <v-icon size="64" class="mb-2">mdi-camera-off</v-icon>
-            <div class="text-h5">카메라 연결 중...</div>
+            <v-icon size="64" class="mb-2">mdi-wifi-off</v-icon>
+            <div class="text-h5">로봇 연결 중...</div>
+            <div class="text-subtitle-1 mt-2">{{ jetsonIp }}</div>
           </div>
         </v-card>
       </div>
@@ -45,10 +47,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
-// npm install socket.io-client 필요
-import { io } from "socket.io-client"; 
+// [핵심 변경] socket.io 제거 -> roslib import 방식 변경
+import * as ROSLIB from 'roslib'; 
 
 // Icon Imports
 import iconToList from '@/assets/ToList.png';
@@ -56,54 +58,79 @@ import iconFinish from '@/assets/finish.png';
 
 const router = useRouter();
 
+// ==========================================
+// 1. 설정 (여기를 실제 Jetson IP로 변경하세요!)
+// ==========================================
+const jetsonIp = '192.168.0.100'; // <--- [중요] 실제 IP 입력 필요
+const isConnected = ref(false);
+const ros = ref(null);
+const modeTopic = ref(null);
+
+// [영상 주소] web_video_server 스트리밍 URL (Jetson 8080포트)
+const videoUrl = computed(() => {
+  // topic 파라미터는 Jetson 코드에서 송출하는 이미지 토픽명이어야 함 (예: /camera/processed)
+  return `http://${jetsonIp}:8080/stream?topic=/camera/processed&type=mjpeg&quality=50`;
+});
+
 // =====================
-// 1. 상태 데이터
-// =====================
-const isConnected = ref(true); // 연결 상태 확인용
-const socket = ref(null);
-
-// [방법 A] MJPEG 스트리밍 주소 (Jetson의 IP:Port)
-// 실제 Jetson IP로 변경 필요. 예: http://192.168.0.X:5000/video_feed
-const videoUrl = ref('http://localhost:5000/video_feed'); 
-
-// [방법 B] 소켓 이미지 데이터 (Base64)
-const socketImageSrc = ref('');
-
-
-// =====================
-// 2. 소켓 연결 및 로직
+// 2. ROS 연결 및 로직
 // =====================
 onMounted(() => {
-  // 1. 소켓 서버 연결 (Flask/Node 서버 주소)
-  socket.value = io('http://localhost:5000'); 
-
-  socket.value.on('connect', () => {
-    console.log('Socket connected');
-    isConnected.value = true;
-    
-    // 로봇에게 "따라가기 모드 시작" 명령 전송
-    socket.value.emit('command', { type: 'start_follow' });
+  // ROSBridge 연결 (Jetson 9090포트)
+  ros.value = new ROSLIB.Ros({
+    url: `ws://${jetsonIp}:9090`
   });
 
-  socket.value.on('disconnect', () => {
-    console.log('Socket disconnected');
+  ros.value.on('connection', () => {
+    console.log('Connected to websocket server.');
+    isConnected.value = true;
+    
+    // 토픽 설정 및 명령 전송
+    initTopics();
+    
+    // 연결되자마자 'FOLLOW' 모드 시작 명령 전송
+    // (약간의 딜레이를 주어 안정적으로 전송)
+    setTimeout(() => {
+      sendCommand('FOLLOW');
+    }, 500);
+  });
+
+  ros.value.on('error', (error) => {
+    console.log('Error connecting to websocket server: ', error);
     isConnected.value = false;
   });
 
-  // [방법 B 사용 시] 서버에서 'video_frame' 이벤트로 이미지를 줄 때
-  socket.value.on('video_frame', (data) => {
-    // data는 base64 문자열 (예: "data:image/jpeg;base64,/9j/4AAQ...")
-    socketImageSrc.value = data; 
+  ros.value.on('close', () => {
+    console.log('Connection to websocket server closed.');
+    isConnected.value = false;
   });
 });
 
+const initTopics = () => {
+  // Jetson이 구독하고 있는 모드 변경 토픽 (/robot/mode)
+  modeTopic.value = new ROSLIB.Topic({
+    ros: ros.value,
+    name: '/robot/mode', 
+    messageType: 'std_msgs/String'
+  });
+};
+
+const sendCommand = (modeStr) => {
+  if (!modeTopic.value) return;
+  
+  const msg = new ROSLIB.Message({
+    data: modeStr
+  });
+  modeTopic.value.publish(msg);
+  console.log(`Command sent: ${modeStr}`);
+};
+
 onUnmounted(() => {
-  if (socket.value) {
-    // 페이지를 나갈 때 소켓 연결 종료
-    socket.value.disconnect();
+  if (ros.value) {
+    // 페이지 나갈 때 연결 종료
+    ros.value.close();
   }
 });
-
 
 // =====================
 // 3. 버튼 동작 함수
@@ -112,18 +139,16 @@ onUnmounted(() => {
 // 상품 검색 (목록 화면으로 이동)
 const goToProductList = () => {
   console.log("상품 검색 화면으로 이동");
-  router.push({ name: 'products' }); // ProductListView의 라우터 이름
+  // 이동 전 정지 명령 전송
+  sendCommand('STOP');
+  router.push({ name: 'products' }); 
 };
 
 // 따라가기 종료 (로봇 정지 명령 후 목록 화면 이동)
 const stopFollowing = () => {
   console.log("따라가기 종료");
-  
-  // 로봇에게 정지 명령 전송
-  if (socket.value) {
-    socket.value.emit('command', { type: 'stop_follow' });
-  }
-
+  // 정지 명령 전송
+  sendCommand('STOP');
   router.push({ name: 'products' });
 };
 
