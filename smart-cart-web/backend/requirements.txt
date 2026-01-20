@@ -8,4 +8,4 @@ cryptography
 flasgger
 flask-marshmallow
 marshmallow-sqlalchemy
-flask_migrate
+flask-migrate

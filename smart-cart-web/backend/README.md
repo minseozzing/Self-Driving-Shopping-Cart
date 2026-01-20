@@ -6,52 +6,41 @@
 ## backend 폴더 구조
 ```
   backend/
-  ├── run.py                 # 앱 실행 엔트리 포인트
-  ├── config.py              # DB 주소, 시크릿 키 등 설정 파일
-  ├── .env                   # 환경변수 (민감 정보 관리)
-  ├── requirements.txt       # 설치 패키지 목록
-  ├── venv/                  # Python 가상환경
-  │
+  ├── run.py                 # 앱 실행 엔트리 포인트 (Flask Runner)
+  ├── config.py              # 환경 설정 (DB URI, AWS Keys, Secret Keys 등)
+  ├── .env                   # 환경변수 (Git 제외 대상, 민감 정보)
+  ├── requirements.txt       # 의존성 패키지 목록
   └── app/                   # 애플리케이션 핵심 로직
-      ├── __init__.py        # 앱 팩토리(create_app), 블루프린트 등록
-      ├── extensions.py      # SQLAlchemy, Migrate, CORS, Swagger 초기화
-      ├── errors.py          # 전역 예외 핸들러 등록
+      ├── __init__.py        # 앱 팩토리(create_app), Blueprint 등록
+      ├── extensions.py      # Flask 확장 객체(SQLAlchemy, Migrate, CORS 등) 관리
+      ├── errors.py          # 전역 예외 처리(Error Handlers) 정의
       │
-      ├── models/            # [DB 계층] SQLAlchemy 모델 정의
-      │   ├── __init__.py    # 모델 통합 import
-      │   ├── user.py        # User 모델
-      │   ├── product.py     # Product, Category 모델
-      │   ├── cart.py        # Cart 모델
-      │   ├── order.py       # Order, OrderItem 모델
-      │   ├── coupon.py      # Coupon 모델
-      │   ├── location.py    # Location, LocationPath 모델
-      │   └── rfid.py        # RfidTag, ScanEvent 모델
+      ├── models/            # [DB 계층] 데이터베이스 테이블 모델 (SQLAlchemy)
+      │   ├── __init__.py    # 모델 통합 관리
+      │   ├── user.py, product.py, cart.py, order.py, ...
       │
-      ├── schemas/           # [검증 계층] Marshmallow 스키마 정의
+      ├── services/          # [비즈니스 로직 계층] 핵심 기능 구현 (Service Layer)
+      │   ├── __init__.py    # 서비스 함수 통합 Export
+      │   ├── user_service.py    # 로그인, 토큰 검증
+      │   ├── product_service.py # 상품 검색 및 조회
+      │   ├── cart_service.py    # 장바구니 대여/반납 로직
+      │   ├── coupon_service.py  # 쿠폰 발급/사용 로직
+      │   ├── rfid_service.py    # RFID 태그 유효성 검사
+      │   └── s3_service.py      # AWS S3 파일 업로드/관리
+      │
+      ├── routes/            # [API 컨트롤러 계층] HTTP 엔드포인트 및 Blueprint
+      │   ├── __init__.py    # 블루프린트 통합 관리
+      │   ├── auth_route.py, product_route.py, cart_route.py, ...
+      │
+      ├── schemas/           # [검증/직렬화 계층] 요청 데이터 검증 및 응답 포맷 (Marshmallow)
       │   ├── __init__.py
-      │   ├── auth_schema.py
-      │   ├── product_schema.py
-      │   ├── cart_schema.py
-      │   └── order_schema.py
+      │   ├── auth_schema.py, product_schema.py, coupon_schema.py, ...
       │
-      ├── routes/            # [API 계층] 블루프린트 및 엔드포인트 정의
-      │   ├── __init__.py
-      │   ├── auth_route.py     # 로그인/인증
-      │   ├── product_route.py  # 상품 조회/검색
-      │   ├── cart_route.py     # 카트 대여/반납
-      │   ├── order_route.py    # 주문/결제
-      │   ├── rfid_route.py     # RFID 스캔 처리
-      │   ├── s3_route.py       # S3 파일 업로드
-      │   ├── coupon_route.py   # 쿠폰 관리
-      │   ├── mode_route.py     # 로봇 모드 변경 (Follow/Navi)
-      │   ├── user_route.py     # 유저 정보 관리
-      │   └── robot_route.py    # 로봇 직접 제어
-      │
-      └── utils/             # 공통 유틸리티
+      └── utils/             # [유틸리티] 공통 도구 모음
           ├── __init__.py
-          ├── validators.py  # 입력값 유효성 검사
-          ├── response.py    # 공통 응답 포맷 유틸
-          └── time.py        # 시간/타임스탬프 처리
+          ├── validators.py  # 공통 입력값 검증기
+          ├── response.py    # 표준 응답 포맷 정의
+          └── time.py        # 시간 및 타임스탬프 유틸리티
 ```
 
 ## 1. 서버 접속 (SSH)
