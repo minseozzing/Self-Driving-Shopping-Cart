@@ -3,6 +3,56 @@
 이 문서는 AWS EC2 서버 환경에서 MySQL 데이터베이스 관리, SQL 스크립트 실행, Flask 서버 수동 구동 방법을 정리한 가이드입니다.
 
 ---
+## backend 폴더 구조
+```
+  backend/
+  ├── run.py                 # 앱 실행 엔트리 포인트
+  ├── config.py              # DB 주소, 시크릿 키 등 설정 파일
+  ├── .env                   # 환경변수 (민감 정보 관리)
+  ├── requirements.txt       # 설치 패키지 목록
+  ├── venv/                  # Python 가상환경
+  │
+  └── app/                   # 애플리케이션 핵심 로직
+      ├── __init__.py        # 앱 팩토리(create_app), 블루프린트 등록
+      ├── extensions.py      # SQLAlchemy, Migrate, CORS, Swagger 초기화
+      ├── errors.py          # 전역 예외 핸들러 등록
+      │
+      ├── models/            # [DB 계층] SQLAlchemy 모델 정의
+      │   ├── __init__.py    # 모델 통합 import
+      │   ├── user.py        # User 모델
+      │   ├── product.py     # Product, Category 모델
+      │   ├── cart.py        # Cart 모델
+      │   ├── order.py       # Order, OrderItem 모델
+      │   ├── coupon.py      # Coupon 모델
+      │   ├── location.py    # Location, LocationPath 모델
+      │   └── rfid.py        # RfidTag, ScanEvent 모델
+      │
+      ├── schemas/           # [검증 계층] Marshmallow 스키마 정의
+      │   ├── __init__.py
+      │   ├── auth_schema.py
+      │   ├── product_schema.py
+      │   ├── cart_schema.py
+      │   └── order_schema.py
+      │
+      ├── routes/            # [API 계층] 블루프린트 및 엔드포인트 정의
+      │   ├── __init__.py
+      │   ├── auth_route.py     # 로그인/인증
+      │   ├── product_route.py  # 상품 조회/검색
+      │   ├── cart_route.py     # 카트 대여/반납
+      │   ├── order_route.py    # 주문/결제
+      │   ├── rfid_route.py     # RFID 스캔 처리
+      │   ├── s3_route.py       # S3 파일 업로드
+      │   ├── coupon_route.py   # 쿠폰 관리
+      │   ├── mode_route.py     # 로봇 모드 변경 (Follow/Navi)
+      │   ├── user_route.py     # 유저 정보 관리
+      │   └── robot_route.py    # 로봇 직접 제어
+      │
+      └── utils/             # 공통 유틸리티
+          ├── __init__.py
+          ├── validators.py  # 입력값 유효성 검사
+          ├── response.py    # 공통 응답 포맷 유틸
+          └── time.py        # 시간/타임스탬프 처리
+```
 
 ## 1. 서버 접속 (SSH)
 
