@@ -56,6 +56,7 @@ sudo pip3 install mfrc522 rpi-lgpio --break-system-packages
 | --- | --- |
 | `rfid_test.py` | RFID 카드를 태깅하여 고유 ID(UID)와 저장된 Text를 읽어옵니다. |
 | `rfid_write.py` | RFID 태그에 사용자 정의 데이터(product.id)를 기록합니다. |
+| `rfid_server.py` | 실시간 상품 인식을 위한 웹소켓 서버를 실행하고 Vue 프런트엔드에 데이터를 전송합니다.(Vue 앱 실행 전 먼저 구동 필수) |
 
 ---
 

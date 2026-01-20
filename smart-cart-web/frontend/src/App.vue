@@ -1,3 +1,22 @@
+<script setup>
+import { onMounted } from 'vue';
+import { useCartStore } from '@/stores/cart';
+
+const cartStore = useCartStore();
+
+onMounted(() => {
+  const socket = new WebSocket('ws://localhost:8765');
+
+  socket.onmessage = (event) => {
+    const productId = event.data.trim();
+    if (productId) {
+      // EC2 통신 없이 Store 내부의 로컬 리스트에서 검색 및 추가
+      cartStore.addProductByLocalId(productId);
+    }
+  };
+});
+</script>
+
 <template>
   <div class="app-container">
     <router-view />
