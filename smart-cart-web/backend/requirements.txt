@@ -5,3 +5,4 @@ pymysql
 boto3
 python-dotenv
 cryptography
+flasgger
