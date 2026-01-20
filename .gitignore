@@ -1,5 +1,5 @@
-smart-cart-web/backend/app/__pycache__/
-smart-cart-web/backend/app/views/__pycache__/
+__pycache__/
+**/__pycache__/
 smart-cart-web/frontend/node_modules/
 smart-cart-web/backend/flask.log
 server/ufw 포트 설정하기.txt
