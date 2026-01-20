@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted } from 'vue';
-import { useCartStore } from '@/stores/cart';
+import { useCartStore } from '@/store/cart';
 
 const cartStore = useCartStore();
 

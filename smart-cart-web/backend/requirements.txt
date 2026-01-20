@@ -12,3 +12,4 @@ Flask-Migrate
 flask-jwt-extended
 werkzeug
 marshmallow
+requests

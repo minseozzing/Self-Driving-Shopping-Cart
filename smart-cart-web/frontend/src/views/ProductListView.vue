@@ -23,6 +23,7 @@
               density="compact"
               style="font-size: 2.2vh;"
               @focus="showSearchKeyboard = true"
+              @keyup.enter="searchProducts"
             >
             </v-text-field>
           </div>
@@ -31,6 +32,7 @@
             class="ml-2 text-white font-weight-bold rounded-xl"
             style="height: 6vh; width: 9vw; font-size: 2vh;"
             elevation="0"
+            @click="searchProducts"
           >
             검색
           </v-btn>
@@ -49,17 +51,17 @@
         <aside class="bg-white border-e d-flex flex-column pa-3 overflow-y-auto hide-scrollbar" style="width: 22vw; flex-shrink: 0;">
           <v-list bg-color="transparent" class="d-flex flex-column w-100" density="compact">
             <v-list-item
-              v-for="cat in categories"
-              :key="cat.id"
-              :value="cat.id"
+              v-for="cat in categoryList"
+              :key="cat.category_id"
+              :value="cat.category_id"
               rounded="xl"
               class="mb-2"
               style="min-height: 6vh;"
-              :class="selectedCategory === cat.id ? 'bg-grey-darken-4 text-white' : 'text-grey-darken-1'"
-              @click="filterByCategory(cat.id)"
+              :class="selectedCategory === cat.category_id ? 'bg-grey-darken-4 text-white' : 'text-grey-darken-1'"
+              @click="filterByCategory(cat.category_id)"
             >
               <v-list-item-title class="font-weight-bold ml-1 text-center" style="font-size: 2vh;">
-                {{ cat.name }}
+                {{ cat.category_name }}
               </v-list-item-title>
             </v-list-item>
           </v-list>
@@ -69,8 +71,8 @@
           <div class="mx-auto d-flex flex-column" style="gap: 1.5vh;">
             
             <v-card
-              v-for="product in filteredProducts"
-              :key="product.id"
+              v-for="product in productList"
+              :key="product.product_id"
               flat
               class="d-flex align-center pa-3 rounded-xl border"
               style="height: 18vh;" 
@@ -89,7 +91,7 @@
               </v-img>
 
               <div class="d-flex flex-column flex-grow-1 justify-center">
-                <span class="font-weight-bold mb-1" style="font-size: 2.5vh;">{{ product.name }}</span>
+                <span class="font-weight-bold mb-1" style="font-size: 2.5vh;">{{ product.product_name }}</span>
                 <span class="text-grey-darken-1" style="font-size: 2vh;">가격: {{ formatPrice(product.price) }}</span>
               </div>
 
@@ -105,7 +107,7 @@
               </v-btn>
             </v-card>
 
-            <div v-if="filteredProducts.length === 0" class="text-center py-10 text-grey">
+            <div v-if="productList.length === 0" class="text-center py-10 text-grey">
               <v-icon style="font-size: 8vh;" class="mb-2">mdi-store-search-outline</v-icon>
               <div style="font-size: 2.5vh;">검색된 상품이 없습니다.</div>
             </div>
@@ -178,8 +180,10 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useCartStore } from '@/store/cart';
+import { getProducts, getCategories } from '@/api/productApi';
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue';
 
 import iconToFollow from '@/assets/ToFollow.png';
@@ -188,23 +192,12 @@ import iconFinish from '@/assets/finish.png';
 const router = useRouter();
 const cartStore = useCartStore();
 
-// 상태 데이터
 const searchQuery = ref('');
 const selectedCategory = ref(0);
 const showSearchKeyboard = ref(false);
 
-const products = computed(() => cartStore.allProducts);
-const cartCount = computed(() => cartStore.cartCount);
-
-const categories = [
-  { id: 0, name: '전체 보기' },
-  { id: 1, name: '신선 식품' },
-  { id: 2, name: '과일/채소' },
-  { id: 3, name: '정육/계란' },
-  { id: 4, name: '유제품/냉장' },
-  { id: 5, name: '간식/과자' },
-  { id: 6, name: '생활 용품' },
-];
+const productList = ref([]);
+const categoryList = ref([]);
 
 const aiRecommendation = ref({
   id: 99,
@@ -213,45 +206,87 @@ const aiRecommendation = ref({
   image_url: ''
 });
 
-// 기능 로직
-const filteredProducts = computed(() => {
-  return products.value.filter(product => {
-    const categoryMatch = selectedCategory.value === 0 || product.category_id === selectedCategory.value;
-    const searchMatch = product.name.includes(searchQuery.value);
-    return categoryMatch && searchMatch;
-  });
-});
+const loadCategories = async () => {
+  try {
+    const data = await getCategories();
+    categoryList.value = [{ category_id: 0, category_name: '전체 보기' }, ...data];
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+const loadProducts = async () => {
+  try {
+    const params = {};
+    if (selectedCategory.value !== 0) {
+      params.category_id = selectedCategory.value;
+    }
+    if (searchQuery.value) {
+      params.keyword = searchQuery.value;
+    }
+    const data = await getProducts(params);
+    productList.value = data.products || [];
+  } catch (error) {
+    console.error(error);
+  }
+};
 
 const formatPrice = (price) => {
   return new Intl.NumberFormat('ko-KR').format(price) + '원';
 };
 
 const getImageUrl = (product) => {
-  return ''; 
+  if (!product.image_url) return '';
+  if (product.image_url.startsWith('http')) return product.image_url;
+  
+  const baseUrl = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '');
+  let path = product.image_url;
+  
+  // 만약 DB 경로에 /static/이 포함되어 있다면 제거 (중복 방지)
+  path = path.replace(/^\/?static\//, '');
+  
+  // 최종 경로 구성: /static/images/카테고리/파일명
+  return `${baseUrl}/static/images/${path.startsWith('/') ? path.slice(1) : path}`;
 };
 
 const filterByCategory = (id) => {
   selectedCategory.value = id;
+  loadProducts();
 };
 
 const goToCart = () => router.push({ name: 'cart' });
+
 const handleSearchKeyboardInput = (key) => {
   if (key === 'Backspace') {
     searchQuery.value = searchQuery.value.slice(0, -1);
+  } else if (key === 'Enter') {
+    showSearchKeyboard.value = false;
+    loadProducts();
   } else {
     searchQuery.value += key;
   }
 };
+
+const searchProducts = () => {
+  loadProducts();
+};
+
 const moveRobotToProduct = (product) => {
-  // 여기에 로봇 이동 명령 추가 가능
   router.push({ name: 'guide' });
 };
+
 const addToCart = (product) => {
   cartStore.cartItems.push({ ...product, quantity: 1 });
   router.push({ name: 'guide' });
 };
+
 const startFollowMode = () => router.push({ name: 'follow' });
 const finishShopping = () => router.push({ name: 'payment' });
+
+onMounted(() => {
+  loadCategories();
+  loadProducts();
+});
 </script>
 
 <style scoped>

@@ -1,6 +1,6 @@
 from flask import Flask
 from .config import Config
-from .extensions import db, migrate, cors, swagger, jwt
+from .extensions import db, migrate, cors, swagger, ma, jwt
 from .errors import register_error_handlers
 
 def create_app():
@@ -58,6 +58,7 @@ def create_app():
     app.config['SWAGGER'] = swagger_config
     swagger.template = template
     swagger.init_app(app)
+    ma.init_app(app)
     # ==========================================
 
     # Register error handlers
