@@ -6,3 +6,5 @@ boto3
 python-dotenv
 cryptography
 flasgger
+flask-marshmallow
+marshmallow-sqlalchemy
