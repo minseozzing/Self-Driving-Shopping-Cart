@@ -4,7 +4,7 @@
 USE SMART_CART;
 -- [1] 회원
 INSERT INTO users (user_name, login_id, password, phone_number) VALUES 
-('테스트유저', 'test', '1234', '010-1234-5678');
+('테스트유저', 'test', '1scrypt:32768:8:1$ZpGs6rTpKeQiVwIQ$cb602fc46b9eebc85e63c5ea0d10737bee0a3a118d938efcb78becda6a918c60a4ce34b632f08f0307e8d2462bcf323b40fe4e9ff112e0a4b146b31733761a8e', '010-1234-5678');
 
 -- [2] 카테고리
 INSERT INTO categories (category_name) VALUES 
