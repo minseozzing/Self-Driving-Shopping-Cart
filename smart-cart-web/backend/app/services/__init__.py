@@ -1,4 +1,4 @@
-from .user_service import login_user, verify_token
+from .user_service import login_service, get_user_info_service
 from .product_service import get_product_by_id, search_products
 from .cart_service import rent_cart, return_cart
 from .rfid_service import process_scan
