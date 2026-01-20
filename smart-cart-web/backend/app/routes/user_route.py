@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
 
 user_bp = Blueprint('user', __name__)
 
@@ -11,3 +11,14 @@ def get_user_info(user_id):
     """
     # TODO: 유저 정보 조회 로직 구현
     return jsonify({"user_id": user_id, "message": "user info endpoint"})
+
+@user_bp.route('/login', methods=['POST'])
+def login():
+    """
+    로그인
+    URL: POST /auth/login
+    Param: 사용자 정보
+    Description: 사용자 정보를 입력하여 로그인한다.
+    """
+    # TODO: 로그인 로직 구현
+    return jsonify({"message": "login endpoint"})
