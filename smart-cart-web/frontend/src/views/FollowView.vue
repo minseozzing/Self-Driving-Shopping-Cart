@@ -8,16 +8,17 @@
           class="camera-frame rounded-xl elevation-3 d-flex align-center justify-center bg-black overflow-hidden"
           style="width: 100%; height: 100%; max-height: 80vh;"
         >
-          <img 
+          <!-- Video Stream from ROS2 -->
+          <img
             v-if="isConnected"
-            :src="videoUrl" 
+            :src="videoUrl"
             alt="Robot Camera Feed"
             style="width: 100%; height: 100%; object-fit: contain;"
           />
 
           <div v-if="!isConnected" class="position-absolute text-white text-center">
             <v-icon size="64" class="mb-2">mdi-wifi-off</v-icon>
-            <div class="text-h5">로봇 연결 중...</div>
+            <div class="text-h5">연결 중...</div>
             <div class="text-subtitle-1 mt-2">{{ jetsonIp }}</div>
           </div>
         </v-card>
@@ -30,14 +31,14 @@
               <div class="footer-icon-wrapper">
                 <v-img :src="iconToList" alt="Search" class="footer-icon-follow"></v-img>
               </div>
-              <div class="footer-text-follow">상품 검색</div>
+              <div class="footer-text-follow">상품 목록 보기</div>
             </div>
           </v-btn>
 
           <v-btn class="footer-btn-list" @click="stopFollowing">
             <div class="footer-btn-content">
               <v-img :src="iconFinish" alt="Stop" class="footer-icon-list"></v-img>
-              <div class="footer-text-list">따라가기 종료</div>
+              <div class="footer-text-list">팔로잉 중단</div>
             </div>
           </v-btn>
         </div>
@@ -49,8 +50,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
-// [핵심 변경] socket.io 제거 -> roslib import 방식 변경
-import * as ROSLIB from 'roslib'; 
+import * as ROSLIB from 'roslib';
 
 // Icon Imports
 import iconToList from '@/assets/ToList.png';
@@ -59,24 +59,21 @@ import iconFinish from '@/assets/finish.png';
 const router = useRouter();
 
 // ==========================================
-// 1. 설정 (여기를 실제 Jetson IP로 변경하세요!)
+// 1. 설정 (Jetson IP)
 // ==========================================
-const jetsonIp = '192.168.0.100'; // <--- [중요] 실제 IP 입력 필요
+const jetsonIp = '192.168.0.100'; // 실제 Jetson IP로 수정하세요
 const isConnected = ref(false);
 const ros = ref(null);
 const modeTopic = ref(null);
 
-// [영상 주소] web_video_server 스트리밍 URL (Jetson 8080포트)
+// web_video_server를 통한 MJPEG 스트림 URL
 const videoUrl = computed(() => {
-  // topic 파라미터는 Jetson 코드에서 송출하는 이미지 토픽명이어야 함 (예: /camera/processed)
-  return `http://${jetsonIp}:8080/stream?topic=/camera/processed&type=mjpeg&quality=50`;
+  return `http://${jetsonIp}:8080/stream?topic=/yolo_debug&type=mjpeg`;
 });
 
 // =====================
-// 2. ROS 연결 및 로직
-// =====================
 onMounted(() => {
-  // ROSBridge 연결 (Jetson 9090포트)
+  // ROSBridge 연결
   ros.value = new ROSLIB.Ros({
     url: `ws://${jetsonIp}:9090`
   });
@@ -84,12 +81,9 @@ onMounted(() => {
   ros.value.on('connection', () => {
     console.log('Connected to websocket server.');
     isConnected.value = true;
-    
-    // 토픽 설정 및 명령 전송
     initTopics();
     
-    // 연결되자마자 'FOLLOW' 모드 시작 명령 전송
-    // (약간의 딜레이를 주어 안정적으로 전송)
+    // 연결 시 FOLLOW 모드 명령 전송
     setTimeout(() => {
       sendCommand('FOLLOW');
     }, 500);
@@ -107,17 +101,16 @@ onMounted(() => {
 });
 
 const initTopics = () => {
-  // Jetson이 구독하고 있는 모드 변경 토픽 (/robot/mode)
   modeTopic.value = new ROSLIB.Topic({
     ros: ros.value,
-    name: '/robot/mode', 
+    name: '/robot/mode',
     messageType: 'std_msgs/String'
   });
 };
 
 const sendCommand = (modeStr) => {
   if (!modeTopic.value) return;
-  
+
   const msg = new ROSLIB.Message({
     data: modeStr
   });
@@ -127,27 +120,16 @@ const sendCommand = (modeStr) => {
 
 onUnmounted(() => {
   if (ros.value) {
-    // 페이지 나갈 때 연결 종료
     ros.value.close();
   }
 });
 
-// =====================
-// 3. 버튼 동작 함수
-// =====================
-
-// 상품 검색 (목록 화면으로 이동)
 const goToProductList = () => {
-  console.log("상품 검색 화면으로 이동");
-  // 이동 전 정지 명령 전송
   sendCommand('STOP');
-  router.push({ name: 'products' }); 
+  router.push({ name: 'products' });
 };
 
-// 따라가기 종료 (로봇 정지 명령 후 목록 화면 이동)
 const stopFollowing = () => {
-  console.log("따라가기 종료");
-  // 정지 명령 전송
   sendCommand('STOP');
   router.push({ name: 'products' });
 };
@@ -160,13 +142,11 @@ const stopFollowing = () => {
   user-select: none;
 }
 
-/* 비디오 프레임 스타일 */
 .camera-frame {
-  border: 4px solid #374151; /* 진한 회색 테두리 (모니터 느낌) */
+  border: 4px solid #374151;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
-/* Footer Navigation */
 .footer-section {
   align-items: flex-start;
   background-color: #ffffff;

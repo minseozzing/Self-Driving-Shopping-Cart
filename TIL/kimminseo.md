@@ -270,4 +270,59 @@
 
 
 ---
+# TIL: Server Troubleshooting & Jetson AI Design (2026-01-20)
 
+## 1. Backend & DevOps (AWS EC2, Nginx, Flask)
+
+### 🛑 502 Bad Gateway 해결 과정
+* **상황:** Nginx 서버는 켜져 있으나, Flask 백엔드와 연결되지 않음 (`Connection refused`).
+* **원인 1 (프로세스):** SSH 세션이 끊기면서 포그라운드에서 실행 중이던 Flask 서버가 같이 종료됨.
+* **원인 2 (의존성):** 서버를 다시 켜려 했으나 `ModuleNotFoundError: No module named 'flask_migrate'` 발생.
+    * 코드(`extensions.py`)에서는 import 하고 있었으나, `requirements.txt`에 누락되어 설치되지 않음.
+* **해결:**
+    1.  `requirements.txt`에 `Flask-Migrate` 추가.
+    2.  `pip install -r requirements.txt` 재실행.
+    3.  `nohup`을 이용해 백그라운드 실행.
+
+### ⚠️ CI/CD 파이프라인의 함정 ("Fake Passed")
+* **문제:** GitLab CI 파이프라인은 'Passed(성공)'라고 떴지만, 실제 서버는 죽어있었음.
+* **이유:**
+    * `nohup ... &` 명령어는 실행 요청만 하고 즉시 종료 코드 0(성공)을 반환하므로, GitLab Runner는 성공으로 판단함.
+    * 실제로는 실행 직후 에러를 뱉고 프로세스가 죽어버림.
+    * `ubuntu` 계정과 `gitlab-runner` 계정 간의 **폴더 권한 문제**로 `venv`에 패키지가 제대로 설치되지 않았음.
+* **해결책 (Key Takeaway):**
+    * `nohup` 실행 시 **가상환경의 절대 경로**를 명시하여 시스템 Python과의 혼동 방지.
+        ```bash
+        nohup ./venv/bin/python run.py > flask.log 2>&1 &
+        ```
+    * 서버 로그(`flask.log`) 확인의 생활화.
+
+---
+
+## 2. Robotics & AI (Jetson Orin Nano)
+
+### 🤖 Person Following (사람 추종) 로직 설계
+* **센서 퓨전 (Sensor Fusion):**
+    * **Camera (YOLO):** 사람의 **방향(각도)**을 찾음.
+    * **LiDAR:** 카메라가 알려준 각도(ROI)의 **거리 데이터**만 필터링해서 추출.
+    * *이점:* 라이다의 정확한 거리 측정 + 카메라의 객체 식별 능력을 결합.
+* **제어 알고리즘:**
+    * 단순 좌표 이동이 아닌 **거리 유지(Distance Maintenance)** 방식 사용.
+    * 목표 거리(예: 1.2m)를 설정하고 PID 제어를 통해 속도 조절.
+
+### 🧠 Edge AI 모델 선정 및 아키텍처
+* **엣지 vs 서버:**
+    * 제어용 데이터는 **Jetson 내부(Edge)**에서 처리해야 함. 서버 오프로딩 시 **Latency(지연)**와 데이터 비동기화 문제로 로봇 제어가 불안정해짐.
+* **YOLO 모델 선정:**
+    * **Pick:** `YOLOv11s-pose` (Small + Pose Estimation)
+    * **이유:**
+        1.  `Nano`는 너무 가볍고 `Medium`은 Orin Nano에 무거움. `Small`이 최적의 타협점.
+        2.  `Pose` 모델은 관절(Keypoints)을 찾으므로, 팔을 흔들어도 **몸통 중심(골반 등)**을 안정적으로 추적 가능하며, 발 위치를 통해 지면 거리 추정에 유리함.
+* **최적화 필수:** PyTorch 모델을 그대로 쓰지 말고 **TensorRT (FP16)**로 변환하여 FPS 확보 필요.
+
+---
+
+## 3. Action Items
+- [ ] 로컬 개발 환경 `requirements.txt`에 `Flask-Migrate` 추가 후 Git Push 하기.
+- [ ] Jetson Orin에서 `YOLOv11s-pose` 모델 TensorRT 변환 테스트.
+- [ ] 로봇 주행 시 서버 통신(영상 전송)은 모니터링 용도로만 제한적으로 사용하기.
