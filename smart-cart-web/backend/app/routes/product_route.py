@@ -12,6 +12,7 @@ def get_products():
     ---
     tags:
       - Product
+    description: 카테고리 별 또는 검색을 통해 필터링 된 상품 목록을 조회합니다.
     parameters:
       - name: category_id
         in: query
@@ -57,6 +58,7 @@ def get_product_byID(product_id):
     ---
     tags:
       - Product
+    description: 상품 id에 해당하는 상품 상세 정보를 반환합니다.
     parameters:
       - name: product_id
         in: path
@@ -82,6 +84,7 @@ def get_categories():
     ---
     tags:
       - Product
+    description: 카테고리 목록을 반환합니다.
     responses:
       200:
         description: 카테고리 목록 반환
@@ -106,6 +109,7 @@ def recommend_products():
     ---
     tags:
       - Product
+    description: AI가 추천한 상품 정보를 반환합니다.
     parameters:
       - name: body
         in: body
@@ -136,9 +140,6 @@ def recommend_products():
     data = request.json or {}
     cart_id = data.get('cart_id')
     product_ids = data.get('product_ids', [])
-    
-    if not cart_id:
-        return jsonify({"error": "cart_id is required"}), 400
     
     recommendation = product_service.recommend_product_by_ai(product_ids)
     if not recommendation:
