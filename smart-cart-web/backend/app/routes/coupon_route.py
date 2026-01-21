@@ -37,7 +37,6 @@ def use_coupon(coupon_id):
     tags:
       - Coupon
     parameters:
-
         - in: path
           name: coupon_id
           required: true
