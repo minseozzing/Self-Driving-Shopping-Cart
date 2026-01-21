@@ -109,83 +109,64 @@ const closeKeyboard = () => emit('close');
 .virtual-keyboard-overlay {
   position: fixed;
   bottom: 0; left: 0; right: 0; top: 0;
-  background: rgba(0, 0, 0, 0.1);
+  /* 상단 회색 가림막 제거 (완전 투명) */
+  background: transparent; 
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  z-index: 2000;
+  z-index: 9999;
+  /* 오버레이가 입력창 클릭을 방해하지 않도록 함 */
+  pointer-events: none; 
 }
 
 .virtual-keyboard {
-  background: #d1d4d9; /* iOS 특유의 밝은 회색 배경 */
-  width: 100%;
-  max-width: 800px;
-  padding: 8px;
-  padding-bottom: env(safe-area-inset-bottom, 20px);
+  background: #d1d4d9;
+  /* 가로 너비 확장 (96vw) */
+  width: 60vw; 
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 1.2vh;
   border-radius: 15px 15px 0 0;
-  box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+  box-shadow: 0 -5px 20px rgba(0,0,0,0.2);
+  /* 키보드 본체는 다시 클릭 가능하게 설정 */
+  pointer-events: auto; 
 }
 
 .keyboard-row {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   justify-content: center;
 }
 
 .key-btn {
   flex: 1;
-  height: 46px;
+  /* 세로 높이 최적화 */
+  height: 8vh; 
   background: #ffffff;
   border: none;
-  border-radius: 6px;
-  font-size: 1.2rem;
-  font-weight: 400;
+  border-radius: 8px;
+  font-size: 3.2vh;
+  font-weight: 600;
   color: #000;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 1px 0 rgba(0,0,0,0.3);
-  cursor: pointer;
-  transition: background 0.1s;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.2);
 }
 
-.key-btn:active {
-  background: #abb1b7;
-}
-
-/* 특수 버튼 (Shift, Backspace, 기호 등) */
 .key-btn.special {
   background: #adb4bd;
-  flex: 1.5;
-  font-size: 1rem;
-}
-
-.key-btn.shift, .key-btn.backspace {
-  flex: 1.2;
+  flex: 1.4;
+  font-size: 2.5vh;
 }
 
 .key-btn.space {
-  flex: 4;
-  font-size: 1rem;
+  flex: 5;
 }
 
 .key-btn.done-btn {
-  background: #adb4bd;
-  font-size: 1.5rem;
-}
-
-.key-btn.active {
-  background: #ffffff;
-  color: #000;
-}
-
-@media (max-width: 768px) {
-  .key-btn {
-    height: 42px;
-    font-size: 1.1rem;
-  }
+  background: #4a90e2;
+  color: white;
 }
 </style>

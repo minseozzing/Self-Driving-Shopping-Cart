@@ -145,13 +145,27 @@ nohup npm run dev > vue.log 2>&1 &
 
 ### 4. 키오스크 화면 띄우기 (Display)
 
-서버가 실행된 후, 라즈베리 파이 모니터에 전체 화면으로 웹사이트를 띄웁니다.
+핵심만 요약해서 확 줄였습니다. README에 바로 붙여넣기 좋게 다듬었습니다.
+
+---
+
+## 4. 키오스크 화면 띄우기 (Display)
 
 ```bash
-# 디스플레이 권한 설정 및 키오스크 모드 실행
+# 디스플레이 권한 설정 및 키오스크 실행
 export DISPLAY=:0 && chromium --kiosk --password-store=basic http://localhost:5173
 
 ```
+
+### 디스플레이 화면이 안 나올 때 !!
+
+화면이 검게 나오거나 VNC 접속이 안 될 경우 아래 설정을 순서대로 시도하세요.
+
+1. **그래픽 환경 변경 (필수):** `sudo raspi-config` → `Advanced Options` → `Wayland` → **`X11`** 선택 후 재부팅
+2. **HDMI 포트:** 반드시 전원 단자 바로 옆 **0번 포트**에 연결
+3. **해상도 고정:** `raspi-config` → `Display Options` → `Resolution`에서 **1080p** 고정
+
+---
 
 ### 5. 종료 및 재실행 (Maintenance)
 
