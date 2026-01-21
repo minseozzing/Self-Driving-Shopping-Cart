@@ -10,12 +10,16 @@ class Config:
     DB_PASSWORD = os.getenv('DB_PASSWORD') 
     DB_HOST = os.getenv('DB_HOST')
     DB_NAME = os.getenv('DB_NAME')
+    # 로컬 실행시
+    DB_PORT = os.getenv('DB_PORT')
 
     if not DB_PASSWORD:
         raise ValueError("Error : .env 파일에 DB_PASSWORD가 없습니다!")
 
     # URI 생성
     SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}/{DB_NAME}?charset=utf8mb4"
+    # 로컬 실행시
+    # SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}?charset=utf8mb4"
     
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     
