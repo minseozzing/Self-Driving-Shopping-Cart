@@ -40,106 +40,72 @@
 .home-page {
   --brand-orange: #f5a100;
   --ink: #101010;
-  --surface: #ffffff;
-  --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.12);
   position: relative;
-  min-height: 100dvh;
-  padding: 72px 24px 80px;
+  height: 100vh; /* 고정 높이 */
+  padding: 8vh 4vw; /* 72px 24px 대신 % 단위 사용 */
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 44px;
-  background: white; /* Changed from radial-gradient to solid white */
-  font-family: "Jua", "NanumSquare", "Noto Sans KR", "Apple SD Gothic Neo",
-    sans-serif;
+  justify-content: center; /* 중앙 정렬 */
+  gap: 6vh; /* 요소 간 간격 확대 */
+  background: white;
+  font-family: "Jua", sans-serif;
   color: var(--ink);
   overflow: hidden;
-}
-
-.home-page::before,
-.home-page::after {
-  content: "";
-  position: absolute;
-  width: 420px;
-  height: 420px;
-  border-radius: 50%;
-  z-index: 0;
-  filter: blur(2px);
-  opacity: 0.15;
-}
-
-.home-page::before {
-  top: -140px;
-  right: -140px;
-  background: radial-gradient(circle, #f5a100 0%, transparent 70%);
-}
-
-.home-page::after {
-  bottom: -200px;
-  left: -140px;
-  background: radial-gradient(circle, #111111 0%, transparent 70%);
 }
 
 .hero {
   text-align: center;
   z-index: 1;
-  animation: rise-in 700ms ease-out;
 }
 
 .logo-line {
   display: flex;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: center;
-  gap: 10px;
+  gap: 1.5vw;
 }
 
 .logo-mini {
-  font-size: 22px;
-  letter-spacing: 6px;
+  font-size: 2.5vw; /* 약 25px */
+  letter-spacing: 0.5vw;
   font-weight: 600;
 }
 
 .logo-main {
-  font-size: clamp(56px, 9vw, 110px);
+  font-size: 10vw; /* 7인치에서 시원하게 보이도록 확대 */
   font-weight: 700;
   color: var(--brand-orange);
-  letter-spacing: 4px;
 }
 
 .tagline {
-  margin-top: 14px;
-  font-size: clamp(18px, 2.5vw, 26px);
+  margin-top: 2vh;
+  font-size: 3vw; /* 약 30px */
 }
 
 .choice-grid {
-  width: min(960px, 100%);
+  width: 90vw;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4vw;
   z-index: 1;
 }
 
 .choice-card {
-  min-height: 240px;
+  height: 45vh; /* 화면 높이의 절반 가량 차지 */
   border-radius: 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 3vh;
   text-decoration: none;
-  transition: transform 220ms ease, box-shadow 220ms ease;
-  box-shadow: var(--shadow-soft);
-  border: 2px solid transparent;
-  animation: rise-in 800ms ease-out;
-}
-
-.choice-card:nth-child(2) {
-  animation-delay: 120ms;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+  border: 3px solid transparent;
 }
 
 .choice-card.member {
-  background: var(--surface);
+  background: #ffffff;
   color: var(--ink);
   border-color: #2a2a2a;
 }
@@ -149,19 +115,13 @@
   color: #ffffff;
 }
 
-.choice-card:hover,
-.choice-card:focus-visible {
-  transform: translateY(-6px);
-  box-shadow: 0 24px 45px rgba(0, 0, 0, 0.18);
-}
-
 .icon-circle {
-  width: 66px;
-  height: 66px;
+  width: 8vw;
+  height: 8vw;
+  background: rgba(0, 0, 0, 0.08);
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(0, 0, 0, 0.08);
 }
 
 .choice-card.guest .icon-circle {
@@ -169,36 +129,13 @@
 }
 
 .icon-circle svg {
-  width: 32px;
-  height: 32px;
-  fill: none;
-  stroke-width: 2;
+  width: 4vw;
+  height: 4vw;
   stroke: currentColor;
 }
 
 .choice-label {
-  font-size: 26px;
+  font-size: 4.5vw; /* 터치 버튼 글자 확대 */
   font-weight: 600;
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (max-width: 768px) {
-  .home-page {
-    padding-top: 56px;
-  }
-
-  .choice-grid {
-    grid-template-columns: 1fr;
-  }
 }
 </style>

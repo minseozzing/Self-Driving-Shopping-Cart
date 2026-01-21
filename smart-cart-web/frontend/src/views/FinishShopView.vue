@@ -1,51 +1,64 @@
 <template>
   <main class="finish-page">
     <header class="hero">
-      <h1>쇼핑이 끝났습니다.</h1>
-      <p>어떻게 도와드릴까요?</p>
+      <h1>쇼핑이 끝났습니다!</h1>
+      <p>카트를 어떻게 도와드릴까요?</p>
     </header>
 
     <section class="choice-grid">
       <button class="choice-card return" type="button" @click="goThanks">
-        <span class="icon-circle" aria-hidden="true">
-          <img :src="returnIcon" alt="return icon" class="icon-image" />
-        </span>
+        <div class="icon-circle">
+          <v-icon size="10vh" color="white">mdi-tray-arrow-down</v-icon>
+        </div>
         <span class="choice-title">여기서 바로 반납</span>
-        <span class="choice-desc">카트 반납함으로 자율주행</span>
+        <span class="choice-desc">카트 반납함으로 자율주행합니다.</span>
       </button>
 
-      <button
-        class="choice-card park"
-        type="button"
-        @click="showParking = true"
-      >
-        <span class="icon-circle" aria-hidden="true">
-          <img :src="parkingIcon" alt="parking icon" class="icon-image" />
-        </span>
+      <button class="choice-card park" type="button" @click="openParkingModal">
+        <div class="icon-circle">
+          <v-icon size="10vh" color="white">mdi-car-select</v-icon>
+        </div>
         <span class="choice-title">주차장까지 이동</span>
-        <span class="choice-desc">차량까지 자율주행 서비스</span>
+        <span class="choice-desc">차량 앞까지 카트가 따라옵니다.</span>
       </button>
     </section>
 
-    <section v-if="showParking" class="parking-panel">
-      <h2>주차 위치 입력</h2>
-      <div class="input-row">
-        <label class="field">
-          <input
-            ref="parkingInput"
-            v-model="parkingSpot"
-            type="text"
-            placeholder="예: B2-14"
-            :class="{ 'input-error': errorParking }"
-            @focus="showParkingKeyboard = true"
-          />
-          <p v-if="errorParking" class="error-message">주차 위치를 입력해주세요.</p>
-        </label>
-        <button class="primary-btn" type="button" @click="goGuide">
-          이동 시작
-        </button>
+    <div v-if="showParkingModal" class="modal-overlay" @click.self="closeParkingModal">
+      <div :class="['parking-modal', { 'keyboard-up': showParkingKeyboard }]">
+        <div class="modal-header">
+          <h2>주차 위치 입력</h2>
+          <v-btn icon="mdi-close" variant="text" @click="closeParkingModal"></v-btn>
+        </div>
+        
+        <div class="modal-body">
+          <div class="field">
+            <input
+              ref="parkingInput"
+              v-model="parkingSpot"
+              type="text"
+              placeholder="차량 번호 뒷 4자리 입력"
+              @focus="showParkingKeyboard = true"
+            />
+            
+            <!-- 검색 결과 리스트 -->
+            <div v-if="searchResults.length > 0" class="search-results">
+              <div 
+                v-for="car in searchResults" 
+                :key="car.park_info_id" 
+                class="search-item"
+                @click="selectCar(car)"
+              >
+                <span class="car-num">{{ car.car_number }}</span>
+                <span class="loc-code">{{ car.location ? car.location.location_code : '위치 정보 없음' }}</span>
+              </div>
+            </div>
+          </div>
+          <button class="primary-btn" type="button" @click="goGuide">
+            이동 시작
+          </button>
+        </div>
       </div>
-    </section>
+    </div>
 
     <virtual-keyboard
       :isActive="showParkingKeyboard"
@@ -57,206 +70,275 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue'
-import returnIcon from '@/assets/return.png'
-import parkingIcon from '@/assets/parking.png'
+import { getLocationsByCategory } from '@/api/productApi'
+import { searchParkingByCarNumber } from '@/api/orderApi'
 
 const router = useRouter()
-const showParking = ref(false)
-const parkingSpot = ref('')
-const errorParking = ref(false)
+const showParkingModal = ref(false)
+const parkingSpot = ref('') // 차량 번호 입력값
 const showParkingKeyboard = ref(false)
-const parkingInput = ref(null)
 
-const goThanks = () => {
-  router.push('/thanks')
+const searchResults = ref([]) // 검색된 차량 목록
+const selectedLocation = ref(null) // 선택된 주차 위치 정보
+
+const openParkingModal = () => {
+  showParkingModal.value = true
+  parkingSpot.value = ''
+  searchResults.value = []
+  selectedLocation.value = null
+}
+
+const closeParkingModal = () => {
+  showParkingModal.value = false
+  showParkingKeyboard.value = false
 }
 
 const handleParkingKeyboardInput = (key) => {
   if (key === 'Backspace') {
     parkingSpot.value = parkingSpot.value.slice(0, -1)
+  } else if (key === 'Enter') {
+    showParkingKeyboard.value = false
+    performSearch()
   } else {
     parkingSpot.value += key
   }
 }
 
+// 4자리 입력 시 자동 검색
+watch(parkingSpot, (newVal) => {
+  if (newVal.length >= 4) {
+    performSearch()
+  } else {
+    searchResults.value = []
+  }
+})
+
+const performSearch = async () => {
+  if (parkingSpot.value.length < 2) return; // 최소 2자리 이상일 때 검색
+  try {
+    const data = await searchParkingByCarNumber(parkingSpot.value);
+    searchResults.value = data || [];
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+const selectCar = (car) => {
+  parkingSpot.value = car.car_number;
+  selectedLocation.value = car.location;
+  searchResults.value = []; // 선택 후 목록 숨김
+  showParkingKeyboard.value = false;
+}
+
+const goThanks = async () => {
+  try {
+    // 카트보관함 위치 정보 조회 (기본적으로 첫 번째 보관함으로 이동한다고 가정)
+    const locations = await getLocationsByCategory('카트보관함');
+    const target = locations.length > 0 ? locations[0] : null;
+    
+    if (target) {
+      router.push({
+        path: '/guide',
+        query: { 
+          from: 'finish', 
+          name: '카트 반납함',
+          code: target.location_code,
+          x: target.pos_x,
+          y: target.pos_y
+        }
+      });
+    } else {
+      router.push('/thanks');
+    }
+  } catch (error) {
+    console.error(error);
+    router.push('/thanks');
+  }
+}
+
 const goGuide = () => {
-  errorParking.value = !parkingSpot.value.trim()
-  if (errorParking.value) return
+  if (!selectedLocation.value) {
+    alert('차량을 검색하여 선택해주세요.');
+    return;
+  }
+  
   router.push({
     path: '/guide',
-    query: { from: 'finish', parking: parkingSpot.value.trim() }
-  })
+    query: { 
+      from: 'finish', 
+      name: `내 차 (${parkingSpot.value})`,
+      code: selectedLocation.value.location_code,
+      x: selectedLocation.value.pos_x,
+      y: selectedLocation.value.pos_y
+    }
+  });
 }
 </script>
 
 <style scoped>
-/* 브라우저 기본 여백 리셋 및 박스 크기 고정 */
-:global(body), :global(html) {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  width: 100%;
-  height: 100%;
-}
-
+/* 기존 스타일 유지 */
 .finish-page {
-  --ink: #101010;
-  /* 화면에 꽉 채우기 */
   width: 100vw;
   height: 100vh;
-  padding: 30px; 
-  box-sizing: border-box; /* 패딩이 크기에 영향을 주지 않도록 설정 */
-  
+  padding: 4vh 5vw;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
-  background: #ffffff;
+  background: #f5f5f5;
   font-family: "Jua", sans-serif;
-  color: var(--ink);
+  overflow: hidden;
 }
 
-.hero {
-  text-align: center;
-  flex-shrink: 0; /* 헤더 크기 유지 */
-}
+.hero { text-align: center; margin-bottom: 4vh; }
+.hero h1 { font-size: 6vh; margin: 0; color: #111; }
+.hero p { font-size: 3vh; color: #666; margin-top: 1vh; }
 
-.hero h1 {
-  margin: 0;
-  font-size: 40px;
-}
-
-.hero p {
-  margin: 10px 0 0;
-  font-size: 24px;
-  font-weight: 600;
-  color: #666;
-}
-
-/* 카드 영역이 남은 화면 높이를 모두 차지하게 함 */
 .choice-grid {
-  flex: 1; 
+  flex: 1;
   width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  min-height: 0; /* Flex 자식의 넘침 방지 */
+  gap: 3vw;
 }
 
 .choice-card {
-  height: 100%; /* 그리드 칸을 꽉 채움 */
-  border-radius: 32px;
-  padding: 20px;
+  background: #fff;
+  border-radius: 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 15px;
+  gap: 2vh;
   border: none;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  transition: transform 0.2s;
 }
 
-.choice-card.return { background: #a9a9a9; color: #ffffff; }
-.choice-card.park { background: #0a0a0a; color: #ffffff; }
+.choice-card.return .icon-circle { background: #666; }
+.choice-card.return .choice-title { color: #111; }
+.choice-card.return .choice-desc { color: #888; }
+
+.choice-card.park {
+  background: #111;
+  color: #fff;
+}
+
+.choice-card.park .icon-circle {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.choice-card.park .choice-title {
+  color: #fff;
+  font-size: 4vh;
+  font-weight: 700;
+}
+
+.choice-card.park .choice-desc {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 2vh;
+}
 
 .icon-circle {
-  width: 80px;
-  height: 80px;
+  width: 15vh;
+  height: 15vh;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
   display: grid;
   place-items: center;
 }
 
-.icon-image {
-  width: 40px;
-  height: 40px;
-}
+.choice-title { font-size: 4vh; font-weight: 700; color: #111; }
+.choice-desc { font-size: 2vh; color: #888; }
 
-.choice-title {
-  font-size: 28px;
-  font-weight: 700;
-}
-
-.choice-desc {
-  font-size: 18px;
-  opacity: 0.9;
-}
-
-/* 주차 입력창 패널 */
-.parking-panel {
-  width: 100%;
-  max-width: 800px; /* 너무 퍼지지 않게 조절 */
-  background: #f8f8f8;
-  border-radius: 24px;
-  padding: 25px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-  flex-shrink: 0; /* 입력창 높이 고정 */
-}
-
-.input-row {
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
-  gap: 15px;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
 }
+
+.parking-modal {
+  width: 60vw;
+  background: #fff;
+  border-radius: 24px;
+  padding: 4vh;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh; /* 리스트가 길어질 경우 대비 */
+}
+
+.parking-modal.keyboard-up {
+  transform: translateY(-15vh);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 3vh;
+}
+
+.modal-header h2 { font-size: 3.5vh; margin: 0; }
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+}
+
+.field { position: relative; }
 
 .field input {
   width: 100%;
-  height: 60px;
-  border-radius: 15px;
+  height: 9vh;
+  border-radius: 12px;
   border: 2px solid #ddd;
-  padding: 0 20px;
-  font-size: 22px;
-  box-sizing: border-box;
+  padding: 0 2vw;
+  font-size: 4vh;
+  text-align: center;
 }
 
-.input-error { border-color: #ff4d4d; }
-
-
-/* 수정된 에러 메시지 스타일 */
-.field {
-  flex: 1;
-  display: flex; /* 내부 요소를 수직으로 정렬하기 위해 추가 */
-  flex-direction: column; 
-  /* position: relative; 는 이제 필요 없으므로 삭제해도 무방합니다 */
+/* 검색 결과 리스트 스타일 */
+.search-results {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  max-height: 25vh;
+  overflow-y: auto;
+  margin-top: 1vh;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
 }
 
-.error-message {
-  color: #ff4d4d;
-  font-size: 16px; /* 가독성을 위해 살짝 키움 */
-  font-weight: 600;
-  margin-top: 8px; /* 입력창과의 간격 확보 */
-  margin-bottom: 0;
-  text-align: left;
-  /* position: absolute; 를 삭제하여 겹침 방지 */
+.search-item {
+  padding: 2vh;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
 }
 
-/* 주차 입력창 패널 하단 여백 최적화 */
-.parking-panel {
-  width: 100%;
-  max-width: 800px;
-  background: #f8f8f8;
-  border-radius: 24px;
-  padding: 25px 25px 35px 25px; /* 에러 메시지 공간을 위해 하단 패딩 살짝 추가 */
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-  flex-shrink: 0;
-}
+.search-item:last-child { border-bottom: none; }
+.search-item:active { background-color: #f5f5f5; }
+
+.car-num { font-size: 3vh; font-weight: 700; color: #111; }
+.loc-code { font-size: 2.5vh; color: #666; }
 
 .primary-btn {
-  height: 60px;
-  padding: 0 40px;
-  border-radius: 15px;
-  border: none;
-  background: #000000;
-  color: #ffffff;
-  font-size: 22px;
+  height: 9vh;
+  background: #111;
+  color: #fff;
+  border-radius: 12px;
+  font-size: 3.5vh;
   font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
+  border: none;
+  margin-top: 1vh;
 }
 </style>

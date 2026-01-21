@@ -13,6 +13,7 @@ DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS locations;
 DROP TABLE IF EXISTS categories;
 DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS park_info;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ==========================================
@@ -36,7 +37,7 @@ CREATE TABLE categories (
     category_name VARCHAR(50) NOT NULL COMMENT '카테고리명(식품, 생활용품 등)'
 );
 
--- (3) 위치 정보 (Node)
+-- (3) 위치 정보
 CREATE TABLE locations (
     location_id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '위치정보 아이디',
     location_code VARCHAR(20) NOT NULL UNIQUE COMMENT '위치 코드 (PARK-001)',
@@ -45,7 +46,7 @@ CREATE TABLE locations (
     pos_y DOUBLE NOT NULL COMMENT 'Y 좌표'
 );
 
--- (4) 경로 정보 (Edge) - 다익스트라용 (추후 사용)
+-- (4) 경로 정보 - 다익스트라용 (추후 사용)
 CREATE TABLE location_paths (
     path_id BIGINT AUTO_INCREMENT PRIMARY KEY,
     start_node_id BIGINT NOT NULL,
@@ -88,11 +89,20 @@ CREATE TABLE carts (
     FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
 
+-- (8) 주차 정보
+CREATE TABLE park_info (
+	park_info_id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '주차 정보 PK',
+    location_id BIGINT NULL COMMENT '주차 위치 FK',
+    car_number VARCHAR(20) NOT NULL COMMENT '차량 번호 (예: 123가4567)',
+    entry_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '입차 시간',
+    FOREIGN KEY (location_id) REFERENCES locations(location_id)
+);
+
 -- ==========================================
 -- 아래 데이터들은 사용 안할수도 있음.
 -- ==========================================
 
--- (8) 결제 내역 (Order)
+-- (9) 결제 내역 (Order)
 CREATE TABLE orders (
     order_id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '주문 번호',
     user_id BIGINT NOT NULL COMMENT '사용자 FK',
@@ -106,7 +116,7 @@ CREATE TABLE orders (
     FOREIGN KEY (coupon_id) REFERENCES coupons(coupon_id)
 );
 
--- (9) 결제 상세 (Order Item)
+-- (10) 결제 상세 (Order Item)
 CREATE TABLE order_items (
     ordered_item_id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '상세 ID',
     order_id BIGINT NOT NULL COMMENT '주문 번호 FK',

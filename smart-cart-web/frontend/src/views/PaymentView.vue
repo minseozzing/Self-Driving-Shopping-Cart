@@ -6,9 +6,6 @@
         <div class="header-container">
           <div class="store-name">SMART MART</div>
           <div class="header-actions">
-            <button class="contrast-button">
-              <v-img :src="iconContrast" alt="Contrast" class="action-icon"></v-img>
-            </button>
             <div class="cart-info" @click="goToCart">
               <v-img :src="iconCart" alt="Cart" class="cart-icon-img"></v-img>
             </div>
