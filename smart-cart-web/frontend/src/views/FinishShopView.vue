@@ -36,9 +36,22 @@
               ref="parkingInput"
               v-model="parkingSpot"
               type="text"
-              placeholder="예: B2-14"
+              placeholder="차량 번호 뒷 4자리 입력"
               @focus="showParkingKeyboard = true"
             />
+            
+            <!-- 검색 결과 리스트 -->
+            <div v-if="searchResults.length > 0" class="search-results">
+              <div 
+                v-for="car in searchResults" 
+                :key="car.park_info_id" 
+                class="search-item"
+                @click="selectCar(car)"
+              >
+                <span class="car-num">{{ car.car_number }}</span>
+                <span class="loc-code">{{ car.location ? car.location.location_code : '위치 정보 없음' }}</span>
+              </div>
+            </div>
           </div>
           <button class="primary-btn" type="button" @click="goGuide">
             이동 시작
@@ -57,18 +70,25 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue'
-import { getLocationByCode, getLocationsByCategory } from '@/api/productApi'
+import { getLocationsByCategory } from '@/api/productApi'
+import { searchParkingByCarNumber } from '@/api/orderApi'
 
 const router = useRouter()
 const showParkingModal = ref(false)
-const parkingSpot = ref('')
+const parkingSpot = ref('') // 차량 번호 입력값
 const showParkingKeyboard = ref(false)
+
+const searchResults = ref([]) // 검색된 차량 목록
+const selectedLocation = ref(null) // 선택된 주차 위치 정보
 
 const openParkingModal = () => {
   showParkingModal.value = true
+  parkingSpot.value = ''
+  searchResults.value = []
+  selectedLocation.value = null
 }
 
 const closeParkingModal = () => {
@@ -81,9 +101,36 @@ const handleParkingKeyboardInput = (key) => {
     parkingSpot.value = parkingSpot.value.slice(0, -1)
   } else if (key === 'Enter') {
     showParkingKeyboard.value = false
+    performSearch()
   } else {
     parkingSpot.value += key
   }
+}
+
+// 4자리 입력 시 자동 검색
+watch(parkingSpot, (newVal) => {
+  if (newVal.length >= 4) {
+    performSearch()
+  } else {
+    searchResults.value = []
+  }
+})
+
+const performSearch = async () => {
+  if (parkingSpot.value.length < 2) return; // 최소 2자리 이상일 때 검색
+  try {
+    const data = await searchParkingByCarNumber(parkingSpot.value);
+    searchResults.value = data || [];
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+const selectCar = (car) => {
+  parkingSpot.value = car.car_number;
+  selectedLocation.value = car.location;
+  searchResults.value = []; // 선택 후 목록 숨김
+  showParkingKeyboard.value = false;
 }
 
 const goThanks = async () => {
@@ -112,35 +159,27 @@ const goThanks = async () => {
   }
 }
 
-const goGuide = async () => {
-  if (!parkingSpot.value.trim()) return
-  
-  try {
-    const location = await getLocationByCode(parkingSpot.value.trim());
-    
-    // 주차장 카테고리인지 확인 (DB에 저장된 카테고리명이 '주차장'이라고 가정)
-    if (location && location.category === '주차장') {
-      router.push({
-        path: '/guide',
-        query: { 
-          from: 'finish', 
-          name: '내 주차 위치',
-          code: location.location_code,
-          x: location.pos_x,
-          y: location.pos_y
-        }
-      });
-    } else {
-      alert('유효한 주차 위치가 아닙니다.');
-    }
-  } catch (error) {
-    console.error(error);
-    alert('위치 정보를 불러오는 데 실패했습니다.');
+const goGuide = () => {
+  if (!selectedLocation.value) {
+    alert('차량을 검색하여 선택해주세요.');
+    return;
   }
+  
+  router.push({
+    path: '/guide',
+    query: { 
+      from: 'finish', 
+      name: `내 차 (${parkingSpot.value})`,
+      code: selectedLocation.value.location_code,
+      x: selectedLocation.value.pos_x,
+      y: selectedLocation.value.pos_y
+    }
+  });
 }
 </script>
 
 <style scoped>
+/* 기존 스타일 유지 */
 .finish-page {
   width: 100vw;
   height: 100vh;
@@ -153,12 +192,10 @@ const goGuide = async () => {
   overflow: hidden;
 }
 
-/* 헤더 폰트 확대 */
 .hero { text-align: center; margin-bottom: 4vh; }
 .hero h1 { font-size: 6vh; margin: 0; color: #111; }
 .hero p { font-size: 3vh; color: #666; margin-top: 1vh; }
 
-/* 선택 카드 레이아웃 */
 .choice-grid {
   flex: 1;
   width: 100%;
@@ -180,32 +217,29 @@ const goGuide = async () => {
   transition: transform 0.2s;
 }
 
-/* 1. 여기서 바로 반납 (기존 스타일 유지) */
 .choice-card.return .icon-circle { background: #666; }
 .choice-card.return .choice-title { color: #111; }
 .choice-card.return .choice-desc { color: #888; }
 
-/* 2. ⭐ 주차장까지 이동 (검은 배경 & 흰 글씨 적용) */
 .choice-card.park {
-  background: #111; /* 검은색 배경 */
-  color: #fff;      /* 흰색 글씨 */
+  background: #111;
+  color: #fff;
 }
 
 .choice-card.park .icon-circle {
-  background: rgba(255, 255, 255, 0.1); /* 아이콘 배경은 투명도 있는 흰색으로 대비 */
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .choice-card.park .choice-title {
-  color: #fff;      /* 제목 흰색 */
+  color: #fff;
   font-size: 4vh;
   font-weight: 700;
 }
 
 .choice-card.park .choice-desc {
-  color: rgba(255, 255, 255, 0.7); /* 설명은 살짝 흐린 흰색으로 가독성 확보 */
+  color: rgba(255, 255, 255, 0.7);
   font-size: 2vh;
 }
-
 
 .icon-circle {
   width: 15vh;
@@ -218,7 +252,6 @@ const goGuide = async () => {
 .choice-title { font-size: 4vh; font-weight: 700; color: #111; }
 .choice-desc { font-size: 2vh; color: #888; }
 
-/* ⭐ 중앙 모달 스타일 */
 .modal-overlay {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
@@ -236,9 +269,11 @@ const goGuide = async () => {
   padding: 4vh;
   box-shadow: 0 20px 50px rgba(0,0,0,0.3);
   transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh; /* 리스트가 길어질 경우 대비 */
 }
 
-/* 키보드가 켜지면 모달을 위로 밀어올림 */
 .parking-modal.keyboard-up {
   transform: translateY(-15vh);
 }
@@ -258,6 +293,8 @@ const goGuide = async () => {
   gap: 2vh;
 }
 
+.field { position: relative; }
+
 .field input {
   width: 100%;
   height: 9vh;
@@ -268,6 +305,32 @@ const goGuide = async () => {
   text-align: center;
 }
 
+/* 검색 결과 리스트 스타일 */
+.search-results {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  max-height: 25vh;
+  overflow-y: auto;
+  margin-top: 1vh;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.search-item {
+  padding: 2vh;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+
+.search-item:last-child { border-bottom: none; }
+.search-item:active { background-color: #f5f5f5; }
+
+.car-num { font-size: 3vh; font-weight: 700; color: #111; }
+.loc-code { font-size: 2.5vh; color: #666; }
+
 .primary-btn {
   height: 9vh;
   background: #111;
@@ -276,5 +339,6 @@ const goGuide = async () => {
   font-size: 3.5vh;
   font-weight: 700;
   border: none;
+  margin-top: 1vh;
 }
 </style>
