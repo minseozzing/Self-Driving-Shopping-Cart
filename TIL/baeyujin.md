@@ -134,6 +134,71 @@
 
 
 
+# TIL - 2026.01.16 (금)
+
+## 오늘 한 일
+
+### [스마트카트 배터리 쉴드 연결 및 충전 이해]
+- Diymore 18650 배터리 쉴드 V8/V9의 Micro-USB/Type-C 충전 포트와 LED 상태(CHG 빨강 → FULL 초록) 확인, 5V 어댑터 연결 과정 실습 [conversation_history:28][conversation_history:29]
+- Jetson Orin Nano 전원 연결 시 USB-C 피하고 DC 잭 사용, 5V/3V 출력 패드 극성 확인 및 쇼트 위험 조건 정리 [conversation_history:25]
+- YouTube 영상 분석으로 배터리팩(5V 파워뱅크 → Jetson 직결)과 쉴드(모터 드라이버 별도) 분리 구성 이해 [conversation_history:31]
+
+### [배터리 러닝타임 및 전원 계산]
+- 18650 3500mAh 4셀 기준 5V 3A 출력 시 에너지 \(51.8Wh \times 0.9 효율 / 15W \approx 3.1h\), 실제 2시간 정도로 추정 [conversation_history:23]
+- 3S LiPo 650mAh 팩으로 12V 모터 테스트 시 20W 소비 기준 10~20분 러닝타임 계산 [conversation_history:24]
+- 5V → 12V 부스트 컨버터 전류 \(I_{in} \approx 12V \times 1A / (5V \times 0.9) \approx 2.7A\) 과부하 위험 분석 [conversation_history:22]
+
+### [12V 모터 전원 대안 탐색]
+- 12V 모터(GA25-370 등) 직접 5V 쉴드 불가 확인, 3S LiPo(11.1V) 또는 PD 파워뱅크 + 12V 트리거 케이블 추천 [conversation_history:26][conversation_history:35]
+- C-to-C 충전 위험(PD 9V/12V 협상)과 5V 전용 A-to-C 케이블 사용 지침 정리 [conversation_history:38][conversation_history:40]
+
+### [캐스터/후륜 하중 분배 및 부품 정리]
+- 캐스터 축 높이 > 후륜 시 앞 쏠림 문제, 총 하중 \( \text{총} \le (\text{바퀴당}) \times (N-1) \) 안전 계산 [conversation_history:21][conversation_history:27]
+- 차체 하드웨어 리스트 작성: 후륜 M3 나사, 캐스터 M5, 전체 섀시 부품 ["스마트카트 섀시 하드웨어 부품 리스트"] [conversation_history:30][memory:4][memory:7]
+
+## 배운 점
+
+### [배터리 쉴드 동작 원리]
+- 충전 중 동시 출력 가능하나 발열 주의, LED로 상태 실시간 확인; 5V 고정 입력만 사용 [conversation_history:29]
+- 병렬 4셀 승압 구조로 Jetson(5V)과 모터(12V 별도) 분리 공급이 안정적 [memory:5]
+
+### [전원 효율 및 한계 계산]
+- 부스트 컨버터 효율 85-90% 고려 시 입력 전류 폭증, 별도 12V 팩 필수 [conversation_history:22][memory:8]
+- 실제 러닝타임은 컷오프/피크 전류로 20-30% 단축 추정 [conversation_history:23]
+
+### [하중 균형 중요성]
+- 구동바퀴(후륜)에 트랙션 집중 위해 축 높이 맞춤; 캐스터 과부하 방지 [conversation_history:27][memory:2]
+
+### [연결 안전 규칙]
+- 극성/포트 오입력 쇼트 원인 파악, GND 공통화만으로 멀티 배터리 구성 [conversation_history:25][conversation_history:39]
+
+## 이슈 / 고민
+
+### [12V 전원 확보]
+- PD 뱅크 + 트리거 조합 비용 vs 3S LiPo 안전성, SSAFY 데모 예산 내 최적 선택 고민 [conversation_history:35][memory:9]
+- 쉴드 3A 한계로 모터+Jetson 동시 풀로드 시 안정성 불확실 [conversation_history:22]
+
+### [부품 호환성]
+- 130rpm 모터와 캐스터 스펙 상세 확인 필요, 11번가 등 링크 스펙 미상세 [conversation_history:21]
+
+## 느낀 점
+- 배터리/전원 계산으로 하드웨어 한계 실감, 코드 튜닝만큼 전원 예산 관리 중요 [memory:8]
+- 영상+계산 조합으로 연결 구조 직관적 이해, 실제 조립 시 안전 우선 [conversation_history:31]
+- 부품 리스트 정리로 프로젝트 전체 그림 잡힘, Jira 연동 추천 [conversation_history:30]
+
+## 내일 할 일
+
+### [전원 테스트]
+- 쉴드 풀충전 후 Jetson+모터 동시 러닝타임 실측, 12V 팩 주문/연결 테스트
+
+### [하드웨어 조립]
+- 후륜/캐스터 축 높이 조정 후 하중 테스트, 전체 섀시 부품 구매 리스트 확정
+
+### [키보드 제어 연동]
+- Motor HAT I2C로 12V 바퀴 직진/회전 확인, 시연 공간(2.7x5.7m) 속도 튜닝 [memory:12]
+
+
+
 # TIL - 2026.01.19 (월)
 
 ## 오늘 한 일
@@ -212,3 +277,133 @@
 - LiDAR 드라이버 + 2_slam_mapping.py 또는 slam_toolbox 기반 맵핑을 실제 시연 공간에서 돌려보고, slam_map.png가 어느 정도 정확도로 나오는지 확인하기.
 - 맵 생성이 안정적으로 되면 3_slam_navigation.py(또는 slam_toolbox+Nav2 구조)까지 연결해서 최소한 “벽 피해서 한 바퀴 돌기” 성공 여부 체크하기.
 
+
+
+# TIL - 2026.01.20 (화)
+
+## 오늘 한 일
+
+### [다이소 도마 차체 치수 측정 및 도면 제작]
+- 다이소 나무 도마(3,000원, 밑변 28cm) 치수 정밀 측정 후 바퀴 장착 위치 도면 제작
+- 양 끝 높이 차이 측정: 한쪽 6.4cm, 반대쪽 5.9cm (차이 0.5cm=5mm), 0.5t 와셔 10장 보정 (\(5mm \div 0.5mm = 10장\))
+- 도면 기준 후륜/캐스터 정확 위치 마킹 후 캐스터 바퀴 설치 완료
+
+### [차체 조립 및 수평 맞춤]
+- 와셔로 수평 맞춤 및 각도 계산 \(\tan^{-1}(0.5/28) \approx 1.02^\circ\), 축 높이 조정으로 무게중심 후륜 집중
+- 도마 모서리 L자 철제 브래킷(다이소 책받침용) + 3M VHB 테이프 부착으로 Jetson Orin Nano, Motor HAT, 배터리 위치 고정
+- 드릴 없이 접착식 PCB 스탠드오프 + 지퍼타이 병행, 진동 테스트 (손 흔들기 OK)
+
+### [키보드 조향 테스트]
+- 조립 완료 차체로 키보드 조향(W/A/S/D) 연결 확인, Motor HAT 채널 8/10, 13/15로 GA25-370 모터 동작 검증
+- 직진(straight: -0.4/-0.4), 좌회전(turn_left: -0.24/-0.4), 우회전(turn_right) 속도 비율 테스트
+- 시연 공간(2.7m x 5.7m)에서 실제 이동 테스트, 평평한 바닥 주행 안정성 확인
+
+### [조립 안정성 검증]
+- 도마 4모서리 L자 앵글 4개 부착, 부품 슬라이드 방지 + 미끄럼 패드 추가
+- 무게중심 후륜 맞춤, 바퀴 볼트 길이 확인 후 최종 조립 완료
+
+## 배운 점
+
+### [정밀 치수 및 도면 제작]
+- 도면으로 바퀴 위치 사전 계획이 조립 시간 50% 단축, 캐스터/후륜 축 간격 최적화
+- 와셔 개수 계산으로 0.5cm 높이 차이 완벽 해결, 실제 공차 고려 9~11장 범위 테스트
+
+### [차동 구동 조향 확인]
+- 키보드 입력 → pynput 콜백 → motor_hat.set_differential(left/right 비율) → PWM 출력 전체 파이프라인 동작 확인
+- turn_left(-0.24/-0.4), turn_right 비율이 실제 원하는 회전 감도와 매칭됨
+
+### [드릴 없는 고정 방법]
+- L자 브래킷 + VHB 테이프 조합이 나사 없이도 진동 견딤, 다이소 즉시 구입 가능
+- Jetson 등 무거운 부품은 4점 이상 + 스페이서(공기순환) 필수
+
+## 이슈 / 고민
+
+### [장기 내구성]
+- 테이프 접착력 진동/습기 시 약화 우려, 방수 코팅(바니시) 또는 나사 전환 시점 판단 필요
+- 도마 무게(1kg+)로 전체 차체 무게 증가, 모터 토크/배터리 용량 재검토
+
+### [조향 미세 튜닝]
+- 키보드 조향 반응속도 및 회전 반경이 시연 공간에서 최적화 필요
+- SLAM/LiDAR 장착 후 무게중심 변화 예상, 재조정 필요
+
+## 느낀 점
+- 도면 제작 → 치수 보정 → 조립 → 키보드 테스트 워크플로우가 완벽히 연결됨
+- 다이소 도마 3,000원으로 키보드 주행 가능한 차체 완성, 저비용 DIY의 강력함 실감
+- 드릴 없이도 L자 브래킷으로 프로토타입 완성, SSAFY 데모까지 임시 고정 충분
+
+## 내일 할 일
+
+### [LiDAR/SLAM 맵핑 테스트]
+- LiDAR 드라이버 + 2_slam_mapping.py로 시연 공간 맵핑, slam_map.png 정확도 확인
+- 3_slam_navigation.py 연결로 "벽 피해서 한 바퀴" 테스트
+
+### [부품 최종 고정 및 전원]
+- 핫글루/지퍼타이 보강, 무게중심 재측정 및 배터리 스트랩 추가
+- 12V 모터 전원(3S LiPo or PD 뱅크) 최종 연결 테스트
+
+### [Jira 업데이트]
+- "차체 1층 조립 완료", "키보드 주행" 태스크 체크, "LiDAR 맵핑" 마일스톤 이동
+
+
+
+# TIL - 2026.01.21 (수)
+
+## 오늘 한 일
+
+### [도마 차체 모터 및 인코더 바퀴 설치]
+- 다이소 도마(3,000원) 위에 Motor HAT 채널 8/10, 13/15로 GA25-370 모터 완전 장착
+- 인코더 달린 12V 바퀴(후륜 130rpm) 2개 + 캐스터 바퀴 설치 완료, 도면 기준 정확 위치 고정
+- I2C 주소(PCA9685=0x60, Motor HAT=0x40) 확인 후 전원 연결, PWM_FREQUENCY=1000Hz 설정 검증
+
+### [LiDAR 구성 및 드라이버 학습]
+- Notion 문서(https://www.notion.so/lidar-2ef7577b2723803b8328f473afb2dadc) 기반 LiDAR 센서 연결 및 ROS2 드라이버 설치 과정 학습
+- USB/UART 연결 방법, RPLIDAR/RPLIDAR A1 등 모델별 포트 설정(/dev/ttyUSB0), baudrate(115200/230400) 확인
+- rplidar_ros 패키지 빌드 및 launch 파일 파라미터(각도 필터링, 프레임 ID) 이해
+
+### [하드웨어 통합 테스트]
+- 모터 + 인코더 바퀴 + LiDAR 동시 전원 연결, Jetson Orin Nano 부하 테스트
+- 키보드 조향(WASD)으로 인코더 바퀴 실제 회전 확인, 모터 안전속도(MOTOR_SAFE_SPEED=0.6) 준수
+- 도마 차체 전체 무게중심 측정 및 시연공간(2.7m x 5.7m) 이동 테스트
+
+## 배운 점
+
+### [인코더 바퀴 통합]
+- 인코더 신호로 실제 RPM/거리 피드백 가능, 차동구동 PID 제어 기반 마련
+- Motor HAT PWM 출력 → 인코더 펄스 → 속도 피드백 루프 이해, set_differential(left/right) 정확 동작 확인
+
+### [LiDAR ROS2 드라이버 구조]
+- rplidar_ros 노드: scan 토픽(/scan)으로 LaserScan 메시지 퍼블리시, frame_id 설정 중요
+- launch 파일 파라미터: serial_port, baudrate, angle 필터(min/max 각도), intensity 필터링
+- tf 변환: base_link → laser_frame 설정으로 SLAM 좌표계 통합 준비
+
+### [하드웨어 안전 체크리스트]
+- "절대 바꾸지 말 것" 값 복습: PCA9685_ADDRESS=0x60, MOTOR_HAT_I2C=0x40, PWM_FREQ=1000, SAFE_SPEED=0.6
+- 인코더 바퀴 추가로 토크 요구 증가, 12V 3A 전원 여유 확인 필수
+
+## 이슈 / 고민
+
+### [LiDAR 데이터 품질]
+- 실내 조명/반사면에서 노이즈 발생 우려, Notion 문서의 필터링 파라미터 튜닝 필요
+- USB 포트 충돌(/dev/ttyUSB0 할당), Jetson GPIO 리소스 경쟁 확인
+
+### [차체 안정성]
+- 인코더 바퀴 무게 증가로 도마 접착력 테스트 필요, L자 브래킷 보강 여부 판단
+- 배터리 용량 재검토(모터+LiDAR+Jetson 동시 동작 시 예상 15-20W)
+
+## 느낀 점
+- 도마 → 모터 → 인코더 → LiDAR까지 하드웨어 레이어 완성, 이제 소프트웨어 통합만 남음
+- Notion 문서로 LiDAR 설정 한눈에 파악, 문서화의 중요성 재확인
+- 인코더 바퀴 실제 장착으로 "움직이는 로봇" 실감, SSAFY 데모 준비 70% 달성
+
+## 내일 할 일
+
+### [SLAM 맵핑 테스트]
+- 2_slam_mapping.py 실행으로 시연공간(2.7x5.7m) slam_map.png 생성, 정확도 검증
+- rplidar_ros + slam_toolbox 통합 테스트, tf 변환 설정
+
+### [키보드 + LiDAR 동시 동작]
+- 1_keyboard_control.py + LiDAR scan 동시 실행, motor_hat과 scan 데이터 연동 확인
+- 장애물 감지 시 모터 정지 로직 프로토타입
+
+### [Jira 업데이트]
+- "모터/인코더/LiDAR 하드웨어 완성" 체크, "SLAM 기본 동작" 마일스톤 이동
