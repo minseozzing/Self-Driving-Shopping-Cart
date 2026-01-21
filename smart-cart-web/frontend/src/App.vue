@@ -6,15 +6,15 @@ const cartStore = useCartStore();
 
 onMounted(() => {
   cartStore.loadAllProducts();
-  const socket = new WebSocket('ws://localhost:5001');
+  // const socket = new WebSocket('ws://localhost:8765');
 
-  socket.onmessage = (event) => {
-    const productId = event.data.trim();
-    if (productId) {
-      console.log('RFID scan received:', productId);
-      cartStore.addProductByLocalId(productId);
-    }
-  };
+  // socket.onmessage = (event) => {
+  //   const productId = event.data.trim();
+  //   if (productId) {
+  //     console.log('RFID scan received:', productId);
+  //     cartStore.addProductByLocalId(productId);
+  //   }
+  // };
 });
 </script>
 
