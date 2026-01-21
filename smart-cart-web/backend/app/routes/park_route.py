@@ -16,7 +16,7 @@ def search_parking():
         in: query
         type: string
         required: true
-        description: 차량 번호 (뒷 4자리 권장)
+        description: "차량 번호 (뒷 4자리 권장)"
     responses:
       200:
         description: 검색된 차량 및 주차 위치 목록

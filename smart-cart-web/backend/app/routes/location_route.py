@@ -15,7 +15,7 @@ def get_locations():
       - name: location_code
         in: query
         type: string
-        description: 위치 코드 (예: PARK-001)
+        description: "위치 코드 (예: PARK-001)"
         required: false
     responses:
       200:
