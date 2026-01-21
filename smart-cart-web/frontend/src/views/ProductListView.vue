@@ -209,16 +209,9 @@ const cartStore = useCartStore();
 const searchQuery = ref('');
 const selectedCategory = ref(0);
 const showSearchKeyboard = ref(false);
-const commandTopic = ref(null)
 
 const productList = ref([]);
 const categoryList = ref([]);
-const aiRecommendation = ref({
-  id: 99,
-  name: '연관 추천 상품 1',
-  price: 12500,
-  image_url: ''
-});
 
 const loadCategories = async () => {
   try {

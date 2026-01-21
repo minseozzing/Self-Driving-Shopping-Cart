@@ -92,7 +92,7 @@ def _ask_ai_for_recommendation(cart_names, candidates, category_context):
     # 나중에 프롬프트 수정해야함.
     messages = [
         {
-            "role": "developer", 
+            "role": "system", 
             "content": "You are a shopping assistant. Recommend ONE product from the candidate list."
         },
         {
@@ -116,7 +116,7 @@ def _ask_ai_for_recommendation(cart_names, candidates, category_context):
         payload = {
             "model": model_name,
             "messages": messages,
-            "max_tokens": 50,
+            "max_completion_tokens": 50,
             "temperature": 0.3
         }
 
