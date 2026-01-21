@@ -8,7 +8,6 @@
           class="camera-frame rounded-xl elevation-3 d-flex align-center justify-center bg-black overflow-hidden"
           style="width: 100%; height: 100%; max-height: 80vh;"
         >
-          <!-- Video Stream from ROS2 -->
           <img
             v-if="isConnected"
             :src="videoUrl"
@@ -19,14 +18,20 @@
           <div v-if="!isConnected" class="position-absolute text-white text-center">
             <v-icon size="64" class="mb-2">mdi-wifi-off</v-icon>
             <div class="text-h5">연결 중...</div>
-            <div class="text-subtitle-1 mt-2">{{ jetsonIp }}</div>
+            <div class="text-subtitle-1 mt-2">IP: {{ jetsonIp }} (유선)</div>
           </div>
         </v-card>
       </div>
 
       <footer class="footer-section">
         <div class="footer-container">
-          <v-btn class="footer-btn-follow" variant="outlined" @click="goToProductList">
+          
+          <v-btn 
+            class="footer-btn-follow" 
+            variant="outlined" 
+            :ripple="false"
+            @pointerup.stop="goToProductList"
+          >
             <div class="footer-btn-content">
               <div class="footer-icon-wrapper">
                 <v-img :src="iconToList" alt="Search" class="footer-icon-follow"></v-img>
@@ -35,12 +40,17 @@
             </div>
           </v-btn>
 
-          <v-btn class="footer-btn-list" @click="stopFollowing">
+          <v-btn 
+            class="footer-btn-list" 
+            :ripple="false"
+            @pointerup.stop="stopFollowing"
+          >
             <div class="footer-btn-content">
               <v-img :src="iconFinish" alt="Stop" class="footer-icon-list"></v-img>
               <div class="footer-text-list">팔로잉 중단</div>
             </div>
           </v-btn>
+
         </div>
       </footer>
     </div>
@@ -59,44 +69,42 @@ import iconFinish from '@/assets/finish.png';
 const router = useRouter();
 
 // ==========================================
-// 1. 설정 (Jetson IP)
+// 1. 설정 (Jetson 유선 LAN IP)
 // ==========================================
-const jetsonIp = '192.168.50.10'; // 실제 Jetson IP로 수정하세요
+const jetsonIp = '192.168.50.10'; 
+
 const isConnected = ref(false);
 const ros = ref(null);
 const modeTopic = ref(null);
 
-// web_video_server를 통한 MJPEG 스트림 URL
-// 현재는 YOLO가 없으므로 raw 이미지를 봅니다.
-// 나중에 YOLO를 다 짠 뒤에는 topic=/yolo_debug (또는 /yolo_overlay) 로 바꾸면 됩니다.
+// ==========================================
+// 2. 영상 스트리밍 URL
 // ==========================================
 const videoUrl = computed(() => {
-  // web_video_server 기본 포트는 8080입니다.
-  // usb_cam이 기본적으로 발행하는 토픽명은 '/image_raw' 입니다.
   return `http://${jetsonIp}:8080/stream?topic=/image_raw&type=mjpeg&quality=50`;
-  //return `http://${jetsonIp}:8080/stream?topic=/yolo_debug&type=mjpeg`;
 });
 
-// =====================
+// ==========================================
+// 3. ROS 연결 로직
+// ==========================================
 onMounted(() => {
-  // ROSBridge 연결
   ros.value = new ROSLIB.Ros({
     url: `ws://${jetsonIp}:9090`
   });
 
   ros.value.on('connection', () => {
-    console.log('Connected to websocket server.');
+    console.log('Connected to websocket server (ROS).');
     isConnected.value = true;
     initTopics();
     
-    // 연결 시 FOLLOW 모드 명령 전송
+    // 연결 성공 시 자동으로 FOLLOW 모드 시작 명령 전송
     setTimeout(() => {
       sendCommand('FOLLOW');
     }, 500);
   });
 
   ros.value.on('error', (error) => {
-    console.log('Error connecting to websocket server: ', error);
+    console.warn('Error connecting to websocket server: ', error);
     isConnected.value = false;
   });
 
@@ -115,13 +123,28 @@ const initTopics = () => {
 };
 
 const sendCommand = (modeStr) => {
-  if (!modeTopic.value) return;
-
-  const msg = new ROSLIB.Message({
-    data: modeStr
-  });
+  if (!modeTopic.value) {
+    console.warn('ROS topic not initialized yet.');
+    return;
+  }
+  const msg = new ROSLIB.Message({ data: modeStr });
   modeTopic.value.publish(msg);
-  console.log(`Command sent: ${modeStr}`);
+  console.log(`Command sent to Jetson: ${modeStr}`);
+};
+
+// ==========================================
+// 4. 버튼 이벤트 핸들러
+// ==========================================
+const goToProductList = () => {
+  console.log("터치됨: 상품 목록 보기");
+  sendCommand('STOP'); 
+  router.push({ name: 'products' });
+};
+
+const stopFollowing = () => {
+  console.log("터치됨: 팔로잉 중단");
+  sendCommand('STOP'); 
+  router.push({ name: 'products' });
 };
 
 onUnmounted(() => {
@@ -129,23 +152,16 @@ onUnmounted(() => {
     ros.value.close();
   }
 });
-
-const goToProductList = () => {
-  sendCommand('STOP');
-  router.push({ name: 'products' });
-};
-
-const stopFollowing = () => {
-  sendCommand('STOP');
-  router.push({ name: 'products' });
-};
-
 </script>
 
 <style scoped>
+/* [중요] 키오스크용 터치 설정 */
 .kiosk-app {
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-  user-select: none;
+  user-select: none; /* 텍스트 선택 방지 */
+  touch-action: manipulation; /* 줌인 방지 및 터치 반응 최적화 */
+  -webkit-user-drag: none; /* 이미지 드래그 방지 */
+  overscroll-behavior: none; /* 스크롤 바운스 방지 */
 }
 
 .camera-frame {
@@ -160,9 +176,13 @@ const stopFollowing = () => {
   display: flex;
   flex-direction: column;
   padding: 2.67vh 1.56vw;
-  position: relative;
   width: 100%;
   flex-shrink: 0;
+  
+  /* [중요] 레이어 강제 분리 및 최상단 배치 */
+  position: relative;
+  z-index: 9999;
+  transform: translateZ(0); /* GPU 가속 레이어 생성 */
 }
 
 .footer-container {
@@ -176,8 +196,9 @@ const stopFollowing = () => {
   width: 100%;
 }
 
+/* 상품 목록 보기 버튼 스타일 */
 .footer-btn-follow {
-  all: unset;
+  /* all: unset; 절대 금지 */
   align-items: center;
   border: 1px solid #e2e8f0 !important;
   border-radius: 16px !important;
@@ -218,8 +239,9 @@ const stopFollowing = () => {
   line-height: 5.33vh;
 }
 
+/* 팔로잉 중단 버튼 스타일 */
 .footer-btn-list {
-  all: unset;
+  /* all: unset; 절대 금지 */
   align-items: center;
   background-color: #111827 !important;
   border-radius: 16px !important;
