@@ -7,17 +7,15 @@ def create_app():
     app = Flask(__name__, static_folder='../static')
     app.config.from_object(Config)
 
-    # 1. JWT 초기화
+    # JWT 초기화
     jwt.init_app(app)
 
-    # 2. DB, Migrate, CORS 초기화
+    # DB, Migrate, CORS 초기화
     db.init_app(app)
     migrate.init_app(app, db)
     cors.init_app(app)
 
-    # ==========================================
-    # [수정] Swagger 설정 (init_app 인자 에러 해결)
-    # ==========================================
+    # Swagger 설정
     swagger_config = {
         "headers": [],
         "specs": [
@@ -53,8 +51,7 @@ def create_app():
         ]
     }
 
-    # [핵심 변경 사항]
-    # init_app() 안에 넣지 않고, app.config와 객체 속성으로 설정합니다.
+    # init_app() 안에 넣지 않고, app.config와 객체 속성으로 설정
     app.config['SWAGGER'] = swagger_config
     swagger.template = template
     swagger.init_app(app)

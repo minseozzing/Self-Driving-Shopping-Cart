@@ -61,14 +61,20 @@ const router = useRouter();
 // ==========================================
 // 1. 설정 (Jetson IP)
 // ==========================================
-const jetsonIp = '192.168.0.100'; // 실제 Jetson IP로 수정하세요
+const jetsonIp = '192.168.50.10'; // 실제 Jetson IP로 수정하세요
 const isConnected = ref(false);
 const ros = ref(null);
 const modeTopic = ref(null);
 
 // web_video_server를 통한 MJPEG 스트림 URL
+// 현재는 YOLO가 없으므로 raw 이미지를 봅니다.
+// 나중에 YOLO를 다 짠 뒤에는 topic=/yolo_debug (또는 /yolo_overlay) 로 바꾸면 됩니다.
+// ==========================================
 const videoUrl = computed(() => {
-  return `http://${jetsonIp}:8080/stream?topic=/yolo_debug&type=mjpeg`;
+  // web_video_server 기본 포트는 8080입니다.
+  // usb_cam이 기본적으로 발행하는 토픽명은 '/image_raw' 입니다.
+  return `http://${jetsonIp}:8080/stream?topic=/image_raw&type=mjpeg&quality=50`;
+  //return `http://${jetsonIp}:8080/stream?topic=/yolo_debug&type=mjpeg`;
 });
 
 // =====================
