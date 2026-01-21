@@ -10,14 +10,17 @@
             <img :src="iconSrc" alt="icon" class="icon-image" />
           </div>
           <div class="destination">
-            <p class="dest-title">유기농 야채 코너</p>
-            <p class="dest-code">A3</p>
+            <p class="dest-title">{{ destinationName }}</p>
+            <p class="dest-code">{{ destinationCode }}</p>
           </div>
         </section>
 
         <section class="panel map-panel" aria-label="지도">
           <div class="map-body">
-            <div class="map-placeholder">지도 영역</div>
+            <!-- 로봇 맵 컴포넌트로 교체하거나 위치 정보 전달 가능 -->
+            <div class="map-placeholder">
+              목적지: ({{ destX }}, {{ destY }})
+            </div>
           </div>
         </section>
       </div>
@@ -77,6 +80,20 @@ const source = computed(() => {
 const statusText = computed(() =>
   source.value === 'finish' ? '주차 위치로 이동 중' : '물건 탐색 중'
 )
+
+const destinationName = computed(() => {
+  if (source.value === 'finish') return '주차장';
+  return route.query.name || '알 수 없는 목적지';
+});
+
+const destinationCode = computed(() => {
+  if (source.value === 'finish') return route.query.code || 'PARK-001';
+  return route.query.code || '-';
+});
+
+const destX = computed(() => route.query.x || 0);
+const destY = computed(() => route.query.y || 0);
+
 const pauseLabel = computed(() =>
   isPaused.value ? '주행 시작 (Start)' : '일시 정지 (Stop)'
 )

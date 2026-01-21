@@ -1,6 +1,7 @@
 from app.extensions import ma
 from app.models.product import Product, Category
 from marshmallow import fields
+from app.schemas.location_schema import LocationSchema
 
 from app.utils.image_utils import get_image_url
 
@@ -10,6 +11,8 @@ class CategorySchema(ma.SQLAlchemyAutoSchema):
     load_instance = True
 
 class ProductSchema(ma.SQLAlchemyAutoSchema):
+  location = fields.Nested(LocationSchema, only=("location_code", "pos_x", "pos_y", "category"))
+
   class Meta:
     model = Product
     load_instance = True

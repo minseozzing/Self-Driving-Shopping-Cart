@@ -194,216 +194,132 @@
 
 
 <script setup>
-
 import { ref, onMounted, watch } from 'vue';
-
 import { useRouter } from 'vue-router';
-
 import { useCartStore } from '@/store/cart';
-
 import { getProducts, getCategories } from '@/api/productApi';
-
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue';
-
-
+import * as ROSLIB from 'roslib';
 
 import iconToFollow from '@/assets/ToFollow.png';
-
 import iconFinish from '@/assets/finish.png';
 
-
-
 const router = useRouter();
-
 const cartStore = useCartStore();
-
-
-
 const searchQuery = ref('');
-
 const selectedCategory = ref(0);
-
 const showSearchKeyboard = ref(false);
-
-
+const commandTopic = ref(null)
 
 const productList = ref([]);
-
 const categoryList = ref([]);
-
-
 const aiRecommendation = ref({
-
   id: 99,
-
   name: '연관 추천 상품 1',
-
   price: 12500,
-
   image_url: ''
-
 });
 
 const loadCategories = async () => {
-
   try {
-
     const data = await getCategories();
-
     categoryList.value = [{ category_id: 0, category_name: '전체 보기' }, ...data];
-
   } catch (error) {
-
     console.error(error);
-
   }
-
 };
-
-
 
 const loadProducts = async () => {
-
   try {
-
     const params = {};
-
     if (selectedCategory.value !== 0) {
-
       params.category_id = selectedCategory.value;
-
     }
-
     if (searchQuery.value) {
-
       params.keyword = searchQuery.value;
-
     }
-
     const data = await getProducts(params);
-
     productList.value = data.products || [];
-
   } catch (error) {
-
     console.error(error);
-
   }
-
 };
-
-
 
 const formatPrice = (price) => {
-
   return new Intl.NumberFormat('ko-KR').format(price) + '원';
-
 };
-
-
 
 const getImageUrl = (product) => {
-
   if (!product.image_url) return '';
-
   if (product.image_url.startsWith('http')) return product.image_url;
-
-  
-
   const baseUrl = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '');
-
   let path = product.image_url;
 
-  
-
   // 만약 DB 경로에 /static/이 포함되어 있다면 제거 (중복 방지)
-
   path = path.replace(/^\/?static\//, '');
 
-  
-
   // 최종 경로 구성: /static/images/카테고리/파일명
-
   return `${baseUrl}/static/images/${path.startsWith('/') ? path.slice(1) : path}`;
-
 };
-
-
 
 const filterByCategory = (id) => {
-
   selectedCategory.value = id;
-
   loadProducts();
-
 };
-
-
 
 const goToCart = () => router.push({ name: 'cart' });
 
-
-
 const handleSearchKeyboardInput = (key) => {
-
   if (key === 'Backspace') {
-
     searchQuery.value = searchQuery.value.slice(0, -1);
-
   } else if (key === 'Enter') {
-
     showSearchKeyboard.value = false;
-
     loadProducts();
-
   } else {
-
     searchQuery.value += key;
-
   }
-
 };
-
-
 
 const searchProducts = () => {
-
   loadProducts();
-
 };
-
-
 
 const moveRobotToProduct = (product) => {
-
-  router.push({ name: 'guide' });
-
+  router.push({
+    name: 'guide',
+    query: {
+      from: 'products',
+      name: product.product_name,
+      code: product.location?.location_code || '',
+      x: product.location?.pos_x || 0,
+      y: product.location?.pos_y || 0
+    }
+  });
 };
-
-
 
 const addToCart = (product) => {
 
   cartStore.cartItems.push({ ...product, quantity: 1 });
 
-  router.push({ name: 'guide' });
-
+  router.push({
+    name: 'guide',
+    query: {
+      from: 'products',
+      name: product.product_name,
+      code: product.location?.location_code || '',
+      x: product.location?.pos_x || 0,
+      y: product.location?.pos_y || 0
+    }
+  });
 };
-
-
 
 const startFollowMode = () => router.push({ name: 'follow' });
 
 const finishShopping = () => router.push({ name: 'payment' });
 
-
-
 onMounted(() => {
-
   loadCategories();
-
   loadProducts();
-
 });
 
 </script>
@@ -413,227 +329,116 @@ onMounted(() => {
 <style scoped>
 
 .kiosk-app {
-
   font-family: 'Pretendard', sans-serif;
-
   user-select: none; 
-
 }
 
-
-
-/* ⭐ 검색창 폰트 및 높이 강제 조정 */
-
+/* 검색창 폰트 및 높이 강제 조정 */
 :deep(.v-text-field .v-field__input) {
-
   font-size: 2.8vh !important; /* 글씨 크기 확대 */
-
   min-height: 7vh !important;
-
   display: flex;
-
   align-items: center;
-
 }
-
-
 
 :deep(.v-field__prepend-inner .v-icon) {
-
   font-size: 3vh !important;
-
 }
-
-
-
 .hide-scrollbar::-webkit-scrollbar { display: none; }
-
 .hide-scrollbar { scrollbar-width: none; }
 
-
-
-/* Footer Navigation */
-
+/* Footer */
 .footer-section {
-
   align-items: flex-start;
-
   background-color: #ffffff;
-
   border-top: 1px solid #f8fafc;
-
   display: flex;
-
   flex-direction: column;
-
   padding: 2.67vh 1.56vw;
-
   position: relative;
-
   width: 100%;
-
   flex-shrink: 0;
-
 }
 
 .footer-container {
-
   align-items: flex-start;
-
   align-self: stretch;
-
   display: flex;
-
   flex: 0 0 auto;
-
   gap: 1.56vw;
-
   justify-content: center;
-
   position: relative;
-
   width: 100%;
-
 }
-
-
 
 .footer-btn-follow {
-
   all: unset;
-
   align-items: center;
-
   border: 1px solid #e2e8f0 !important;
-
   border-radius: 16px !important;
-
   box-sizing: border-box;
-
   display: flex;
-
   justify-content: center;
-
   padding: 2.67vh 0px !important;
-
   min-height: 10.67vh;
-
   position: relative;
-
   width: 47.75vw;
-
   cursor: pointer;
-
   text-transform: none !important;
-
 }
-
-
 
 .footer-btn-content {
-
   display: flex;
-
   align-items: center;
-
   gap: 0.78vw;
-
 }
-
-
 
 .footer-icon-wrapper {
-
   align-items: flex-start;
-
   display: inline-flex;
-
   flex: 0 0 auto;
-
   flex-direction: column;
-
   position: relative;
-
 }
-
-
 
 .footer-icon-follow {
-
   height: 4vh !important;
-
   width: 2.34vw !important;
-
 }
-
-
 
 .footer-text-follow {
-
   color: #0f172a;
-
   font-size: 2.34vw;
-
   font-weight: 700;
-
   line-height: 5.33vh;
-
 }
-
-
 
 .footer-btn-list {
-
   all: unset;
-
   align-items: center;
-
   background-color: #111827 !important;
-
   border-radius: 16px !important;
-
   box-sizing: border-box;
-
   display: flex;
-
   justify-content: center;
-
   padding: 2.67vh 0px !important;
-
   min-height: 10.67vh;
-
   position: relative;
-
   width: 47.56vw;
-
   cursor: pointer;
-
   text-transform: none !important;
-
 }
-
-
 
 .footer-icon-list {
-
   height: 3.75vh !important;
-
   width: 2.2vw !important;
-
 }
 
-
-
 .footer-text-list {
-
   color: #ffffff;
-
   font-size: 2.34vw;
-
   font-weight: 700;
-
   line-height: 5.33vh;
-
 }
 
 </style>

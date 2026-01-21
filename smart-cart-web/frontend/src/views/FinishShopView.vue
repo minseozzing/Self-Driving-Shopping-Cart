@@ -60,6 +60,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue'
+import { getLocationByCode, getLocationsByCategory } from '@/api/productApi'
 
 const router = useRouter()
 const showParkingModal = ref(false)
@@ -85,14 +86,57 @@ const handleParkingKeyboardInput = (key) => {
   }
 }
 
-const goThanks = () => router.push('/thanks')
+const goThanks = async () => {
+  try {
+    // 카트보관함 위치 정보 조회 (기본적으로 첫 번째 보관함으로 이동한다고 가정)
+    const locations = await getLocationsByCategory('카트보관함');
+    const target = locations.length > 0 ? locations[0] : null;
+    
+    if (target) {
+      router.push({
+        path: '/guide',
+        query: { 
+          from: 'finish', 
+          name: '카트 반납함',
+          code: target.location_code,
+          x: target.pos_x,
+          y: target.pos_y
+        }
+      });
+    } else {
+      router.push('/thanks');
+    }
+  } catch (error) {
+    console.error(error);
+    router.push('/thanks');
+  }
+}
 
-const goGuide = () => {
+const goGuide = async () => {
   if (!parkingSpot.value.trim()) return
-  router.push({
-    path: '/guide',
-    query: { from: 'finish', parking: parkingSpot.value.trim() }
-  })
+  
+  try {
+    const location = await getLocationByCode(parkingSpot.value.trim());
+    
+    // 주차장 카테고리인지 확인 (DB에 저장된 카테고리명이 '주차장'이라고 가정)
+    if (location && location.category === '주차장') {
+      router.push({
+        path: '/guide',
+        query: { 
+          from: 'finish', 
+          name: '내 주차 위치',
+          code: location.location_code,
+          x: location.pos_x,
+          y: location.pos_y
+        }
+      });
+    } else {
+      alert('유효한 주차 위치가 아닙니다.');
+    }
+  } catch (error) {
+    console.error(error);
+    alert('위치 정보를 불러오는 데 실패했습니다.');
+  }
 }
 </script>
 
