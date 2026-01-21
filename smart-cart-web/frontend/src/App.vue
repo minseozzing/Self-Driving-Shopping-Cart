@@ -6,7 +6,7 @@ const cartStore = useCartStore();
 
 onMounted(() => {
   cartStore.loadAllProducts();
-  const socket = new WebSocket('ws://localhost:8765');
+  const socket = new WebSocket('ws://localhost:5001');
 
   socket.onmessage = (event) => {
     const productId = event.data.trim();
