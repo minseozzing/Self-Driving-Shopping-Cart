@@ -196,6 +196,7 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { storeToRefs } from 'pinia';
 import { useCartStore } from '@/store/cart';
 import { getProducts, getCategories } from '@/api/productApi';
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue';
@@ -206,6 +207,7 @@ import iconFinish from '@/assets/finish.png';
 
 const router = useRouter();
 const cartStore = useCartStore();
+const { allProducts } = storeToRefs(cartStore);
 const searchQuery = ref('');
 const selectedCategory = ref(0);
 const showSearchKeyboard = ref(false);
@@ -238,10 +240,12 @@ const loadProducts = async () => {
     if (searchQuery.value) {
       params.keyword = searchQuery.value;
     }
-    const data = await getProducts(params);
-    productList.value = data.products || [];
+    // const data = await getProducts(params);
+    // productList.value = data.products || [];
+    productList.value = allProducts.value;
   } catch (error) {
     console.error(error);
+    productList.value = allProducts.value;
   }
 };
 

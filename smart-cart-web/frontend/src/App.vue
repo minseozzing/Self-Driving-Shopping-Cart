@@ -11,7 +11,7 @@ onMounted(() => {
   socket.onmessage = (event) => {
     const productId = event.data.trim();
     if (productId) {
-      // EC2 통신 없이 Store 내부의 로컬 리스트에서 검색 및 추가
+      console.log('RFID scan received:', productId);
       cartStore.addProductByLocalId(productId);
     }
   };
