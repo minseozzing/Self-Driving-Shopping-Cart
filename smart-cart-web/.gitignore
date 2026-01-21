@@ -19,8 +19,8 @@ frontend/vue.log
 frontend/.local/
 
 # Backend (Python / Flask)
-backend/__pycache__/
-backend/*.py[cod]
+**/__pycache__/
+**/*.py[cod]
 backend/venv/
 backend/.venv/
 backend/env/
