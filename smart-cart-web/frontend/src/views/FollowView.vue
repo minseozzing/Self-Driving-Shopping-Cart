@@ -61,7 +61,7 @@ const router = useRouter();
 // ==========================================
 // 1. 설정 (Jetson IP)
 // ==========================================
-const jetsonIp = '192.168.137.96'; // 실제 Jetson IP로 수정하세요
+const jetsonIp = '192.168.50.10'; // 실제 Jetson IP로 수정하세요
 const isConnected = ref(false);
 const ros = ref(null);
 const modeTopic = ref(null);
