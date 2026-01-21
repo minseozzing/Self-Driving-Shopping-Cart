@@ -476,8 +476,6 @@ onMounted(() => {
 
 }
 
-
-
 .footer-container {
 
   align-items: flex-start;
