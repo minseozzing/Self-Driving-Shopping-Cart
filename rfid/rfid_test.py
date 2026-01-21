@@ -5,9 +5,9 @@ from mfrc522 import SimpleMFRC522
 reader = SimpleMFRC522()
 
 try:
-    print("RFID 카드를 리더기에 가까이 대주세요...")
+    print("RFID 移대뱶瑜?由щ뜑湲곗뿉 媛源뚯씠 ?二쇱꽭??..")
     id, text = reader.read()
-    print(f"카드 ID: {id}")
-    print(f"기록된 내용: {text}")
+    print(f"移대뱶 ID: {id}")
+    print(f"湲곕줉???댁슜: {text}")
 finally:
     GPIO.cleanup()
