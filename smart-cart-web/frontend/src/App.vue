@@ -5,6 +5,7 @@ import { useCartStore } from '@/store/cart';
 const cartStore = useCartStore();
 
 onMounted(() => {
+  cartStore.loadAllProducts();
   const socket = new WebSocket('ws://localhost:8765');
 
   socket.onmessage = (event) => {
