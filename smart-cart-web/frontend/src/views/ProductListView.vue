@@ -115,21 +115,42 @@
           </div>
         </main>
 
+    
         <aside class="bg-white border-s d-flex flex-column pa-4 overflow-y-auto hide-scrollbar position-relative" style="width: 28vw; flex-shrink: 0;">
           <div class="font-weight-bold d-flex align-center mb-4" style="font-size: 2.2vh;">
             <v-icon color="blue" class="mr-2" style="font-size: 3vh;">mdi-auto-awesome</v-icon>
             AI 추천 상품
           </div>
 
-          <v-card class="rounded-xl border elevation-0 mb-4 overflow-hidden d-flex flex-column" style="border-color: #E5E7EB !important; flex-grow: 1; max-height: 50vh;">
+          <!-- 로딩 중일 때 -->
+          <div v-if="cartStore.isLoadingRecommendation" class="text-center py-10 text-grey">
+              <v-progress-circular indeterminate color="blue" class="mb-2"></v-progress-circular>
+              <div style="font-size: 2vh;">AI 추천 중...</div>
+          </div>
+
+          <!-- 로딩 끝났고 추천 상품이 있을 때 -->
+          <v-card v-else-if="cartStore.recommendedProduct" class="rounded-xl border elevation-0 mb-4 overflow-hidden d-flex flex-column" style="border-color: #E5E7EB !important; flex-grow: 1; max-height: 50vh;">
              <div class="d-flex align-center justify-center" style="height: 20vh; background-color: #EFF6FF;">
-                <v-icon style="font-size: 8vh;" color="#9CA3AF">mdi-package-variant</v-icon>
+                <v-img 
+                  v-if="getImageUrl(cartStore.recommendedProduct)" 
+                  :src="getImageUrl(cartStore.recommendedProduct)" 
+                  cover 
+                  class="bg-grey-lighten-2"
+                  style="width: 100%; height: 100%;"
+                >
+                    <template v-slot:placeholder>
+                        <div class="d-flex align-center justify-center fill-height">
+                             <v-icon style="font-size: 8vh;" color="#9CA3AF">mdi-package-variant</v-icon>
+                        </div>
+                    </template>
+                </v-img>
+                <v-icon v-else style="font-size: 8vh;" color="#9CA3AF">mdi-package-variant</v-icon>
              </div>
              
              <div class="pa-3 bg-white d-flex flex-column flex-grow-1 justify-space-between">
                 <div>
-                  <div class="font-weight-bold mb-1" style="font-size: 2.2vh;">{{ aiRecommendation.name }}</div>
-                  <div class="text-blue font-weight-bold mb-2" style="font-size: 2.8vh;">{{ formatPrice(aiRecommendation.price) }}</div>
+                  <div class="font-weight-bold mb-1" style="font-size: 2.2vh;">{{ cartStore.recommendedProduct.product_name }}</div>
+                  <div class="text-blue font-weight-bold mb-2" style="font-size: 2.8vh;">{{ formatPrice(cartStore.recommendedProduct.price) }}</div>
                 </div>
                 
                 <v-btn
@@ -138,12 +159,18 @@
                   class="text-black font-weight-bold rounded-lg"
                   style="height: 7vh; font-size: 2vh;"
                   elevation="0"
-                  @click="addToCart(aiRecommendation)"
+                  @click="addToCart(cartStore.recommendedProduct)"
                 >
                   담으러가기
                 </v-btn>
              </div>
           </v-card>
+
+          <!-- 로딩 끝났는데 추천 상품이 없을 때 (에러 등) -->
+          <div v-else class="text-center py-10 text-grey">
+            <v-icon style="font-size: 8vh;" class="mb-2">mdi-robot-confused-outline</v-icon>
+            <div style="font-size: 2vh;">추천 상품을 불러오지 못했습니다.</div>
+          </div>
         </aside>
 
       </div>
@@ -198,13 +225,6 @@ const showSearchKeyboard = ref(false);
 
 const productList = ref([]);
 const categoryList = ref([]);
-
-const aiRecommendation = ref({
-  id: 99,
-  name: '연관 추천 상품 1',
-  price: 12500,
-  image_url: ''
-});
 
 const loadCategories = async () => {
   try {
