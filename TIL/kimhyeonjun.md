@@ -269,3 +269,172 @@ ROS 2와 Gazebo 간의 브릿지 역할을 하는 `libgazebo_ros_diff_drive.so` 
 ## 4. 오늘의 회고
 
 시뮬레이션 환경 구축은 단순히 '그림을 그리는 것'이 아니라, **현실의 물리 법칙을 가상 세계에 정교하게 이식하는 과정**임을 깨달았습니다. 특히 물리 엔진 파라미터 하나가 로봇의 기동성에 얼마나 큰 영향을 주는지 체감할 수 있었으며, 이를 통해 실제 하드웨어 조립 시 발생할 수 있는 시행착오를 미리 예방할 수 있는 자신감을 얻었습니다.
+
+
+# 2026-01-20 TIL: 로봇 하드웨어 변경 및 Gazebo 시뮬레이션 디버깅
+
+## 오늘 한 일
+- 서보모터 → 2DC 모터 후륜구동 변경, Gazebo 텔레옵 문제 해결
+
+---
+
+## 1. 하드웨어 구조 변경: 서보모터 → 2DC 모터 후륜구동
+
+### 배경
+기존 로봇은 서보모터 1개 + DC모터 1개를 사용한 구조였는데, 하드웨어가 변경되어 서보모터 없이 2개의 DC 모터로 후륜구동 방식으로 방향을 제어하게 되었다.
+
+### 핵심 개념: 차동구동(Differential Drive)
+- **직진**: 양쪽 모터를 같은 속도로 회전
+- **좌회전**: 왼쪽 모터 감속, 오른쪽 모터 유지
+- **우회전**: 오른쪽 모터 감속, 왼쪽 모터 유지
+
+### 코드 변경 사항
+
+#### Before (서보모터 방식)
+```python
+from adafruit_servokit import ServoKit
+kit = ServoKit(channels=16, i2c=i2c, address=0x60)
+kit.servo[0].angle = pan  # 각도로 방향 제어
+```
+
+#### After (2DC 모터 차동구동 방식)
+```python
+# 좌우 모터 독립 제어
+left_motor = PWMThrottleHat(pca, channel=0)
+right_motor = PWMThrottleHat(pca, channel=1)
+
+def turn_left(base_speed=0.7, turn_ratio=0.5):
+    """좌회전 - 왼쪽 모터 감속"""
+    set_motor_speeds(base_speed * turn_ratio, base_speed)
+
+def turn_right(base_speed=0.7, turn_ratio=0.5):
+    """우회전 - 오른쪽 모터 감속"""
+    set_motor_speeds(base_speed, base_speed * turn_ratio)
+```
+
+### 주요 파라미터
+- `base_speed`: 기본 주행 속도 (0~1.0)
+- `turn_ratio`: 회전 시 감속 비율 (0.3 = 30% 속도)
+  - 낮을수록 급회전, 높을수록 완만한 회전
+
+---
+
+## 2. Gazebo 시뮬레이션 키보드 텔레옵 문제 해결
+
+### 문제 상황
+Gazebo에서 키보드 입력(w, a, s, d)을 해도 로봇이 반응하지 않음
+
+### 원인 분석
+
+#### 1. Launch 파일명 문제
+- **잘못된 형식**: `spawn_car_launch.py`
+- **올바른 형식**: `spawn_car.launch.py`
+- ROS2 launch 파일은 `.launch.py` 형식이어야 함
+
+#### 2. URDF 파일 경로 문제
+```python
+urdf_file = '/mnt/c/Users/SSAFY/Desktop/KHJ/공통프로젝트/Orin Car/orin_car.urdf'
+```
+- 한글 경로 및 공백 포함 → 경로 오류 가능성
+- 파일 존재 여부 확인 필요
+
+#### 3. Gazebo 실행 누락
+- 기존 launch 파일에 Gazebo 실행 코드가 없었음
+- Gazebo를 별도로 실행해야 했음
+
+### 해결 방법
+
+#### 수정된 Launch 파일
+```python
+return LaunchDescription([
+    # Gazebo 실행 추가
+    ExecuteProcess(
+        cmd=['gazebo', '--verbose', '-s', 'libgazebo_ros_factory.so'],
+        output='screen'
+    ),
+    
+    # Robot State Publisher
+    Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        name='robot_state_publisher',
+        output='screen',
+        parameters=[{'robot_description': robot_desc, 'use_sim_time': True}],
+        arguments=[urdf_file]
+    ),
+    
+    # 로봇 소환 (-topic 추가)
+    Node(
+        package='gazebo_ros',
+        executable='spawn_entity.py',
+        name='spawn_entity',
+        output='screen',
+        arguments=[
+            '-entity', 'orin_car', 
+            '-topic', 'robot_description',  # 이 부분 추가
+            '-x', '0', '-y', '0', '-z', '0.1'
+        ]
+    ),
+])
+```
+
+#### 디버깅용 Teleop 노드
+```python
+def move_forward(self, speed=1.5):
+    msg = Twist()
+    msg.linear.x = speed
+    self.publisher_.publish(msg)
+    self.get_logger().info(f'Moving forward: {speed}')  # 로그 추가
+
+def main(args=None):
+    # ...
+    while True:
+        key = get_key()
+        node.get_logger().info(f'Key pressed: {repr(key)}')  # 키 입력 확인
+        # ...
+```
+
+### 디버깅 순서
+
+1. **URDF 파일 확인**
+```bash
+ls -la "/path/to/orin_car.urdf"
+```
+
+2. **Launch 파일 실행**
+```bash
+ros2 launch spawn_car.launch.py
+```
+
+3. **Teleop 노드 실행**
+```bash
+python3 drive_orin_car_sim_debug.py
+```
+
+4. **토픽 메시지 확인**
+```bash
+# 토픽 목록 확인
+ros2 topic list
+
+# cmd_vel 메시지 확인
+ros2 topic echo /cmd_vel
+
+# 메시지 주기 확인
+ros2 topic hz /cmd_vel
+```
+
+---
+
+## 배운 점
+
+1. **하드웨어 변경의 파급 효과**: 서보모터에서 2DC 모터로 변경하면서 제어 방식이 완전히 바뀜. 단순 각도 제어에서 차동구동 제어로 패러다임 전환이 필요했다.
+
+2. **ROS2 Launch 파일 네이밍**: `.launch.py` 형식을 지켜야 ROS2가 제대로 인식한다.
+
+3. **시뮬레이션 디버깅의 중요성**: 
+   - 로그를 통한 키 입력 확인
+   - 토픽 메시지 실시간 모니터링
+   - 단계별 확인으로 문제 원인 파악
+
+4. **URDF 플러그인**: `/cmd_vel` 토픽을 받아서 로봇이 움직이려면 URDF에 `libgazebo_ros_diff_drive.so` 같은 플러그인이 필요하다.
+
