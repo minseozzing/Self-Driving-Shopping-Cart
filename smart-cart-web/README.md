@@ -143,12 +143,6 @@ nohup npm run dev > vue.log 2>&1 &
 
 ```
 
-### 4. 키오스크 화면 띄우기 (Display)
-
-핵심만 요약해서 확 줄였습니다. README에 바로 붙여넣기 좋게 다듬었습니다.
-
----
-
 ## 4. 키오스크 화면 띄우기 (Display)
 
 ```bash
