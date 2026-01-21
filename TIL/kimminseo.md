@@ -326,3 +326,50 @@
 - [ ] 로컬 개발 환경 `requirements.txt`에 `Flask-Migrate` 추가 후 Git Push 하기.
 - [ ] Jetson Orin에서 `YOLOv11s-pose` 모델 TensorRT 변환 테스트.
 - [ ] 로봇 주행 시 서버 통신(영상 전송)은 모니터링 용도로만 제한적으로 사용하기.
+
+# 📝 TIL - 2026.01.21 (수)
+
+## 🚀 Project: Smart Cart (Jetson Orin Nano & Raspberry Pi)
+
+### 1. Jetson Orin Nano 네트워크 환경 구축
+* **SSH 접속 (개발용):**
+    * 노트북 ↔ 공유기(Wi-Fi) ↔ Jetson Orin 연결.
+    * VS Code Remote-SSH를 사용하여 `192.168.137.x` (Wi-Fi IP) 대역으로 접속.
+    * **문제 해결:** `HostName`과 `User` 설정 오류 수정 (`ssh` 명령어 중복 입력 문제 해결).
+
+* **Dual Network 구성 (통신 최적화):**
+    * **목표:** 영상 데이터 전송의 안정성을 위해 개발은 Wi-Fi로, 기기 간 통신은 유선 LAN으로 분리.
+    * **설정:**
+        * Jetson (Server): `192.168.50.10` (eth0)
+        * Raspberry Pi (Client): `192.168.50.20` (eth0)
+    * **Troubleshooting:**
+        * Jetson의 유선 랜카드 이름이 `eth0`가 아닌 `enP8p1s0`임을 확인하고 `nmcli`로 고정 IP 재설정 완료.
+        * 게이트웨이 설정을 비워둠으로써 인터넷 트래픽은 Wi-Fi(`wlan0`)로 유지.
+
+### 2. ROS 2 기반 영상 스트리밍 시스템 구축
+* **시스템 구조:**
+    * `usb_cam` (영상 취득) → `yolo_node` (객체 인식 & 가공) → `web_video_server` (HTTP 송출) → Vue.js (화면 표시).
+* **ROS 2 패키지 및 노드 실행:**
+    1. **Camera:** `ros2 run usb_cam usb_cam_node_exe ...` (/image_raw 발행)
+    2. **Web Server:** `ros2 run web_video_server web_video_server` (포트 8080)
+    3. **Bridge:** `ros2 launch rosbridge_server ...` (포트 9090, Vue 명령 수신)
+* **Vue.js 연동 (`FollowView.vue`):**
+    * 유선 LAN IP(`192.168.50.10`)를 통해 MJPEG 스트림 수신.
+    * ROSBridge를 통해 `FOLLOW` / `STOP` 명령 전송 구현.
+
+### 3. 트러블슈팅 (Bug Fix)
+* **Backend (`requirements.txt`):**
+    * `marshmallow-sqlalchemyFlask-Migrate` 처럼 패키지명이 붙어버린 오타 수정.
+* **Frontend (Raspberry Pi Kiosk):**
+    * **문제:** 터치스크린에서 버튼 클릭이 잘 안되는 현상.
+    * **해결:** * `@click` 대신 `@pointerup` 이벤트 사용.
+        * `:ripple="false"`로 성능 부하 방지.
+        * CSS `z-index` 및 `transform: translateZ(0)` 적용으로 GPU 레이어 강제 분리.
+* **YOLO Node 개발:**
+    * 기존 파이썬 코드를 ROS 2 노드로 포팅 (`yolo_node.py`).
+    * 하드웨어(모터/서보) 제어 부분은 주석 처리하고, 영상 처리(Detection & Bounding Box) 우선 구현.
+
+### 4. 내일 할 일 (To-Do)
+* [ ] Jetson Orin Nano PyTorch CUDA 활성화 확인.
+* [ ] YOLO 노드 최적화 및 실제 사람 인식 테스트.
+* [ ] (추후) 모터/서보 제어 주석 해제 및 하드웨어 연동.

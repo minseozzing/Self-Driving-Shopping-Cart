@@ -17,12 +17,12 @@ def get_products():
       - name: category_id
         in: query
         type: integer
-        description: 카테고리 ID (필터링)
+        description: "카테고리 ID (필터링)"
         required: false
       - name: keyword
         in: query
         type: string
-        description: 검색어 (상품명, 설명)
+        description: "검색어 (상품명, 설명)"
         required: false
     responses:
       200:
