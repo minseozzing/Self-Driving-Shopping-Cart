@@ -100,7 +100,7 @@ INSERT INTO carts (status) VALUES
 ('WAITING');
 
 -- 최종 확인
-SELECT category_name, product_name, image_url, location_code 
+SELECT product_id, category_name, product_name, image_url, location_code 
 FROM products 
 JOIN categories ON products.category_id = categories.category_id
 JOIN locations ON products.location_id = locations.location_id;
