@@ -21,7 +21,7 @@
             <div class="section-header">
               <div class="section-title">
                 <v-img :src="iconCoupon" alt="Coupon" class="title-icon"></v-img>
-                <span class="title-text">보유 쿠폰</span>
+                <span class="title-text">사용 가능한 쿠폰</span>
               </div>
               <div class="section-description" v-if="userStore.userInfo?.user_id">
                 쿠폰을 선택하여 할인을 적용하세요.
@@ -223,7 +223,10 @@ onMounted(() => {
 /* Header */
 .header-section {
   background-color: #ffffff;
-  padding: 2.67vh 3.13vw;
+  height: 10.67vh; /* CartView와 동일하게 맞춤 */
+  padding: 0 3.13vw;
+  display: flex;
+  align-items: center;
   border-bottom: 1px solid #e5e7eb;
   flex-shrink: 0;
 }
@@ -232,6 +235,7 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  width: 100%;
 }
 
 .store-name {
@@ -261,21 +265,16 @@ onMounted(() => {
 /* Main Section */
 .main-section {
   flex: 1;
-  padding: 4vh 3.13vw;
+  padding: 2.0vh 3.13vw; /* 2.2vh -> 2.0vh */
   overflow-y: auto;
-}
-
-.main-container {
-  max-width: 93.75vw;
-  margin: 0 auto;
 }
 
 /* Coupon Section */
 .coupon-section {
   background-color: #ffffff;
-  padding: 4vh 2.34vw;
+  padding: 2.7vh 2.34vw; /* 2.9vh -> 2.7vh */
   border-radius: 1.17vw;
-  margin-bottom: 4vh;
+  margin-bottom: 2.2vh; /* 2.4vh -> 2.2vh */
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
@@ -283,7 +282,7 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 3.33vh;
+  margin-bottom: 2vh;
   width: 100%;
 }
 
@@ -291,44 +290,47 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 0.78vw;
+  flex-shrink: 0;
 }
 
 .title-icon {
   width: 2.34vw !important;
-  height: 4vh !important;
+  height: 3vh !important;
+  flex-shrink: 0;
 }
 
 .title-text {
-  font-size: 1.95vw;
+  font-size: 1.8vw;
   font-weight: 700;
   color: #0f172a;
-  line-height: 4.67vh;
+  line-height: 3.5vh;
+  white-space: nowrap;
 }
 
 .section-description {
-  font-size: 1.37vw;
+  font-size: 1.3vw;
   font-weight: 300;
   color: #64748b;
-  line-height: 3.33vh;
+  line-height: 2.5vh;
   padding-left: 0;
 }
 
 .coupon-scroll-wrapper {
-  max-height: 40vh;
+  max-height: 40vh; /* 240px/600px */
   overflow-y: auto;
-  padding-right: 0.39vw;
+  padding-right: 0.39vw; /* 4px/1024px */
 }
 
 .coupon-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.56vw;
+  gap: 1.2vw; /* 1.4vw -> 1.2vw */
 }
 
 .coupon-item {
   display: flex;
   align-items: center;
-  padding: 2.67vh 1.56vw;
+  padding: 2.5vh 1.56vw;
   border: 2px solid #e5e7eb;
   border-radius: 0.78vw;
   cursor: pointer;
@@ -351,8 +353,8 @@ onMounted(() => {
 }
 
 .radio-circle {
-  width: 1.95vw;
-  height: 3.33vh;
+  width: 1.5vw;
+  aspect-ratio: 1 / 1;
   border: 2px solid #d1d5db;
   border-radius: 50%;
   position: relative;
@@ -370,8 +372,8 @@ onMounted(() => {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 0.78vw;
-  height: 1.33vh;
+  width: 0.6vw;
+  aspect-ratio: 1 / 1;
   background-color: #ffffff;
   border-radius: 50%;
 }
@@ -415,14 +417,14 @@ onMounted(() => {
 .payment-methods {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.56vw;
+  gap: 1.2vw; /* 1.4vw -> 1.2vw */
 }
 
 .payment-button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 4vh 1.56vw;
+  padding: 2.5vh 1.56vw; /* 1.5vh -> 2.5vh */
   background-color: #ffffff;
   border: 2px solid #e5e7eb;
   border-radius: 1.17vw;
@@ -441,14 +443,14 @@ onMounted(() => {
 }
 
 .payment-icon-wrapper {
-  width: 7.81vw;
-  height: 13.33vh;
+  width: 7.5vw;
+  aspect-ratio: 1 / 1;
   background-color: #f3f4f6;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 2vh;
+  margin-bottom: 1.2vh;
 }
 
 .payment-icon {
@@ -457,10 +459,10 @@ onMounted(() => {
 }
 
 .payment-name {
-  font-size: 1.37vw;
+  font-size: 1.6vw;
   font-weight: 600;
   color: #111827;
-  margin-bottom: 0.67vh;
+  margin-bottom: 0.4vh;
   text-align: center;
 }
 
@@ -474,7 +476,7 @@ onMounted(() => {
 .total-amount-section {
   background-color: #ffffff;
   border-top: 1px solid #e5e7eb;
-  padding: 2.67vh 3.13vw; /* 16px 32px / 600px & 1024px */
+  padding: 1.2vh 3.13vw; /* 1.8vh -> 1.2vh로 원복 */
   display: flex;
   align-items: center;
   justify-content: space-between;
