@@ -72,16 +72,16 @@
 
       <v-dialog v-model="deleteDialog" max-width="500" persistent>
         <v-card class="pa-6 text-center" style="border-radius: 24px;">
-          <v-card-title class="text-h5 font-weight-bold">상품 제거 확인</v-card-title>
+          <v-card-title class="text-h5 font-weight-bold">상품 제거 대기</v-card-title>
           <v-card-text class="text-body-1 py-4">
-            <span class="font-weight-bold text-primary">"{{ getItemName(selectedItem) }}"</span> 상품을 1개 제외하시겠습니까?<br><br>
-            <div class="tag-notice-box">
-              카트의 센서에 해당 상품을 <br><strong>다시 한번 태깅(RFID)</strong> 해주세요.
+            <span class="font-weight-bold mono-highlight">"{{ getItemName(selectedItem) }}"</span> 상품을 1개 제외하시겠습니까?<br><br>
+            <div class="tag-notice-box mono-tag-box">
+              카트의 센서에 해당 상품을 <br><strong>다시 한번 태깅(RFID)</strong> 해주세요.<br>
+              태깅이 확인되면 자동으로 삭제됩니다.
             </div>
           </v-card-text>
           <v-card-actions class="justify-center">
             <v-btn variant="tonal" color="grey" @click="cancelDelete" class="px-8">취소</v-btn>
-            <v-btn variant="flat" color="primary" @click="onRfidTagged" class="px-8 ml-4">임시 태깅 확인</v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>
@@ -151,23 +151,6 @@ const cancelDelete = () => {
   deleteDialog.value = false;
   selectedItem.value = null;
   cartStore.clearRfidRemovalTarget();
-};
-
-const onRfidTagged = () => {
-  if (selectedItem.value) {
-    const tagId = getItemTagId(selectedItem.value);
-    const result = cartStore.removeOneByTagId(tagId);
-    const itemName = getItemName(selectedItem.value);
-    if (result) {
-      snackbar.text = result.removedAll
-        ? `"${itemName}" 상품이 장바구니에서 삭제되었습니다.`
-        : `"${itemName}" 수량이 1개 제외되었습니다.`;
-      snackbar.show = true;
-    }
-    deleteDialog.value = false;
-    selectedItem.value = null;
-    cartStore.clearRfidRemovalTarget();
-  }
 };
 
 watch(lastRfidEvent, (event) => {
@@ -332,12 +315,19 @@ const goToProducts = () => router.push('/products');
 }
 
 .tag-notice-box {
-  background-color: #f0f7ff;
-  border: 1px dashed #2196f3;
   padding: 16px;
   border-radius: 12px;
-  color: #1976d2;
   line-height: 1.6;
+}
+
+.mono-tag-box {
+  background-color: #f5f5f5;
+  border: 1px dashed #111827;
+  color: #111827;
+}
+
+.mono-highlight {
+  color: #111827;
 }
 
 /* 삭제 버튼 위치를 위해 card-right-group 수정 */
