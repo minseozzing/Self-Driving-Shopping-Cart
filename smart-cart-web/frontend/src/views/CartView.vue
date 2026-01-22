@@ -71,8 +71,8 @@
       </main>
 
       <v-dialog v-model="deleteDialog" max-width="500" persistent>
-        <v-card class="pa-6 text-center" style="border-radius: 24px;">
-          <v-card-title class="text-h5 font-weight-bold">상품 제거 대기</v-card-title>
+        <v-card class="pa-6 text-center mono-dialog" style="border-radius: 24px;">
+          <v-card-title class="text-h5 font-weight-bold">상품 제거</v-card-title>
           <v-card-text class="text-body-1 py-4">
             <span class="font-weight-bold mono-highlight">"{{ getItemName(selectedItem) }}"</span> 상품을 1개 제외하시겠습니까?<br><br>
             <div class="tag-notice-box mono-tag-box">
@@ -81,7 +81,7 @@
             </div>
           </v-card-text>
           <v-card-actions class="justify-center">
-            <v-btn variant="tonal" color="grey" @click="cancelDelete" class="px-8">취소</v-btn>
+            <v-btn variant="flat" color="#111827" @click="cancelDelete" class="px-8 mono-cancel-btn">취소</v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>
@@ -328,6 +328,19 @@ const goToProducts = () => router.push('/products');
 
 .mono-highlight {
   color: #111827;
+}
+
+.mono-dialog {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0px 18px 40px -20px rgba(0, 0, 0, 0.35);
+}
+
+.mono-cancel-btn {
+  color: #ffffff !important;
+  background-color: #111827 !important;
+  border-radius: 12px !important;
 }
 
 /* 삭제 버튼 위치를 위해 card-right-group 수정 */
