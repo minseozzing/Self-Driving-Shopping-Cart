@@ -45,7 +45,12 @@ const initialProducts = [
 
 export const useCartStore = defineStore('cart', () => {
   const allProducts = ref(initialProducts);
-  const cartItems = ref([]);
+  const cartItems = ref(initialProducts.map(p => ({
+    ...p,
+    name: p.product_name || p.name,
+    product_id: p.product_id ?? p.id,
+    quantity: 1
+  })));
   const cartCount = computed(() => cartItems.value.length);
   const recommendedProduct = ref(null);
   const isLoadingRecommendation = ref(false);
@@ -57,7 +62,7 @@ export const useCartStore = defineStore('cart', () => {
       const raw = localStorage.getItem(CART_STORAGE_KEY);
       if (!raw) return;
       const storedItems = JSON.parse(raw);
-      if (Array.isArray(storedItems)) {
+      if (Array.isArray(storedItems) && storedItems.length > 0) {
         cartItems.value = storedItems;
       }
     } catch (error) {
