@@ -252,6 +252,15 @@ export const useCartStore = defineStore('cart', () => {
     selectedCoupon.value = null;
   };
 
+  const clearCart = () => {
+    cartItems.value = [];
+    try {
+      localStorage.removeItem(CART_STORAGE_KEY);
+    } catch (error) {
+      console.warn('Cart storage clear failed:', error);
+    }
+  };
+
   watch(cartItems, () => {
     fetchRecommendation();
   }, { deep: true, immediate: true });
@@ -288,6 +297,7 @@ export const useCartStore = defineStore('cart', () => {
     lastRfidEvent,
     getFilteredProducts,
     applyCoupon,
-    clearCoupon
+    clearCoupon,
+    clearCart
   };
 });

@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted } from 'vue';
+import { onMounted, watch } from 'vue';
 import { useCartStore } from '@/store/cart';
 import { useUserStore } from '@/store/user';
 
@@ -20,6 +20,12 @@ onMounted(async () => {
       cartStore.handleRfidScan(productId);
     }
   };
+});
+
+watch(() => userStore.token, (nextToken, prevToken) => {
+  if (nextToken !== prevToken) {
+    cartStore.clearCart();
+  }
 });
 </script>
 
