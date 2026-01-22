@@ -1,7 +1,7 @@
 <template>
   <v-app class="kiosk-app">
     <div class="d-flex flex-column fill-height bg-grey-lighten-5">
-      
+
       <header class="d-flex align-center px-6 bg-white elevation-1 z-index-10" style="height: 12vh; flex-shrink: 0;">
         <div class="font-weight-bold mr-6 text-no-wrap" style="font-size: 3.8vh; min-width: 12vw; color: #111827;">
           마트 이름
@@ -42,7 +42,7 @@
       </header>
 
       <div class="d-flex flex-grow-1 overflow-hidden">
-        
+
         <aside class="bg-white border-e d-flex flex-column pa-3 overflow-y-auto hide-scrollbar" style="width: 20vw; flex-shrink: 0;">
           <v-list bg-color="transparent" class="pa-0" density="compact">
             <v-list-item
@@ -68,17 +68,19 @@
               :key="product.product_id"
               flat
               class="d-flex align-center pa-3 rounded-xl border"
-              style="height: 16vh;" 
+              style="height: 16vh;"
             >
               <v-img
                 :src="getImageUrl(product)"
                 cover
                 class="rounded-lg bg-grey-lighten-2 mr-4 flex-grow-0"
                 style="width: 12vh; height: 12vh;"
+                loading="lazy"
+                transition="fade-transition"
               >
                 <template v-slot:placeholder>
-                  <div class="d-flex align-center justify-center fill-height">
-                    <v-icon color="grey" style="font-size: 4vh;">mdi-image</v-icon>
+                  <div class="d-flex align-center justify-center fill-height bg-grey-lighten-3">
+                    <v-progress-circular indeterminate color="grey-lighten-1" size="24"></v-progress-circular>
                   </div>
                 </template>
               </v-img>
@@ -99,6 +101,10 @@
                 <v-icon style="font-size: 3.5vh;">mdi-cart-arrow-down</v-icon>
               </v-btn>
             </v-card>
+
+            <div ref="loadMoreTrigger" class="py-4 text-center" v-if="hasMoreData">
+              <v-progress-circular indeterminate color="primary"></v-progress-circular>
+            </div>
           </div>
 
           <div v-else class="flex-grow-1 d-flex flex-column align-center justify-center text-grey">
@@ -118,28 +124,30 @@
               <div style="font-size: 2.2vh;">AI 추천 중...</div>
           </div>
 
-          <v-card v-else-if="cartStore.recommendedProduct" class="rounded-xl border elevation-0 d-flex flex-column" style="border-color: #E5E7EB !important; height: auto; max-height: 48vh;">
-             <div class="d-flex align-center justify-center" style="height: 18vh; background-color: #EFF6FF;">
-                <v-img 
-                  v-if="getImageUrl(cartStore.recommendedProduct)" 
-                  :src="getImageUrl(cartStore.recommendedProduct)" 
-                  cover 
-                  class="bg-grey-lighten-2"
-                  style="width: 100%; height: 100%;"
-                >
-                  <template v-slot:placeholder>
-                    <v-icon style="font-size: 9vh;" color="#BFDBFE">mdi-package-variant</v-icon>
-                  </template>
-                </v-img>
-                <v-icon v-else style="font-size: 9vh;" color="#BFDBFE">mdi-package-variant</v-icon>
-             </div>
-             
-             <div class="pa-4 bg-white d-flex flex-column">
-                <div class="mb-4">
+                    <v-card v-else-if="cartStore.recommendedProduct" class="rounded-xl border elevation-0 d-flex flex-column" style="border-color: #E5E7EB !important; height: auto; max-height: 48vh;">
+                       <v-img
+                          v-if="getImageUrl(cartStore.recommendedProduct)"
+                          :src="getImageUrl(cartStore.recommendedProduct)"
+                          height="20vh"
+                          cover
+                          class="bg-grey-lighten-2 rounded-t-xl"
+                          transition="fade-transition"
+                        >
+                          <template v-slot:placeholder>
+                            <div class="d-flex align-center justify-center fill-height" style="background-color: #EFF6FF;">
+                              <v-icon style="font-size: 9vh;" color="#BFDBFE">mdi-package-variant</v-icon>
+                            </div>
+                          </template>
+                       </v-img>
+                       <div v-else class="d-flex align-center justify-center rounded-t-xl" style="height: 20vh; background-color: #EFF6FF;">
+                          <v-icon style="font-size: 9vh;" color="#BFDBFE">mdi-package-variant</v-icon>
+                       </div>
+                       
+                       <div class="pa-4 bg-white d-flex flex-column">                <div class="mb-4">
                   <div class="font-weight-bold mb-1" style="font-size: 2.4vh; color: #374151;">{{ cartStore.recommendedProduct.product_name }}</div>
                   <div class="text-blue-darken-2 font-weight-bold" style="font-size: 3vh;">{{ formatPrice(cartStore.recommendedProduct.price) }}</div>
                 </div>
-                
+
                 <v-btn
                   block
                   color="#111827"
@@ -192,28 +200,28 @@
 </template>
 
 
-
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { storeToRefs } from 'pinia';
 import { useCartStore } from '@/store/cart';
-import { getProducts, getCategories } from '@/api/productApi';
+import { getCategories } from '@/api/productApi'; // 카테고리는 별도로 로드
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue';
-import * as ROSLIB from 'roslib';
-
 import iconToFollow from '@/assets/ToFollow.png';
 import iconFinish from '@/assets/finish.png';
 
 const router = useRouter();
 const cartStore = useCartStore();
-const { allProducts } = storeToRefs(cartStore);
+
 const searchQuery = ref('');
 const selectedCategory = ref(0);
 const showSearchKeyboard = ref(false);
-
-const productList = ref([]);
 const categoryList = ref([]);
+
+// API 호출 없이 스토어 데이터로 즉시 필터링 (Computed)
+// cartStore의 allProducts가 업데이트되면 자동으로 반응함
+const productList = computed(() => {
+  return cartStore.getFilteredProducts(selectedCategory.value, searchQuery.value);
+});
 
 const loadCategories = async () => {
   try {
@@ -224,24 +232,6 @@ const loadCategories = async () => {
   }
 };
 
-const loadProducts = async () => {
-  try {
-    const params = {};
-    if (selectedCategory.value !== 0) {
-      params.category_id = selectedCategory.value;
-    }
-    if (searchQuery.value) {
-      params.keyword = searchQuery.value;
-    }
-    // const data = await getProducts(params);
-    // productList.value = data.products || [];
-    productList.value = allProducts.value;
-  } catch (error) {
-    console.error(error);
-    productList.value = allProducts.value;
-  }
-};
-
 const formatPrice = (price) => {
   return new Intl.NumberFormat('ko-KR').format(price) + '원';
 };
@@ -249,19 +239,15 @@ const formatPrice = (price) => {
 const getImageUrl = (product) => {
   if (!product.image_url) return '';
   if (product.image_url.startsWith('http')) return product.image_url;
+  
   const baseUrl = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '');
-  let path = product.image_url;
-
-  // 만약 DB 경로에 /static/이 포함되어 있다면 제거 (중복 방지)
-  path = path.replace(/^\/?static\//, '');
-
-  // 최종 경로 구성: /static/images/카테고리/파일명
+  let path = product.image_url.replace(/^\/?static\//, '');
   return `${baseUrl}/static/images/${path.startsWith('/') ? path.slice(1) : path}`;
 };
 
 const filterByCategory = (id) => {
   selectedCategory.value = id;
-  loadProducts();
+  searchQuery.value = ''; // 카테고리 선택 시 검색어 초기화
 };
 
 const goToCart = () => router.push({ name: 'cart' });
@@ -271,14 +257,17 @@ const handleSearchKeyboardInput = (key) => {
     searchQuery.value = searchQuery.value.slice(0, -1);
   } else if (key === 'Enter') {
     showSearchKeyboard.value = false;
-    loadProducts();
+    searchProducts(); // 검색 실행 로직 통합
   } else {
     searchQuery.value += key;
   }
 };
 
 const searchProducts = () => {
-  loadProducts();
+  if (searchQuery.value.trim()) {
+    selectedCategory.value = 0; // 검색어 입력 시 카테고리를 '전체'로 변경
+  }
+  showSearchKeyboard.value = false;
 };
 
 const moveRobotToProduct = (product) => {
@@ -295,9 +284,7 @@ const moveRobotToProduct = (product) => {
 };
 
 const addToCart = (product) => {
-
   cartStore.cartItems.push({ ...product, quantity: 1 });
-
   router.push({
     name: 'guide',
     query: {
@@ -311,14 +298,15 @@ const addToCart = (product) => {
 };
 
 const startFollowMode = () => router.push({ name: 'follow' });
-
 const finishShopping = () => router.push({ name: 'payment' });
 
 onMounted(() => {
   loadCategories();
-  loadProducts();
+  // 데이터가 없으면 로드 (앱 시작 시 App.vue에서 로드 실패했을 경우 대비)
+  if (cartStore.allProducts.length === 0) {
+    cartStore.loadAllProducts();
+  }
 });
-
 </script>
 
 
@@ -327,7 +315,7 @@ onMounted(() => {
 
 .kiosk-app {
   font-family: 'Pretendard', sans-serif;
-  user-select: none; 
+  user-select: none;
 }
 
 /* 검색창 폰트 및 높이 강제 조정 */
