@@ -21,32 +21,37 @@
             <div class="section-header">
               <div class="section-title">
                 <v-img :src="iconCoupon" alt="Coupon" class="title-icon"></v-img>
-                <span class="title-text">사용 가능한 쿠폰</span>
+                <span class="title-text">보유 쿠폰</span>
               </div>
-              <div class="section-description">
+              <div class="section-description" v-if="userStore.userInfo?.user_id">
                 쿠폰을 선택하여 할인을 적용하세요.
               </div>
             </div>
 
             <!-- 쿠폰 리스트 -->
             <div class="coupon-scroll-wrapper">
-              <div class="coupon-grid">
+              <div v-if="coupons.length > 0" class="coupon-grid">
                 <div 
-                  v-for="(coupon, index) in coupons" 
-                  :key="index"
+                  v-for="coupon in coupons" 
+                  :key="coupon.coupon_id"
                   class="coupon-item"
-                  :class="{ selected: selectedCoupon === index }"
-                  @click="selectCoupon(index)"
+                  :class="{ selected: isSelected(coupon) }"
+                  @click="selectCoupon(coupon)"
                 >
                   <div class="coupon-radio">
-                    <div class="radio-circle" :class="{ selected: selectedCoupon === index }"></div>
+                    <div class="radio-circle" :class="{ selected: isSelected(coupon) }"></div>
                   </div>
                   <div class="coupon-content">
-                    <div class="coupon-name">{{ coupon.name }}</div>
-                    <div class="coupon-condition">{{ coupon.condition }}</div>
+                    <div class="coupon-name">{{ coupon.coupon_name }}</div>
+                    <div class="coupon-condition">
+                      만료일: {{ formatDate(coupon.expire_date) }}
+                    </div>
                   </div>
-                  <div class="coupon-discount">-{{ formatPrice(coupon.discount) }}원</div>
+                  <div class="coupon-discount">-{{ formatPrice(coupon.discount_amount) }}원</div>
                 </div>
+              </div>
+              <div v-else class="no-coupon-message">
+                사용 가능한 쿠폰이 없습니다.
               </div>
             </div>
           </div>
@@ -82,10 +87,15 @@
 
       <!-- 최종 금액 -->
       <div class="total-amount-section">
-        <div class="total-label">최종 결제 금액</div>
-        <div class="total-price">
-          <span class="price-number">{{ formatPrice(finalPrice) }}</span>
-          <span class="price-unit">원</span>
+        <div class="final-row">
+          <div class="total-label">최종 결제 금액</div>
+          <div class="total-price">
+            <span class="original-price-strikethrough" v-if="cartStore.discountAmount > 0">
+              {{ formatPrice(cartStore.totalProductPrice) }}원
+            </span>
+            <span class="price-number">{{ formatPrice(cartStore.finalPrice) }}</span>
+            <span class="price-unit">원</span>
+          </div>
         </div>
       </div>
 
@@ -110,8 +120,11 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useCartStore } from '@/store/cart';
+import { useUserStore } from '@/store/user';
+import { getUserCoupons } from '@/api/couponApi';
 
 // Icon Imports
 import iconCart from '@/assets/Cart.png';
@@ -124,42 +137,52 @@ import iconArrowBack from '@/assets/arrow_back.png';
 import iconFinish from '@/assets/finish.png';
 
 const router = useRouter();
+const cartStore = useCartStore();
+const userStore = useUserStore();
 
 // State
-const selectedCoupon = ref(0);
 const paymentMethod = ref('card');
-const totalItems = ref(5);
-const basePrice = ref(35000); // 예시 금액
-
-const coupons = ref([
-  {
-    name: "첫 구매 5,000원 할인 쿠폰",
-    condition: "30,000원 이상 구매 시 사용 가능",
-    discount: 5000
-  },
-  {
-    name: "주말 한정 10% 할인 쿠폰",
-    condition: "최대 3,000원 할인",
-    discount: 3000
-  },
-  {
-    name: "신규 회원 환영 쿠폰",
-    condition: "전 상품 사용 가능",
-    discount: 2000
-  }
-]);
-
-// Computed
-const finalPrice = computed(() => {
-  const discount = coupons.value[selectedCoupon.value]?.discount || 0;
-  return basePrice.value - discount;
-});
+const coupons = ref([]);
 
 // Methods
 const formatPrice = (price) => price.toLocaleString();
 
-const selectCoupon = (index) => {
-  selectedCoupon.value = index;
+const formatDate = (dateStr) => {
+  if (!dateStr) return '무제한';
+  const date = new Date(dateStr);
+  return date.toLocaleDateString();
+};
+
+const fetchCoupons = async () => {
+  const userId = userStore.userInfo?.user_id;
+  
+  if (!userId) {
+    coupons.value = [];
+    return;
+  }
+
+  try {
+    const data = await getUserCoupons(userId);
+    // 사용하지 않은 쿠폰만 필터링
+    coupons.value = (data.coupons || []).filter(c => !c.is_used);
+  } catch (error) {
+    console.error('Failed to fetch coupons:', error);
+    coupons.value = [];
+  }
+};
+
+const selectCoupon = (coupon) => {
+  if (isSelected(coupon)) {
+    // 이미 선택된 쿠폰을 다시 누르면 선택 해제
+    cartStore.clearCoupon();
+  } else {
+    // 다른 쿠폰을 누르면 해당 쿠폰 적용 (중복 선택 불가, 자동 교체)
+    cartStore.applyCoupon(coupon);
+  }
+};
+
+const isSelected = (coupon) => {
+  return cartStore.selectedCoupon && cartStore.selectedCoupon.coupon_id === coupon.coupon_id;
 };
 
 const goBack = () => {
@@ -173,10 +196,14 @@ const finishShopping = () => {
 const goToCart = () => {
   router.push('/cart');
 };
+
+onMounted(() => {
+  fetchCoupons();
+});
 </script>
 
 <style scoped>
-/* Reset & Base - 기존 1024x600 기준을 vw/vh로 변환 */
+/* Reset & Base */
 * {
   box-sizing: border-box;
 }
@@ -193,10 +220,10 @@ const goToCart = () => {
   border: 1px solid #ddd;
 }
 
-/* Header - 48px 기준 */
+/* Header */
 .header-section {
   background-color: #ffffff;
-  padding: 2.67vh 3.13vw; /* 16px 32px / 600px & 1024px */
+  padding: 2.67vh 3.13vw;
   border-bottom: 1px solid #e5e7eb;
   flex-shrink: 0;
 }
@@ -208,7 +235,7 @@ const goToCart = () => {
 }
 
 .store-name {
-  font-size: 1.95vw; /* 20px/1024px */
+  font-size: 1.95vw;
   font-weight: 700;
   color: #111827;
 }
@@ -216,51 +243,39 @@ const goToCart = () => {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 1.95vw; /* 20px/1024px */
-}
-
-.contrast-button {
-  background-color: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 0.67vh; /* 4px/600px */
-}
-
-.action-icon {
-  width: 2.34vw !important; /* 24px/1024px */
-  height: 4vh !important; /* 24px/600px */
+  gap: 1.95vw;
 }
 
 .cart-info {
   display: flex;
   align-items: center;
-  gap: 0.78vw; /* 8px/1024px */
+  gap: 0.78vw;
   cursor: pointer;
 }
 
 .cart-icon-img {
-  width: 2.93vw !important; /* 30px/1024px */
-  height: 5vh !important; /* 30px/600px */
+  width: 2.93vw !important;
+  height: 5vh !important;
 }
 
 /* Main Section */
 .main-section {
   flex: 1;
-  padding: 4vh 3.13vw; /* 24px 32px / 600px & 1024px */
+  padding: 4vh 3.13vw;
   overflow-y: auto;
 }
 
 .main-container {
-  max-width: 93.75vw; /* 960px/1024px */
+  max-width: 93.75vw;
   margin: 0 auto;
 }
 
 /* Coupon Section */
 .coupon-section {
   background-color: #ffffff;
-  padding: 4vh 2.34vw; /* 24px / 600px & 1024px */
-  border-radius: 1.17vw; /* 12px/1024px */
-  margin-bottom: 4vh; /* 24px/600px */
+  padding: 4vh 2.34vw;
+  border-radius: 1.17vw;
+  margin-bottom: 4vh;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
@@ -268,54 +283,54 @@ const goToCart = () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 3.33vh; /* 20px/600px */
+  margin-bottom: 3.33vh;
   width: 100%;
 }
 
 .section-title {
   display: flex;
   align-items: center;
-  gap: 0.78vw; /* 8px/1024px */
+  gap: 0.78vw;
 }
 
 .title-icon {
-  width: 2.34vw !important; /* 24px/1024px */
-  height: 4vh !important; /* 24px/600px */
+  width: 2.34vw !important;
+  height: 4vh !important;
 }
 
 .title-text {
-  font-size: 1.95vw; /* 20px/1024px */
+  font-size: 1.95vw;
   font-weight: 700;
   color: #0f172a;
-  line-height: 4.67vh; /* 28px/600px */
+  line-height: 4.67vh;
 }
 
 .section-description {
-  font-size: 1.37vw; /* 14px/1024px */
+  font-size: 1.37vw;
   font-weight: 300;
   color: #64748b;
-  line-height: 3.33vh; /* 20px/600px */
+  line-height: 3.33vh;
   padding-left: 0;
 }
 
 .coupon-scroll-wrapper {
-  max-height: 40vh; /* 240px/600px */
+  max-height: 40vh;
   overflow-y: auto;
-  padding-right: 0.39vw; /* 4px/1024px */
+  padding-right: 0.39vw;
 }
 
 .coupon-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.56vw; /* 16px/1024px */
+  gap: 1.56vw;
 }
 
 .coupon-item {
   display: flex;
   align-items: center;
-  padding: 2.67vh 1.56vw; /* 16px / 600px & 1024px */
+  padding: 2.67vh 1.56vw;
   border: 2px solid #e5e7eb;
-  border-radius: 0.78vw; /* 8px/1024px */
+  border-radius: 0.78vw;
   cursor: pointer;
   transition: all 0.2s;
   background-color: #ffffff;
@@ -331,13 +346,13 @@ const goToCart = () => {
 }
 
 .coupon-radio {
-  margin-right: 1.17vw; /* 12px/1024px */
+  margin-right: 1.17vw;
   flex-shrink: 0;
 }
 
 .radio-circle {
-  width: 1.95vw; /* 20px/1024px */
-  height: 3.33vh; /* 20px/600px */
+  width: 1.95vw;
+  height: 3.33vh;
   border: 2px solid #d1d5db;
   border-radius: 50%;
   position: relative;
@@ -355,8 +370,8 @@ const goToCart = () => {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 0.78vw; /* 8px/1024px */
-  height: 1.33vh; /* 8px/600px */
+  width: 0.78vw;
+  height: 1.33vh;
   background-color: #ffffff;
   border-radius: 50%;
 }
@@ -366,40 +381,51 @@ const goToCart = () => {
 }
 
 .coupon-name {
-  font-size: 1.37vw; /* 14px/1024px */
+  font-size: 1.37vw;
   font-weight: 600;
   color: #111827;
-  margin-bottom: 0.67vh; /* 4px/600px */
+  margin-bottom: 0.67vh;
 }
 
 .coupon-condition {
-  font-size: 1.17vw; /* 12px/1024px */
+  font-size: 1.17vw;
   color: #6b7280;
 }
 
 .coupon-discount {
   font-size: 1.56vw; /* 16px/1024px */
   font-weight: 700;
-  color: #dc2626;
+  color: #111827; /* 기본 검은색 */
   margin-left: 1.17vw; /* 12px/1024px */
   flex-shrink: 0;
+}
+
+.coupon-item.selected .coupon-discount {
+  color: #6366f1; /* 선택 시 파란색 */
+}
+
+.no-coupon-message {
+  text-align: center;
+  padding: 4vh;
+  color: #6b7280;
+  font-size: 1.5vw;
 }
 
 /* Payment Methods */
 .payment-methods {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.56vw; /* 16px/1024px */
+  gap: 1.56vw;
 }
 
 .payment-button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 4vh 1.56vw; /* 24px 16px / 600px & 1024px */
+  padding: 4vh 1.56vw;
   background-color: #ffffff;
   border: 2px solid #e5e7eb;
-  border-radius: 1.17vw; /* 12px/1024px */
+  border-radius: 1.17vw;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -415,31 +441,31 @@ const goToCart = () => {
 }
 
 .payment-icon-wrapper {
-  width: 7.81vw; /* 80px/1024px */
-  height: 13.33vh; /* 80px/600px */
+  width: 7.81vw;
+  height: 13.33vh;
   background-color: #f3f4f6;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 2vh; /* 12px/600px */
+  margin-bottom: 2vh;
 }
 
 .payment-icon {
-  width: 2.73vw !important; /* 28px/1024px */
-  height: 4.67vh !important; /* 28px/600px */
+  width: 2.73vw !important;
+  height: 4.67vh !important;
 }
 
 .payment-name {
-  font-size: 1.37vw; /* 14px/1024px */
+  font-size: 1.37vw;
   font-weight: 600;
   color: #111827;
-  margin-bottom: 0.67vh; /* 4px/600px */
+  margin-bottom: 0.67vh;
   text-align: center;
 }
 
 .payment-description {
-  font-size: 1.17vw; /* 12px/1024px */
+  font-size: 1.17vw;
   color: #6b7280;
   text-align: center;
 }
@@ -450,9 +476,16 @@ const goToCart = () => {
   border-top: 1px solid #e5e7eb;
   padding: 2.67vh 3.13vw; /* 16px 32px / 600px & 1024px */
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.final-row {
+  display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-shrink: 0;
+  width: 100%;
 }
 
 .total-label {
@@ -464,7 +497,14 @@ const goToCart = () => {
 .total-price {
   display: flex;
   align-items: baseline;
-  gap: 0.39vw; /* 4px/1024px */
+  gap: 0.78vw; /* 8px/1024px */
+}
+
+.original-price-strikethrough {
+  color: #9ca3af;
+  font-size: 1.56vw;
+  text-decoration: line-through;
+  margin-right: 0.39vw;
 }
 
 .price-number {
@@ -485,7 +525,7 @@ const goToCart = () => {
   border-top: 1px solid #f8fafc;
   display: flex;
   flex-direction: column;
-  padding: 2.67vh 1.56vw; /* 16px / 600px & 1024px */
+  padding: 2.67vh 1.56vw;
   position: relative;
   width: 100%;
   flex-shrink: 0;
@@ -493,7 +533,7 @@ const goToCart = () => {
 
 .footer-container {
   display: flex;
-  gap: 1.56vw; /* 16px/1024px */
+  gap: 1.56vw;
   justify-content: center;
   width: 100%;
 }
@@ -502,44 +542,44 @@ const goToCart = () => {
   all: unset;
   align-items: center;
   border: 1px solid #e2e8f0 !important;
-  border-radius: 1.56vw !important; /* 16px/1024px */
+  border-radius: 1.56vw !important;
   box-sizing: border-box;
   display: flex;
-  gap: 0.78vw; /* 8px/1024px */
+  gap: 0.78vw;
   justify-content: center;
-  padding: 2.67vh 0px !important; /* 16px/600px */
-  width: 47.75vw; /* 489px/1024px */
+  padding: 2.67vh 0px !important;
+  width: 47.75vw;
   cursor: pointer;
   background-color: white !important;
   text-transform: none !important;
-  min-height: 10.67vh; /* 64px/600px */
+  min-height: 10.67vh;
 }
 
 .footer-btn-cancel {
   all: unset;
   align-items: center;
   background-color: #111827 !important;
-  border-radius: 1.56vw !important; /* 16px/1024px */
+  border-radius: 1.56vw !important;
   box-sizing: border-box;
   display: flex;
-  gap: 0.78vw; /* 8px/1024px */
+  gap: 0.78vw;
   justify-content: center;
-  padding: 2.67vh 0px !important; /* 16px/600px */
-  width: 47.56vw; /* 487px/1024px */
+  padding: 2.67vh 0px !important;
+  width: 47.56vw;
   cursor: pointer;
   text-transform: none !important;
-  min-height: 10.67vh; /* 64px/600px */
+  min-height: 10.67vh;
 }
 
 .footer-icon {
-  width: 2.34vw !important; /* 24px/1024px */
-  height: 4vh !important; /* 24px/600px */
+  width: 2.34vw !important;
+  height: 4vh !important;
 }
 
 .footer-text {
-  font-size: 2.34vw; /* 24px/1024px */
+  font-size: 2.34vw;
   font-weight: 700;
-  line-height: 5.33vh; /* 32px/600px */
+  line-height: 5.33vh;
 }
 
 .footer-btn-back .footer-text {

@@ -55,13 +55,13 @@ def login():
       401:
         description: 로그인 실패
     """
-    # 1. 데이터 검증
+    # 데이터 검증
     schema = LoginSchema()
     errors = schema.validate(request.json)
     if errors:
         return jsonify({"result": "fail", "message": str(errors)}), 400
 
-    # 2. 서비스 호출
+    # 서비스 호출
     return login_service(request.json)
 
 @user_bp.route('/me', methods=['GET'])

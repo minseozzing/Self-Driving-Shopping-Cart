@@ -34,7 +34,7 @@ def rent_cart():
         400:
             description: 잘못된 요청
         404:
-            description: 카트 없음       
+            description: 카트 없음
     """
     data = request.get_json() or {}
     user_id = data.get('user_id')
@@ -42,11 +42,11 @@ def rent_cart():
 
     try:
         cart = rent_cart_service(user_id, cart_id)
-        
+
         serialized_cart = cart_schema.dump(cart)
-        
+
         return jsonify({
-            "message": "cart rented successfully", 
+            "message": "cart rented successfully",
             "cart": serialized_cart
         }), 200
 
@@ -87,12 +87,11 @@ def return_cart():
     cart_id = data.get('cart_id')
     try:
         cart = return_cart_service(cart_id)
-        
-        # 마찬가지로 직렬화 수행
+
         serialized_cart = cart_schema.dump(cart)
-        
+
         return jsonify({
-            "message": "cart returned successfully", 
+            "message": "cart returned successfully",
             "cart": serialized_cart
         }), 200
 
