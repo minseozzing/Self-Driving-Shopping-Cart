@@ -295,8 +295,7 @@ const moveRobotToProduct = (product) => {
 };
 
 const addToCart = (product) => {
-
-  cartStore.cartItems.push({ ...product, quantity: 1 });
+  cartStore.addProduct(product);
 
   router.push({
     name: 'guide',

@@ -1,7 +1,6 @@
 <template>
   <v-app>
     <div class="kiosk-container">
-      <!-- Header -->
       <header class="header-section">
         <div class="header-content">
           <div class="title-group">
@@ -11,68 +10,43 @@
         </div>
       </header>
 
-      <!-- Main Body -->
       <main class="body-section">
-        <!-- Left Column: Product List -->
         <section class="product-list-column">
           <div class="scroll-wrapper">
             <div v-for="item in cartItems" :key="item.id" class="product-card">
-              <!-- Left Group: Image & Info -->
               <div class="card-left-group">
                 <div class="product-img-box">
                   <span class="img-placeholder-icon">📷</span>
                 </div>
-                
                 <div class="product-info">
-                  <div class="product-name">{{ item.name }}</div>
+                  <div class="product-name">{{ getItemName(item) }}</div>
                   <div class="product-price">{{ formatPrice(item.price) }}원</div>
                 </div>
               </div>
 
-              <!-- Right Group: Quantity & Total -->
               <div class="card-right-group">
                 <div class="qty-display">{{ item.quantity }}개</div>
                 <div class="item-total-display">{{ formatPrice(item.price * item.quantity) }}원</div>
-              </div>
-            </div>
-            
-            <!-- Dummy items -->
-            <div v-for="n in 3" :key="'dummy-'+n" class="product-card dummy">
-              <div class="card-left-group">
-                <div class="product-img-box"><span class="img-placeholder-icon">📷</span></div>
-                <div class="product-info">
-                  <div class="product-name">테스트 상품 {{ n }}</div>
-                  <div class="product-price">1,000원</div>
-                </div>
-              </div>
-              <div class="card-right-group">
-                <div class="qty-display">1개</div>
-                <div class="item-total-display">1,000원</div>
+                <v-btn icon variant="text" color="red-lighten-1" @click="confirmDelete(item)">
+                  <v-icon size="28">mdi-delete-outline</v-icon>
+                </v-btn>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Right Column: Payment Summary (Requested Layout) -->
         <aside class="payment-column">
           <div class="desktop-outer-wrapper">
             <v-card class="background-shadow" elevation="24">
-              
-              <!-- Row 1: Item Total -->
               <div class="summary-row row-item-price">
                 <div class="text-wrapper-label">상품 금액</div>
-                <div class="text-wrapper-value">{{ formatPrice(totalPrice) }} 원</div>
+                <div class="text-wrapper-value">{{ formatPrice(totalPrice > 0 ? totalPrice - 3000 : 0) }} 원</div>
               </div>
-
-              <!-- Row 2: Discount -->
               <div class="summary-row row-discount">
                 <div class="text-wrapper-label">할인 금액</div>
                 <div class="text-wrapper-discount">- 0 원</div>
               </div>
-
-              <!-- Divider -->
               <div class="horizontal-border">
-                <!-- Row 3: Final Total -->
                 <div class="summary-row row-final">
                   <div class="text-wrapper-label-sm">최종 결제 금액</div>
                   <div class="paragraph-total">
@@ -81,19 +55,13 @@
                   </div>
                 </div>
               </div>
-
-              <!-- Spacer for breathing room -->
               <div class="spacer-v"></div>
-
-              <!-- Pay Button (Fixed 240x60) -->
               <v-btn class="pay-btn-white" elevation="2" @click="goToPayment">
                 <div class="btn-content">
                   <v-img :src="iconToPurchase" alt="Pay" class="btn-icon-img"></v-img>
                   <span class="text-wrapper-btn">결제하기</span>
                 </div>
               </v-btn>
-
-              <!-- Footer Notice (Aligned to button start) -->
               <div class="container-footer-notice">
                 <p class="p-notice">포인트 적립은 결제 완료 후 진행됩니다.</p>
               </div>
@@ -102,18 +70,37 @@
         </aside>
       </main>
 
-      <!-- Footer Navigation -->
+      <v-dialog v-model="deleteDialog" max-width="500" persistent>
+        <v-card class="pa-6 text-center" style="border-radius: 24px;">
+          <v-card-title class="text-h5 font-weight-bold">상품 제거 확인</v-card-title>
+          <v-card-text class="text-body-1 py-4">
+            <span class="font-weight-bold text-primary">"{{ getItemName(selectedItem) }}"</span> 상품을 1개 제외하시겠습니까?<br><br>
+            <div class="tag-notice-box">
+              카트의 센서에 해당 상품을 <br><strong>다시 한번 태깅(RFID)</strong> 해주세요.
+            </div>
+          </v-card-text>
+          <v-card-actions class="justify-center">
+            <v-btn variant="tonal" color="grey" @click="cancelDelete" class="px-8">취소</v-btn>
+            <v-btn variant="flat" color="primary" @click="onRfidTagged" class="px-8 ml-4">임시 태깅 확인</v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+
+      <v-snackbar v-model="snackbar.show" location="top" :timeout="2500" flat class="kiosk-toast">
+        <div class="toast-content">
+          <v-icon icon="mdi-check-circle-outline" class="mr-2" size="small" color="success"></v-icon>
+          {{ snackbar.text }}
+        </div>
+      </v-snackbar>
+
       <footer class="footer-section">
         <div class="footer-container">
           <v-btn class="footer-btn-follow" variant="outlined" @click="goToGuide">
             <div class="footer-btn-content">
-              <div class="footer-icon-wrapper">
-                <v-img :src="iconToFollow" alt="Follow" class="footer-icon-follow"></v-img>
-              </div>
+              <v-img :src="iconToFollow" alt="Follow" class="footer-icon-follow"></v-img>
               <div class="footer-text-follow">따라가기 모드</div>
             </div>
           </v-btn>
-
           <v-btn class="footer-btn-list" @click="goToProducts">
             <div class="footer-btn-content">
               <v-img :src="iconToList" alt="List" class="footer-icon-list"></v-img>
@@ -127,34 +114,76 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, reactive, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { storeToRefs } from 'pinia';
+import { useCartStore } from '@/store/cart';
 
-// Icon Imports
 import iconCart from '@/assets/Cart.png';
 import iconToPurchase from '@/assets/ToPurchase.png';
 import iconToFollow from '@/assets/ToFollow.png';
 import iconToList from '@/assets/ToList.png';
 
 const router = useRouter();
+const cartStore = useCartStore();
+const { cartItems, lastRfidEvent } = storeToRefs(cartStore);
 
-const cartItems = ref([
-  { id: 1, name: '농심 새우깡', price: 1500, quantity: 2 },
-  { id: 2, name: '삼다수 2L', price: 1000, quantity: 6 },
-  { id: 3, name: '오뚜기 3분 카레', price: 2000, quantity: 3 },
-  { id: 4, name: '코카콜라 1.5L', price: 3200, quantity: 1 },
-]);
+const deleteDialog = ref(false);
+const selectedItem = ref(null);
+const snackbar = reactive({ show: false, text: '' });
 
 const totalPrice = computed(() => {
-  return cartItems.value.reduce((sum, item) => sum + (item.price * item.quantity), 0) + 3000;
+  const itemsSum = cartItems.value.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  return itemsSum > 0 ? itemsSum + 3000 : 0;
 });
 
 const formatPrice = (price) => price.toLocaleString();
+const getItemName = (item) => item?.product_name || item?.name || '';
+const getItemTagId = (item) => item?.product_id ?? item?.id;
 
-const goBack = () => router.go(-1);
-const goToPayment = () => {
-  router.push('/payment');
+const confirmDelete = (item) => {
+  selectedItem.value = item;
+  cartStore.setRfidRemovalTarget(getItemTagId(item));
+  deleteDialog.value = true;
 };
+
+const cancelDelete = () => {
+  deleteDialog.value = false;
+  selectedItem.value = null;
+  cartStore.clearRfidRemovalTarget();
+};
+
+const onRfidTagged = () => {
+  if (selectedItem.value) {
+    const tagId = getItemTagId(selectedItem.value);
+    const result = cartStore.removeOneByTagId(tagId);
+    const itemName = getItemName(selectedItem.value);
+    if (result) {
+      snackbar.text = result.removedAll
+        ? `"${itemName}" 상품이 장바구니에서 삭제되었습니다.`
+        : `"${itemName}" 수량이 1개 제외되었습니다.`;
+      snackbar.show = true;
+    }
+    deleteDialog.value = false;
+    selectedItem.value = null;
+    cartStore.clearRfidRemovalTarget();
+  }
+};
+
+watch(lastRfidEvent, (event) => {
+  if (!event || !deleteDialog.value || !selectedItem.value) return;
+  if (event.action !== 'removed') return;
+  const itemName = getItemName(selectedItem.value);
+  const removedAll = event?.item?.removedAll;
+  snackbar.text = removedAll
+    ? `"${itemName}" 상품이 장바구니에서 삭제되었습니다.`
+    : `"${itemName}" 수량이 1개 제외되었습니다.`;
+  snackbar.show = true;
+  deleteDialog.value = false;
+  selectedItem.value = null;
+}, { deep: true });
+
+const goToPayment = () => router.push('/payment');
 const goToGuide = () => router.push('/follow');
 const goToProducts = () => router.push('/products');
 </script>
@@ -302,10 +331,42 @@ const goToProducts = () => router.push('/products');
   line-height: 4.67vh; /* 28px/600px */
 }
 
+.tag-notice-box {
+  background-color: #f0f7ff;
+  border: 1px dashed #2196f3;
+  padding: 16px;
+  border-radius: 12px;
+  color: #1976d2;
+  line-height: 1.6;
+}
+
+/* 삭제 버튼 위치를 위해 card-right-group 수정 */
 .card-right-group {
   display: flex;
   align-items: center;
-  gap: 4.69vw; /* 48px/1024px */
+  gap: 1.5vw; /* 간격 조정 */
+}
+
+/* --- 요청하신 키오스크 스타일 스낵바 --- */
+.kiosk-toast :deep(.v-snackbar__wrapper) {
+  background-color: #323232 !important; 
+  min-width: 45vw !important;
+  height: 7vh !important;
+  border-radius: 12px !important;
+  top: 2vh !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-bottom: 3px solid #4caf50; /* 성공 의미의 초록색 하단 선 */
+}
+
+.kiosk-toast :deep(.v-snackbar__content) {
+  font-size: 2.2vh !important;
+  font-family: 'Inter', sans-serif !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+  display: flex;
+  align-items: center;
 }
 
 .qty-display {

@@ -2,6 +2,8 @@ import { defineStore } from 'pinia';
 import { ref, computed, watch } from 'vue';
 import { getProducts, getRecommendation } from '@/api/productApi';
 
+const CART_STORAGE_KEY = 'smart-cart-items';
+
 const initialProducts = [
   {
     id: 1,
@@ -47,6 +49,21 @@ export const useCartStore = defineStore('cart', () => {
   const cartCount = computed(() => cartItems.value.length);
   const recommendedProduct = ref(null);
   const isLoadingRecommendation = ref(false);
+  const rfidRemovalTargetId = ref(null);
+  const lastRfidEvent = ref(null);
+
+  const loadCartFromStorage = () => {
+    try {
+      const raw = localStorage.getItem(CART_STORAGE_KEY);
+      if (!raw) return;
+      const storedItems = JSON.parse(raw);
+      if (Array.isArray(storedItems)) {
+        cartItems.value = storedItems;
+      }
+    } catch (error) {
+      console.warn('Cart storage load failed:', error);
+    }
+  };
 
   const loadAllProducts = async () => {
     try {
@@ -60,16 +77,104 @@ export const useCartStore = defineStore('cart', () => {
     }
   };
 
-  function addProductByLocalId(productId) {
-    const product = allProducts.value.find(p => p.id === Number(productId));
+  const findProductByTagId = (productId) => {
+    const normalizedId = String(productId);
+    return allProducts.value.find((product) => {
+      const candidateId = product.product_id ?? product.id;
+      return String(candidateId) === normalizedId;
+    });
+  };
 
+  const normalizeCartItem = (product) => ({
+    ...product,
+    name: product.product_name || product.name,
+    product_id: product.product_id ?? product.id,
+    quantity: 1
+  });
+
+  function addProductByLocalId(productId) {
+    const product = findProductByTagId(productId);
     if (product) {
-      cartItems.value.push({
-        ...product,
-        quantity: 1
-      });
+      const normalizedId = product.product_id ?? product.id;
+      const existing = cartItems.value.find(
+        (item) => String(item.product_id ?? item.id) === String(normalizedId)
+      );
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cartItems.value.push(normalizeCartItem(product));
+      }
+      return true;
     }
+    return false;
   }
+
+  const addProduct = (product) => {
+    if (!product) return false;
+    const normalizedId = product.product_id ?? product.id;
+    if (!normalizedId) return false;
+    const existing = cartItems.value.find(
+      (item) => String(item.product_id ?? item.id) === String(normalizedId)
+    );
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      cartItems.value.push(normalizeCartItem(product));
+    }
+    return true;
+  };
+
+  const removeOneByTagId = (productId) => {
+    const normalizedId = String(productId);
+    const targetIndex = cartItems.value.findIndex(
+      (item) => String(item.product_id ?? item.id) === normalizedId
+    );
+    if (targetIndex === -1) return null;
+    const targetItem = cartItems.value[targetIndex];
+    const removedAll = targetItem.quantity <= 1;
+    if (removedAll) {
+      cartItems.value.splice(targetIndex, 1);
+    } else {
+      targetItem.quantity -= 1;
+    }
+    return { item: targetItem, removedAll };
+  };
+
+  const setRfidRemovalTarget = (productId) => {
+    rfidRemovalTargetId.value = productId ? String(productId) : null;
+  };
+
+  const clearRfidRemovalTarget = () => {
+    rfidRemovalTargetId.value = null;
+  };
+
+  const handleRfidScan = (productId) => {
+    const normalizedId = String(productId);
+    if (rfidRemovalTargetId.value) {
+      if (normalizedId === rfidRemovalTargetId.value) {
+        const removedItem = removeOneByTagId(normalizedId);
+        lastRfidEvent.value = {
+          action: 'removed',
+          productId: normalizedId,
+          item: removedItem
+        };
+        clearRfidRemovalTarget();
+      } else {
+        lastRfidEvent.value = {
+          action: 'ignored',
+          productId: normalizedId,
+          reason: 'pending-removal'
+        };
+      }
+      return;
+    }
+
+    const added = addProductByLocalId(normalizedId);
+    lastRfidEvent.value = {
+      action: added ? 'added' : 'not-found',
+      productId: normalizedId
+    };
+  };
 
   const fetchRecommendation = async () => {
     isLoadingRecommendation.value = true;
@@ -92,5 +197,30 @@ export const useCartStore = defineStore('cart', () => {
     fetchRecommendation();
   }, { deep: true, immediate: true });
 
-  return { allProducts, cartItems, cartCount, addProductByLocalId, recommendedProduct, isLoadingRecommendation, fetchRecommendation, loadAllProducts };
+  watch(cartItems, (items) => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch (error) {
+      console.warn('Cart storage save failed:', error);
+    }
+  }, { deep: true });
+
+  loadCartFromStorage();
+
+  return {
+    allProducts,
+    cartItems,
+    cartCount,
+    addProductByLocalId,
+    addProduct,
+    removeOneByTagId,
+    recommendedProduct,
+    isLoadingRecommendation,
+    fetchRecommendation,
+    loadAllProducts,
+    handleRfidScan,
+    setRfidRemovalTarget,
+    clearRfidRemovalTarget,
+    lastRfidEvent
+  };
 });
