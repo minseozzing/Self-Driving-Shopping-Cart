@@ -5,11 +5,9 @@ from sqlalchemy import or_
 from app.models.product import Product, Category
 from sqlalchemy.sql.expression import func
 
-# 통합 상품 조회 (전체 / 카테고리 / 검색)
-def get_filtered_products(category_id = None, search_keyword = None):
+def get_filtered_products(category_id=None, search_keyword=None):
     query = Product.query
     
-    # 검색
     if search_keyword:
         search_filter = or_(
             Product.product_name.ilike(f"%{search_keyword}%"),
@@ -17,12 +15,12 @@ def get_filtered_products(category_id = None, search_keyword = None):
         )
         query = query.filter(search_filter)
         
-    # 카테고리
-    elif category_id:
+    elif category_id and category_id != 0:
         query = query.filter(Product.category_id == category_id)
     
-    return query.order_by(Product.product_id.desc()).all()
-
+    products = query.order_by(Product.product_id.asc()).all()
+    
+    return products, len(products)
 # 상품 상세 조회
 def get_product_by_id(product_id):
     return Product.query.get_or_404(product_id)
@@ -33,7 +31,7 @@ def get_all_categories():
 
 # AI기반 상품 추천
 def recommend_product_by_ai(current_product_ids):
-    
+
     # 장바구니 상품 전체 조회
     if not current_product_ids:
         return _get_random_candidates_and_ask_ai([], "General Recommendation")
@@ -44,17 +42,17 @@ def recommend_product_by_ai(current_product_ids):
     if not all_cart_products:
         return _get_random_candidates_and_ask_ai([], "General Recommendation")
 
-    # 카테고리 하나 랜덤 선택 
+    # 카테고리 하나 랜덤 선택
     distinct_category_ids = list(set([p.category_id for p in all_cart_products]))
     target_cat_id = random.choice(distinct_category_ids)
-    
+
     # 카테고리 이름 조회
     target_category = Category.query.get(target_cat_id)
     target_cat_name = target_category.category_name if target_category else "Selected Category"
 
     # 해당 카테고리에 해당하는 장바구니 상품만 골라내기
     target_cart_products = [p for p in all_cart_products if p.category_id == target_cat_id]
-    
+
     # AI에게 보낼 이름 리스트 생성
     target_cart_names = [p.product_name for p in target_cart_products]
 
@@ -74,10 +72,10 @@ def recommend_product_by_ai(current_product_ids):
 
 # AI 요청 함수
 def _ask_ai_for_recommendation(cart_names, candidates, category_context):
-    
+
     candidate_map = {p.product_name: p for p in candidates}
     candidates_str = ", ".join(candidate_map.keys())
-    
+
     # 필터링된 상품들만
     cart_str = ", ".join(cart_names) if cart_names else "Nothing"
 
@@ -90,23 +88,48 @@ def _ask_ai_for_recommendation(cart_names, candidates, category_context):
         return candidates[0]
 
     # 나중에 프롬프트 수정해야함.
+    category_logic = {
+        '식품': "Focus on similar flavors, complementary dishes (e.g., Ramen -> Kimchi), or repurchasing necessities.",
+        '생활용품': "Focus on refill usage, brand loyalty, or complementary household needs.",
+        '문구완구': "Focus on character affinity, series collection, or age-appropriate utility.",
+        '패션': "Focus on style matching (color, material), seasonal relevance, or completing an outfit.",
+        '디지털': "Focus on compatibility (specs), accessories for owned devices, or performance upgrades."
+    }
+
+    current_logic = category_logic.get(category_context, "Focus on user preferences and high relevance.")
+
     messages = [
         {
-            "role": "system", 
-            "content": "You are a shopping assistant. Recommend ONE product from the candidate list."
+            "role": "system",
+            "content": (
+                "You are an expert AI Merchandiser. "
+                "Your goal is to analyze the user's taste based on their purchase history "
+                "and recommend the single best item from the candidate list that maximizes satisfaction."
+            )
         },
         {
             "role": "user",
             "content": f"""
-            [User's Purchase History in '{category_context}' category]: 
+            [Context]
+            Category: {category_context}
+            Recommendation Logic: {current_logic}
+
+            [User's Purchase History]
+            The user has previously bought and liked these items:
             {cart_str}
-            
-            [Candidate Products ({category_context})]: 
+
+            [Candidate Products]
+            You MUST choose ONE item from this list ONLY:
             {candidates_str}
-            
-            The user likes the items in the purchase history. 
-            Recommend ONE product from the Candidate List that matches this taste.
-            Output: Product Name Only.
+
+            [Instruction]
+            1. Analyze the 'keywords', 'style', and 'purpose' of the items in the Purchase History.
+            2. Select ONE item from the Candidate Products that best matches the user's identified taste.
+            3. Do NOT explain your reasoning.
+            4. Do NOT add any introductory text (e.g., "I recommend...").
+            5. Output the exact product name as it appears in the list.
+
+            Output:
             """
         }
     ]
@@ -122,13 +145,13 @@ def _ask_ai_for_recommendation(cart_names, candidates, category_context):
 
         response = requests.post(api_url, headers=headers, json=payload, timeout=5)
         response.raise_for_status()
-        
+
         # AI 추천 상품명
         ai_picked_name = response.json()['choices'][0]['message']['content'].strip()
 
         if ai_picked_name in candidate_map:
             return candidate_map[ai_picked_name]
-        
+
         found = Product.query.filter(Product.product_name.ilike(f"%{ai_picked_name}%")).first()
         return found if found else candidates[0]
 

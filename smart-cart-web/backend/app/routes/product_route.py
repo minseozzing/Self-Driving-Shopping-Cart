@@ -40,14 +40,14 @@ def get_products():
     category_id = request.args.get('category_id', type=int)
     keyword = request.args.get('keyword', type=str)
     
-    products = product_service.get_filtered_products(
+    products, total_count = product_service.get_filtered_products(
         category_id=category_id, 
         search_keyword=keyword
     )
     
     return jsonify({
         "products": products_schema.dump(products), 
-        "count": len(products)
+        "count": total_count
     })
 
 # --- [2] 상품 상세 조회 ---
