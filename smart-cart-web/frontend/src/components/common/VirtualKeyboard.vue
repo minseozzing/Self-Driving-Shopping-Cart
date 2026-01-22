@@ -8,14 +8,14 @@
       </div>
 
       <div class="keyboard-row">
-        <button v-for="key in currentLayout[0]" :key="key" @mousedown.prevent="inputKey(key)" class="key-btn">
-          {{ isShift && !isKorean ? key.toUpperCase() : key }}
+        <button v-for="key in currentLayout[0]" :key="key" @mousedown.prevent="inputKey(getDisplayKey(key))" class="key-btn">
+          {{ getDisplayKey(key) }}
         </button>
       </div>
 
       <div class="keyboard-row">
-        <button v-for="key in currentLayout[1]" :key="key" @mousedown.prevent="inputKey(key)" class="key-btn">
-          {{ isShift && !isKorean ? key.toUpperCase() : key }}
+        <button v-for="key in currentLayout[1]" :key="key" @mousedown.prevent="inputKey(getDisplayKey(key))" class="key-btn">
+          {{ getDisplayKey(key) }}
         </button>
       </div>
 
@@ -30,8 +30,8 @@
           </svg>
         </button>
         
-        <button v-for="key in currentLayout[2]" :key="key" @mousedown.prevent="inputKey(key)" class="key-btn">
-          {{ isShift && !isKorean ? key.toUpperCase() : key }}
+        <button v-for="key in currentLayout[2]" :key="key" @mousedown.prevent="inputKey(getDisplayKey(key))" class="key-btn">
+          {{ getDisplayKey(key) }}
         </button>
 
         <button @mousedown.prevent="backspace" class="key-btn special-key backspace">
@@ -64,96 +64,6 @@
   </div>
 </template>
 
-<style scoped>
-.android-keyboard-overlay {
-  position: fixed;
-  bottom: 0; left: 0; right: 0; top: 0;
-  background: transparent; 
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  z-index: 9999;
-  /*pointer-events: none; */
-}
-
-.android-keyboard {
-  background: #f1f3f4; /* 안드로이드 라이트 모드 배경 */
-  width: 60vw; /* 기존 너비 유지 */
-  padding: 10px 8px 15px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-radius: 12px 12px 0 0;
-  box-shadow: 0 -3px 15px rgba(0,0,0,0.1);
-  pointer-events: auto; 
-  font-family: 'Roboto', sans-serif;
-}
-
-.keyboard-row {
-  display: flex;
-  gap: 6px;
-  justify-content: center;
-}
-
-.key-btn {
-  flex: 1;
-  height: 6.5vh;
-  background: #ffffff;
-  border: none;
-  border-radius: 6px;
-  font-size: 2.5vh;
-  font-weight: 400;
-  color: #202124;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-  cursor: pointer;
-}
-
-.key-btn:active {
-  background: #e8eaed;
-}
-
-.special-key {
-  background: #dadce0;
-  flex: 1.4;
-}
-
-.backspace, .shift {
-  flex: 1.5;
-}
-
-.space {
-  flex: 4;
-}
-
-.space-bar-line {
-  width: 35%;
-  height: 2px;
-  background: #9aa0a6;
-  border-radius: 2px;
-  margin-top: 18px;
-}
-
-/* ★ 사진 스타일의 다크 그레이 '보내기' 버튼 ★ */
-.done-btn {
-  background: #dadce0; /* 파란색 없는 정직한 다크 차콜 */
-  flex: 1.6;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-}
-
-.done-btn:active {
-  background: #202124;
-}
-
-.mode-change, .lang-change {
-  font-size: 1.8vh;
-  font-weight: 500;
-  color: #5f6368;
-}
-</style>
-
 <script setup>
 import { ref, computed, defineProps, defineEmits } from 'vue';
 
@@ -168,6 +78,11 @@ const isShift = ref(false);
 const isNumberMode = ref(false);
 
 const numbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+
+const shiftMap = {
+  'ㅂ': 'ㅃ', 'ㅈ': 'ㅉ', 'ㄷ': 'ㄸ', 'ㄱ': 'ㄲ', 'ㅅ': 'ㅆ',
+  'ㅐ': 'ㅒ', 'ㅔ': 'ㅖ'
+};
 
 const layouts = {
   kor: [
@@ -192,10 +107,17 @@ const currentLayout = computed(() => {
   return isKorean.value ? layouts.kor : layouts.eng;
 });
 
+const getDisplayKey = (key) => {
+  if (isNumberMode.value) return key;
+  if (isShift.value) {
+    if (isKorean.value) return shiftMap[key] || key;
+    return key.toUpperCase();
+  }
+  return key;
+};
+
 const inputKey = (key) => {
-  let finalKey = key;
-  if (!isKorean.value && isShift.value) finalKey = key.toUpperCase();
-  emit('input', finalKey);
+  emit('input', key);
   if (isShift.value) isShift.value = false;
 };
 
@@ -209,3 +131,87 @@ const changeLanguage = () => {
 const done = () => emit('done');
 const closeKeyboard = () => emit('close');
 </script>
+
+<style scoped>
+.android-keyboard-overlay {
+  position: fixed;
+  bottom: 0; left: 0; right: 0; top: 0;
+  background: transparent;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 9999;
+  pointer-events: auto; /* 여백 클릭 감지 가능하도록 수정 */
+}
+
+.android-keyboard {
+  background: #f1f3f4;
+  width: 60vw;
+  padding: 10px 8px 15px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -3px 15px rgba(0,0,0,0.1);
+  pointer-events: auto;
+  font-family: 'Roboto', sans-serif;
+}
+
+.keyboard-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.key-btn {
+  flex: 1;
+  height: 6.5vh;
+  background: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 2.2vh;
+  font-weight: 500;
+  color: #202124;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  cursor: pointer;
+  user-select: none;
+}
+
+.key-btn:active {
+  background: #e8eaed;
+}
+
+.special-key, .done-btn {
+  background: #dadce0; /* 지우기 버튼과 동일한 색상 */
+  flex: 1.4;
+}
+
+.backspace, .shift {
+  flex: 1.5;
+}
+
+.space {
+  flex: 4;
+}
+
+.space-bar-line {
+  width: 35%;
+  height: 2px;
+  background: #9aa0a6;
+  border-radius: 2px;
+  margin-top: 18px;
+}
+
+.mode-change, .lang-change {
+  font-size: 1.8vh;
+  color: #5f6368;
+}
+
+.shift.active {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px #202124;
+}
+</style>

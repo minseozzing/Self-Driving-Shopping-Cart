@@ -1,10 +1,15 @@
 <script setup>
 import { onMounted } from 'vue';
 import { useCartStore } from '@/store/cart';
+import { useUserStore } from '@/store/user';
 
 const cartStore = useCartStore();
+const userStore = useUserStore();
 
-onMounted(() => {
+onMounted(async () => {
+  if (userStore.token) {
+    await userStore.fetchUserInfo();
+  }
   cartStore.loadAllProducts();
   const socket = new WebSocket('ws://localhost:8765');
 

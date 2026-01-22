@@ -34,5 +34,5 @@ def get_user_info_service(user_id):
     user = User.query.get(user_id)
     if not user:
         return error_response("사용자를 찾을 수 없습니다.", 404)
-    
+
     return success_response(data=user.to_dict())

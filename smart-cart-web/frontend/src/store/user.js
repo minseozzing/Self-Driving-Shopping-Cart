@@ -32,10 +32,10 @@ export const useUserStore = defineStore('user', {
         // 상태 및 로컬스토리지 저장
         this.token = access_token;
         localStorage.setItem('accessToken', access_token);
-        
+
         // 사용자 기본 정보도 일단 저장 (필요시 /me 호출로 갱신)
         this.userInfo = { user_name, user_id };
-        
+
         return true; // 성공
       } catch (error) {
         console.error('로그인 실패:', error);
@@ -57,8 +57,10 @@ export const useUserStore = defineStore('user', {
 
     // 로그아웃
     logout() {
+      //Pinia 초기화
       this.token = null;
       this.userInfo = null;
+      //브라우저 저장소 삭제
       localStorage.removeItem('accessToken');
     },
   },

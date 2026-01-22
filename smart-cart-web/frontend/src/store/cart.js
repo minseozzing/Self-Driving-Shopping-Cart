@@ -51,7 +51,27 @@ export const useCartStore = defineStore('cart', () => {
     product_id: p.product_id ?? p.id,
     quantity: 1
   })));
+  
+  const selectedCoupon = ref(null); // 선택된 쿠폰
+
   const cartCount = computed(() => cartItems.value.length);
+  
+  // 총 상품 금액
+  const totalProductPrice = computed(() => {
+    return cartItems.value.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  });
+
+  // 할인 금액
+  const discountAmount = computed(() => {
+    return selectedCoupon.value ? selectedCoupon.value.discount_amount : 0;
+  });
+
+  // 최종 결제 금액 (0원 미만으로 내려가지 않음)
+  const finalPrice = computed(() => {
+    const total = totalProductPrice.value - discountAmount.value;
+    return total > 0 ? total : 0;
+  });
+
   const recommendedProduct = ref(null);
   const isLoadingRecommendation = ref(false);
   const rfidRemovalTargetId = ref(null);
@@ -225,6 +245,14 @@ export const useCartStore = defineStore('cart', () => {
       isLoadingRecommendation.value = false;
     }
   };
+  
+  const applyCoupon = (coupon) => {
+    selectedCoupon.value = coupon;
+  };
+
+  const clearCoupon = () => {
+    selectedCoupon.value = null;
+  };
 
   watch(cartItems, () => {
     fetchRecommendation();
@@ -243,7 +271,11 @@ export const useCartStore = defineStore('cart', () => {
   return {
     allProducts,
     cartItems,
+    selectedCoupon,
     cartCount,
+    totalProductPrice,
+    discountAmount,
+    finalPrice,
     addProductByLocalId,
     addProduct,
     removeOneByTagId,
@@ -255,6 +287,8 @@ export const useCartStore = defineStore('cart', () => {
     setRfidRemovalTarget,
     clearRfidRemovalTarget,
     lastRfidEvent,
-    getFilteredProducts
+    getFilteredProducts,
+    applyCoupon,
+    clearCoupon
   };
 });

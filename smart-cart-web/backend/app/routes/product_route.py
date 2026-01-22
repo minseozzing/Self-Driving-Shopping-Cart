@@ -4,7 +4,7 @@ from app.services import product_service
 
 product_bp = Blueprint('product', __name__)
 
-# --- [1] 상품 목록 조회 (필터/검색) ---
+# --- 상품 목록 조회 (필터/검색) ---
 @product_bp.route('/', methods=['GET'])
 def get_products():
     """
@@ -39,18 +39,18 @@ def get_products():
     """
     category_id = request.args.get('category_id', type=int)
     keyword = request.args.get('keyword', type=str)
-    
+
     products, total_count = product_service.get_filtered_products(
-        category_id=category_id, 
+        category_id=category_id,
         search_keyword=keyword
     )
-    
+
     return jsonify({
-        "products": products_schema.dump(products), 
+        "products": products_schema.dump(products),
         "count": total_count
     })
 
-# --- [2] 상품 상세 조회 ---
+# --- 상품 상세 조회 ---
 @product_bp.route('/<int:product_id>', methods=['GET'])
 def get_product_byID(product_id):
     """
@@ -76,7 +76,7 @@ def get_product_byID(product_id):
     product = product_service.get_product_by_id(product_id)
     return jsonify(product_schema.dump(product))
 
-# --- [3] 카테고리 목록 조회 ---
+# --- 카테고리 목록 조회 ---
 @product_bp.route('/categories', methods=['GET'])
 def get_categories():
     """
@@ -101,7 +101,7 @@ def get_categories():
     categories = product_service.get_all_categories()
     return jsonify(categories_schema.dump(categories))
 
-# --- [4] AI 상품 추천 ---
+# --- AI 상품 추천 ---
 @product_bp.route('/recommend', methods=['POST'])
 def recommend_products():
     """
@@ -140,9 +140,9 @@ def recommend_products():
     data = request.json or {}
     cart_id = data.get('cart_id')
     product_ids = data.get('product_ids', [])
-    
+
     recommendation = product_service.recommend_product_by_ai(product_ids)
     if not recommendation:
         return jsonify({"message": "추천 실패"}), 404
-    
+
     return jsonify(product_schema.dump(recommendation))

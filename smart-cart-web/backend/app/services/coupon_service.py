@@ -9,7 +9,7 @@ def get_user_coupons(user_id):
         Coupon.user_id == user_id,
         Coupon.is_used == False,
         Coupon.expire_date > now
-    ).all()
+    ).order_by(Coupon.expire_date.asc()).all()
 
 def use_coupon(coupon_id):
     coupon = Coupon.query.get(coupon_id)
