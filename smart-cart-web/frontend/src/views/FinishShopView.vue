@@ -74,17 +74,18 @@ import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/store/user'
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue'
-import { getLocationsByCategory } from '@/api/locationApi'
+import { fetchLocationByCategory } from '@/api/locationApi'
 import { searchParkingByCarNumber } from '@/api/orderApi'
+import socket from '@/api/socketApi'
 
 const router = useRouter()
 const userStore = useUserStore()
 const showParkingModal = ref(false)
-const parkingSpot = ref('') // 차량 번호 입력값
+const parkingSpot = ref('')
 const showParkingKeyboard = ref(false)
 
-const searchResults = ref([]) // 검색된 차량 목록
-const selectedLocation = ref(null) // 선택된 주차 위치 정보
+const searchResults = ref([])
+const selectedLocation = ref(null)
 
 const openParkingModal = () => {
   showParkingModal.value = true
@@ -109,7 +110,6 @@ const handleParkingKeyboardInput = (key) => {
   }
 }
 
-// 4자리 입력 시 자동 검색
 watch(parkingSpot, (newVal) => {
   if (newVal.length >= 4) {
     performSearch()
@@ -119,7 +119,7 @@ watch(parkingSpot, (newVal) => {
 })
 
 const performSearch = async () => {
-  if (parkingSpot.value.length < 2) return; // 최소 2자리 이상일 때 검색
+  if (parkingSpot.value.length < 2) return;
   try {
     const data = await searchParkingByCarNumber(parkingSpot.value);
     searchResults.value = data || [];
@@ -131,14 +131,27 @@ const performSearch = async () => {
 const selectCar = (car) => {
   parkingSpot.value = car.car_number;
   selectedLocation.value = car.location;
-  searchResults.value = []; // 선택 후 목록 숨김
+  searchResults.value = [];
   showParkingKeyboard.value = false;
 }
 
-const goThanks = () => {
-  // 로그아웃 처리
+const goThanks = async () => {
+  try {
+    const storageLocation = await fetchLocationByCategory('카트보관함');
+    if (storageLocation) {
+      const locationData = {
+        tag: 'STORAGE',
+        pos_x: storageLocation.pos_x,
+        pos_y: storageLocation.pos_y,
+        location_code: storageLocation.location_code
+      };
+      socket.emit('update_location', locationData);
+    }
+  } catch (error) {
+    console.error(error);
+  }
+  
   userStore.logout();
-  // Thanks 페이지로 이동
   router.push('/thanks');
 }
 
@@ -148,8 +161,16 @@ const goGuide = () => {
     return;
   }
   
+  const locationData = {
+    tag: 'PARK',
+    pos_x: selectedLocation.value.pos_x,
+    pos_y: selectedLocation.value.pos_y,
+    location_code: selectedLocation.value.location_code
+  };
+  socket.emit('update_location', locationData);
+
   router.push({
-    path: '/guide',
+    name: 'guide',
     query: { 
       from: 'finish', 
       name: `내 차 (${parkingSpot.value})`,

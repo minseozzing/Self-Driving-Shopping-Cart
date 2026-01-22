@@ -205,11 +205,12 @@ import { ref, onMounted, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCartStore } from '@/store/cart';
 import { useUserStore } from '@/store/user';
-import { getCategories } from '@/api/productApi'; // 카테고리는 별도로 로드
+import { getCategories } from '@/api/productApi';
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue';
 import iconToFollow from '@/assets/ToFollow.png';
 import iconFinish from '@/assets/finish.png';
 import { API_URL } from '@/config';
+import socket from '@/api/socketApi';
 
 const router = useRouter();
 const cartStore = useCartStore();
@@ -273,6 +274,14 @@ const searchProducts = () => {
 };
 
 const moveRobotToProduct = (product) => {
+  const locationData = {
+    tag: 'PRODUCT',
+    pos_x: product.location?.pos_x || 0,
+    pos_y: product.location?.pos_y || 0,
+    location_code: product.location?.location_code || ''
+  };
+  socket.emit('update_location', locationData);
+
   router.push({
     name: 'guide',
     query: {
@@ -287,6 +296,15 @@ const moveRobotToProduct = (product) => {
 
 const addToCart = (product) => {
   cartStore.addProduct(product);
+
+  const locationData = {
+    tag: 'PRODUCT',
+    pos_x: product.location?.pos_x || 0,
+    pos_y: product.location?.pos_y || 0,
+    location_code: product.location?.location_code || ''
+  };
+  socket.emit('update_location', locationData);
+
   router.push({
     name: 'guide',
     query: {
