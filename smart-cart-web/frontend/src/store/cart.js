@@ -45,16 +45,14 @@ const initialProducts = [
 
 export const useCartStore = defineStore('cart', () => {
   const allProducts = ref(initialProducts);
-  const cartItems = ref(initialProducts.map(p => ({
-    ...p,
-    name: p.product_name || p.name,
-    product_id: p.product_id ?? p.id,
-    quantity: 1
-  })));
+  const cartItems = ref([]);
   
   const selectedCoupon = ref(null); // 선택된 쿠폰
 
   const cartCount = computed(() => cartItems.value.length);
+  const cartQuantity = computed(() => {
+    return cartItems.value.reduce((sum, item) => sum + (item.quantity || 0), 0);
+  });
   
   // 총 상품 금액
   const totalProductPrice = computed(() => {
@@ -273,6 +271,7 @@ export const useCartStore = defineStore('cart', () => {
     cartItems,
     selectedCoupon,
     cartCount,
+    cartQuantity,
     totalProductPrice,
     discountAmount,
     finalPrice,

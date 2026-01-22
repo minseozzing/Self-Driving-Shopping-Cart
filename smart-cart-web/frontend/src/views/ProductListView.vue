@@ -34,7 +34,7 @@
         </div>
 
         <div class="d-flex flex-column align-center ml-auto cursor-pointer" @click="goToCart" style="min-width: 8vw;">
-          <v-badge :content="cartStore.cartItems.length" color="red" offset-x="6" offset-y="6">
+          <v-badge :content="cartStore.cartQuantity" color="red" offset-x="6" offset-y="6">
             <v-icon style="font-size: 4.5vh;" color="#111827">mdi-cart-outline</v-icon>
           </v-badge>
           <span class="font-weight-bold mt-1" style="font-size: 1.8vh;">장바구니</span>
