@@ -45,7 +45,12 @@ const initialProducts = [
 
 export const useCartStore = defineStore('cart', () => {
   const allProducts = ref(initialProducts);
-  const cartItems = ref([]);
+  const cartItems = ref(initialProducts.map(p => ({
+    ...p,
+    name: p.product_name || p.name,
+    product_id: p.product_id ?? p.id,
+    quantity: 1
+  })));
   const cartCount = computed(() => cartItems.value.length);
   const recommendedProduct = ref(null);
   const isLoadingRecommendation = ref(false);
@@ -57,7 +62,7 @@ export const useCartStore = defineStore('cart', () => {
       const raw = localStorage.getItem(CART_STORAGE_KEY);
       if (!raw) return;
       const storedItems = JSON.parse(raw);
-      if (Array.isArray(storedItems)) {
+      if (Array.isArray(storedItems) && storedItems.length > 0) {
         cartItems.value = storedItems;
       }
     } catch (error) {
@@ -65,12 +70,28 @@ export const useCartStore = defineStore('cart', () => {
     }
   };
 
+  const preloadImages = () => {
+    if (allProducts.value.length === 0) return;
+    const baseUrl = (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '');
+
+    allProducts.value.forEach(product => {
+      if (product.image_url) {
+        const img = new Image();
+        let path = product.image_url.replace(/^\/?static\//, '');
+        img.src = `${baseUrl}/static/images/${path}`;
+      }
+    });
+  };
+
   const loadAllProducts = async () => {
     try {
-      const data = await getProducts();
+      const data = await getProducts({});
       const products = data?.products || data || [];
+
       if (Array.isArray(products) && products.length > 0) {
         allProducts.value = products;
+        console.log(`[CartStore] Loaded ${products.length} products.`);
+        preloadImages();
       }
     } catch (error) {
       console.error('Product list fetch failed:', error);
@@ -83,6 +104,21 @@ export const useCartStore = defineStore('cart', () => {
       const candidateId = product.product_id ?? product.id;
       return String(candidateId) === normalizedId;
     });
+  };
+
+  const getFilteredProducts = (categoryId, keyword) => {
+    let result = allProducts.value;
+
+    if (keyword) {
+      const lowerKw = keyword.toLowerCase();
+      result = result.filter(p =>
+        p.product_name.toLowerCase().includes(lowerKw) ||
+        (p.description && p.description.toLowerCase().includes(lowerKw))
+      );
+    } else if (categoryId && categoryId !== 0) {
+      result = result.filter(p => p.category_id === categoryId);
+    }
+    return result;
   };
 
   const normalizeCartItem = (product) => ({
@@ -179,20 +215,17 @@ export const useCartStore = defineStore('cart', () => {
   const fetchRecommendation = async () => {
     isLoadingRecommendation.value = true;
     try {
-      // product_id가 있으면 사용, 없으면 id 사용
       const productIds = cartItems.value.map(item => item.product_id || item.id);
-      
       const data = await getRecommendation(productIds);
       recommendedProduct.value = data;
     } catch (error) {
       console.error('Recommendation fetch failed:', error);
-      recommendedProduct.value = null; // 에러 시 초기화
+      recommendedProduct.value = null;
     } finally {
       isLoadingRecommendation.value = false;
     }
   };
 
-  // 장바구니 변경 감지 (즉시 실행 포함)
   watch(cartItems, () => {
     fetchRecommendation();
   }, { deep: true, immediate: true });
@@ -221,6 +254,7 @@ export const useCartStore = defineStore('cart', () => {
     handleRfidScan,
     setRfidRemovalTarget,
     clearRfidRemovalTarget,
-    lastRfidEvent
+    lastRfidEvent,
+    getFilteredProducts
   };
 });

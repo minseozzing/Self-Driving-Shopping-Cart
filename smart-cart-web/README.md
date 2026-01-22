@@ -109,7 +109,7 @@ backend 폴더 bash에서 열기
 python3 -m venv venv
 source venv/bin/activate
 
-# 윈도우 환경이면 
+# 윈도우 환경이면
 source venv/Scripts/activate
 
 # 라이브러리 설치
@@ -170,3 +170,16 @@ export DISPLAY=:0 && chromium --kiosk --password-store=basic http://localhost:51
 pkill -f python
 pkill -f node
 pkill -f chromium
+
+## 부록
+
+### 윈도우 환경에서 로컬 서버 실행 및 웹 접속 방법
+
+1. config.py DB URI 로컬 연결 부분으로 변경
+2. Vue .env 설정 변경
+    VITE_API_URL=http://i14d201.p.ssafy.io/api -> VITE_API_URL=http://localhost:5001/api
+3. cmd창에서 서버 실행
+   - backend 폴더로 이동
+   - pip install -r requirements.txt
+   - python3 run.py
+4. npm run dev로 웹 실행.
