@@ -74,7 +74,7 @@ def create_app():
     app.register_blueprint(product_bp, url_prefix='/api/products')
     app.register_blueprint(cart_bp, url_prefix='/api/carts')
     app.register_blueprint(s3_bp, url_prefix='/api/s3')
-    app.register_blueprint(coupon_bp, url_prefix='/api/coupon')
+    app.register_blueprint(coupon_bp, url_prefix='/api/coupons')
     app.register_blueprint(location_bp, url_prefix='/api/locations')
     app.register_blueprint(park_bp, url_prefix='/api/parking')
 
