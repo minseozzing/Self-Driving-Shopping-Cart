@@ -1,8 +1,9 @@
 import axios from 'axios'
 import { useUserStore } from '@/store/user';
+import { API_URL } from '@/config';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: API_URL,
   timeout: 5000,
   headers: {
     'Content-Type': 'application/json',

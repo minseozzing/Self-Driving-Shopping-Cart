@@ -209,6 +209,7 @@ import { getCategories } from '@/api/productApi'; // 카테고리는 별도로 �
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue';
 import iconToFollow from '@/assets/ToFollow.png';
 import iconFinish from '@/assets/finish.png';
+import { API_URL } from '@/config';
 
 const router = useRouter();
 const cartStore = useCartStore();
@@ -241,7 +242,7 @@ const getImageUrl = (product) => {
   if (!product.image_url) return '';
   if (product.image_url.startsWith('http')) return product.image_url;
 
-  const baseUrl = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '');
+  const baseUrl = API_URL.replace(/\/api\/?$/, '');
   let path = product.image_url.replace(/^\/?static\//, '');
   return `${baseUrl}/static/images/${path.startsWith('/') ? path.slice(1) : path}`;
 };

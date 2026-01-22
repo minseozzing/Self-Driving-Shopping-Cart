@@ -1,10 +1,10 @@
 <template>
   <v-app class="kiosk-app">
     <div class="d-flex flex-column fill-height bg-grey-lighten-5">
-      
+
       <div class="d-flex flex-grow-1 align-center justify-center pa-6 overflow-hidden">
-        
-        <v-card 
+
+        <v-card
           class="camera-frame rounded-xl elevation-3 d-flex align-center justify-center bg-black overflow-hidden"
           style="width: 100%; height: 100%; max-height: 80vh;"
         >
@@ -25,10 +25,10 @@
 
       <footer class="footer-section">
         <div class="footer-container">
-          
-          <v-btn 
-            class="footer-btn-follow" 
-            variant="outlined" 
+
+          <v-btn
+            class="footer-btn-follow"
+            variant="outlined"
             :ripple="false"
             @pointerup.stop="goToProductList"
           >
@@ -40,8 +40,8 @@
             </div>
           </v-btn>
 
-          <v-btn 
-            class="footer-btn-list" 
+          <v-btn
+            class="footer-btn-list"
             :ripple="false"
             @pointerup.stop="stopFollowing"
           >
@@ -65,13 +65,16 @@ import * as ROSLIB from 'roslib';
 // Icon Imports
 import iconToList from '@/assets/ToList.png';
 import iconFinish from '@/assets/finish.png';
+import { JETSON_IP, JETSON_ROS_PORT, JETSON_VIDEO_PORT } from '../config';
 
 const router = useRouter();
 
 // ==========================================
 // 1. 설정 (Jetson 유선 LAN IP)
 // ==========================================
-const jetsonIp = '192.168.50.10'; 
+const jetsonIp = JETSON_IP;
+const jetsonVideoPort = JETSON_VIDEO_PORT;
+const jetsonRosPort = JETSON_ROS_PORT;
 
 const isConnected = ref(false);
 const ros = ref(null);
@@ -81,7 +84,7 @@ const modeTopic = ref(null);
 // 2. 영상 스트리밍 URL
 // ==========================================
 const videoUrl = computed(() => {
-  return `http://${jetsonIp}:8080/stream?topic=/image_raw&type=mjpeg&quality=50`;
+  return `http://${jetsonIp}:${jetsonVideoPort}/stream?topic=/image_raw&type=mjpeg&quality=50`;
 });
 
 // ==========================================
@@ -89,14 +92,14 @@ const videoUrl = computed(() => {
 // ==========================================
 onMounted(() => {
   ros.value = new ROSLIB.Ros({
-    url: `ws://${jetsonIp}:9090`
+    url: `ws://${jetsonIp}:${jetsonRosPort}}`
   });
 
   ros.value.on('connection', () => {
     console.log('Connected to websocket server (ROS).');
     isConnected.value = true;
     initTopics();
-    
+
     // 연결 성공 시 자동으로 FOLLOW 모드 시작 명령 전송
     setTimeout(() => {
       sendCommand('FOLLOW');
@@ -137,13 +140,13 @@ const sendCommand = (modeStr) => {
 // ==========================================
 const goToProductList = () => {
   console.log("터치됨: 상품 목록 보기");
-  sendCommand('STOP'); 
+  sendCommand('STOP');
   router.push({ name: 'products' });
 };
 
 const stopFollowing = () => {
   console.log("터치됨: 팔로잉 중단");
-  sendCommand('STOP'); 
+  sendCommand('STOP');
   router.push({ name: 'products' });
 };
 
@@ -178,7 +181,7 @@ onUnmounted(() => {
   padding: 2.67vh 1.56vw;
   width: 100%;
   flex-shrink: 0;
-  
+
   /* [중요] 레이어 강제 분리 및 최상단 배치 */
   position: relative;
   z-index: 9999;
