@@ -72,11 +72,13 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useUserStore } from '@/store/user'
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue'
-import { getLocationsByCategory } from '@/api/productApi'
+import { getLocationsByCategory } from '@/api/locationApi'
 import { searchParkingByCarNumber } from '@/api/orderApi'
 
 const router = useRouter()
+const userStore = useUserStore()
 const showParkingModal = ref(false)
 const parkingSpot = ref('') // 차량 번호 입력값
 const showParkingKeyboard = ref(false)
@@ -133,30 +135,11 @@ const selectCar = (car) => {
   showParkingKeyboard.value = false;
 }
 
-const goThanks = async () => {
-  try {
-    // 카트보관함 위치 정보 조회 (기본적으로 첫 번째 보관함으로 이동한다고 가정)
-    const locations = await getLocationsByCategory('카트보관함');
-    const target = locations.length > 0 ? locations[0] : null;
-    
-    if (target) {
-      router.push({
-        path: '/guide',
-        query: { 
-          from: 'finish', 
-          name: '카트 반납함',
-          code: target.location_code,
-          x: target.pos_x,
-          y: target.pos_y
-        }
-      });
-    } else {
-      router.push('/thanks');
-    }
-  } catch (error) {
-    console.error(error);
-    router.push('/thanks');
-  }
+const goThanks = () => {
+  // 로그아웃 처리
+  userStore.logout();
+  // Thanks 페이지로 이동
+  router.push('/thanks');
 }
 
 const goGuide = () => {

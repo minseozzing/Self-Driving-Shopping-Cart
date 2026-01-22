@@ -7,6 +7,9 @@
             <v-img :src="iconCart" alt="Cart" class="header-icon"></v-img>
             <h1 class="page-title">장바구니</h1>
           </div>
+          <div style="margin-left: auto; font-size: 1.5vw; font-weight: 600;">
+            {{ userName }}님
+          </div>
         </div>
       </header>
 
@@ -118,6 +121,7 @@ import { ref, reactive, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useCartStore } from '@/store/cart';
+import { useUserStore } from '@/store/user';
 
 import iconCart from '@/assets/Cart.png';
 import iconToPurchase from '@/assets/ToPurchase.png';
@@ -126,7 +130,9 @@ import iconToList from '@/assets/ToList.png';
 
 const router = useRouter();
 const cartStore = useCartStore();
+const userStore = useUserStore();
 const { cartItems, lastRfidEvent } = storeToRefs(cartStore);
+const userName = computed(() => userStore.getUserName);
 
 const deleteDialog = ref(false);
 const selectedItem = ref(null);

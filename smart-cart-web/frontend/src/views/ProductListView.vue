@@ -204,6 +204,7 @@
 import { ref, onMounted, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCartStore } from '@/store/cart';
+import { useUserStore } from '@/store/user';
 import { getCategories } from '@/api/productApi'; // 카테고리는 별도로 로드
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue';
 import iconToFollow from '@/assets/ToFollow.png';
