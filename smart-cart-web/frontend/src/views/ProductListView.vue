@@ -205,10 +205,12 @@ import { ref, onMounted, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCartStore } from '@/store/cart';
 import { useUserStore } from '@/store/user';
-import { getCategories } from '@/api/productApi'; // 카테고리는 별도로 로드
+import { getCategories } from '@/api/productApi';
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue';
 import iconToFollow from '@/assets/ToFollow.png';
 import iconFinish from '@/assets/finish.png';
+import { API_URL } from '@/config';
+import rosManager from '@/api/rosManager';
 
 const router = useRouter();
 const cartStore = useCartStore();
@@ -241,7 +243,7 @@ const getImageUrl = (product) => {
   if (!product.image_url) return '';
   if (product.image_url.startsWith('http')) return product.image_url;
 
-  const baseUrl = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '');
+  const baseUrl = API_URL.replace(/\/api\/?$/, '');
   let path = product.image_url.replace(/^\/?static\//, '');
   return `${baseUrl}/static/images/${path.startsWith('/') ? path.slice(1) : path}`;
 };
@@ -272,6 +274,14 @@ const searchProducts = () => {
 };
 
 const moveRobotToProduct = (product) => {
+  const locationData = {
+    tag: 'PRODUCT',
+    pos_x: product.location?.pos_x || 0,
+    pos_y: product.location?.pos_y || 0,
+    location_code: product.location?.location_code || ''
+  };
+  rosManager.sendDestination(locationData);
+
   router.push({
     name: 'guide',
     query: {
@@ -286,6 +296,15 @@ const moveRobotToProduct = (product) => {
 
 const addToCart = (product) => {
   cartStore.addProduct(product);
+
+  const locationData = {
+    tag: 'PRODUCT',
+    pos_x: product.location?.pos_x || 0,
+    pos_y: product.location?.pos_y || 0,
+    location_code: product.location?.location_code || ''
+  };
+  rosManager.sendDestination(locationData);
+
   router.push({
     name: 'guide',
     query: {

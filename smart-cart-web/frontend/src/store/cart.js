@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref, computed, watch } from 'vue';
 import { getProducts, getRecommendation } from '@/api/productApi';
+import { API_URL } from '@/config';
 
 const CART_STORAGE_KEY = 'smart-cart-items';
 
@@ -90,7 +91,7 @@ export const useCartStore = defineStore('cart', () => {
 
   const preloadImages = () => {
     if (allProducts.value.length === 0) return;
-    const baseUrl = (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '');
+    const baseUrl = (API_URL || '').replace(/\/api\/?$/, '');
 
     allProducts.value.forEach(product => {
       if (product.image_url) {
