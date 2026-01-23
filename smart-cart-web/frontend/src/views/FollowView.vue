@@ -58,103 +58,63 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import * as ROSLIB from 'roslib';
+import rosManager from '@/api/rosManager';
 
 // Icon Imports
 import iconToList from '@/assets/ToList.png';
 import iconFinish from '@/assets/finish.png';
-import { JETSON_IP, JETSON_ROS_PORT, JETSON_VIDEO_PORT } from '../config';
+import { JETSON_IP, JETSON_VIDEO_PORT } from '../config';
 
 const router = useRouter();
-
-// ==========================================
-// 1. 설정 (Jetson 유선 LAN IP)
-// ==========================================
-const jetsonIp = JETSON_IP;
-const jetsonVideoPort = JETSON_VIDEO_PORT;
-const jetsonRosPort = JETSON_ROS_PORT;
-
 const isConnected = ref(false);
-const ros = ref(null);
-const modeTopic = ref(null);
 
 // ==========================================
-// 2. 영상 스트리밍 URL
+// 영상 스트리밍 URL
 // ==========================================
 const videoUrl = computed(() => {
-  return `http://${jetsonIp}:${jetsonVideoPort}/stream?topic=/image_raw&type=mjpeg&quality=50`;
+  return `http://${JETSON_IP}:${JETSON_VIDEO_PORT}/stream?topic=/image_raw&type=mjpeg&quality=50`;
 });
 
 // ==========================================
-// 3. ROS 연결 로직
+// RosManager 연결
 // ==========================================
 onMounted(() => {
-  ros.value = new ROSLIB.Ros({
-    url: `ws://${jetsonIp}:${jetsonRosPort}}`
-  });
-
-  ros.value.on('connection', () => {
-    console.log('Connected to websocket server (ROS).');
-    isConnected.value = true;
-    initTopics();
-
-    // 연결 성공 시 자동으로 FOLLOW 모드 시작 명령 전송
-    setTimeout(() => {
-      sendCommand('FOLLOW');
-    }, 500);
-  });
-
-  ros.value.on('error', (error) => {
-    console.warn('Error connecting to websocket server: ', error);
-    isConnected.value = false;
-  });
-
-  ros.value.on('close', () => {
-    console.log('Connection to websocket server closed.');
-    isConnected.value = false;
-  });
+  checkConnection();
 });
 
-const initTopics = () => {
-  modeTopic.value = new ROSLIB.Topic({
-    ros: ros.value,
-    name: '/robot/mode',
-    messageType: 'std_msgs/String'
-  });
-};
-
-const sendCommand = (modeStr) => {
-  if (!modeTopic.value) {
-    console.warn('ROS topic not initialized yet.');
-    return;
-  }
-  const msg = new ROSLIB.Message({ data: modeStr });
-  modeTopic.value.publish(msg);
-  console.log(`Command sent to Jetson: ${modeStr}`);
-};
+const checkConnection = () => {
+  let attempts = 0;
+  const interval = setInterval(() =>{
+    attempts++;
+    if (rosManager.isConnected) {
+      isConnected.value = true;
+      console.log('ROS Manager connected. Sending FOLLOW command.');
+      rosManager.sendMode('FOLLOW');
+      clearInterval(interval);
+    } else if (attempts > 10) {
+      console.warn('ROS Manager not connected after 5 seconds.');
+      clearInterval(interval);
+    }
+  }, 500)
+}
 
 // ==========================================
 // 4. 버튼 이벤트 핸들러
 // ==========================================
 const goToProductList = () => {
   console.log("터치됨: 상품 목록 보기");
-  sendCommand('STOP');
+  rosManager.sendMode('STOP');
   router.push({ name: 'products' });
 };
 
 const stopFollowing = () => {
   console.log("터치됨: 팔로잉 중단");
-  sendCommand('STOP');
+  rosManager.sendMode('STOP');
   router.push({ name: 'products' });
 };
 
-onUnmounted(() => {
-  if (ros.value) {
-    ros.value.close();
-  }
-});
 </script>
 
 <style scoped>

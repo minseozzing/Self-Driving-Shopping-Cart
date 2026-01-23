@@ -210,7 +210,7 @@ import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue';
 import iconToFollow from '@/assets/ToFollow.png';
 import iconFinish from '@/assets/finish.png';
 import { API_URL } from '@/config';
-import socket from '@/api/socketApi';
+import rosManager from '@/api/rosManager';
 
 const router = useRouter();
 const cartStore = useCartStore();
@@ -280,7 +280,7 @@ const moveRobotToProduct = (product) => {
     pos_y: product.location?.pos_y || 0,
     location_code: product.location?.location_code || ''
   };
-  socket.emit('update_location', locationData);
+  rosManager.sendDestination(locationData);
 
   router.push({
     name: 'guide',
@@ -303,7 +303,7 @@ const addToCart = (product) => {
     pos_y: product.location?.pos_y || 0,
     location_code: product.location?.location_code || ''
   };
-  socket.emit('update_location', locationData);
+  rosManager.sendDestination(locationData);
 
   router.push({
     name: 'guide',

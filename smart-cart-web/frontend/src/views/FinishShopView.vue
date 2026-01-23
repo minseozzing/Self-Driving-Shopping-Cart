@@ -76,7 +76,7 @@ import { useUserStore } from '@/store/user'
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue'
 import { fetchLocationByCategory } from '@/api/locationApi'
 import { searchParkingByCarNumber } from '@/api/orderApi'
-import socket from '@/api/socketApi'
+import rosManager from '@/api/rosManager'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -145,7 +145,7 @@ const goThanks = async () => {
         pos_y: storageLocation.pos_y,
         location_code: storageLocation.location_code
       };
-      socket.emit('update_location', locationData);
+      rosManager.sendDestination(locationData);
     }
   } catch (error) {
     console.error(error);
@@ -167,7 +167,7 @@ const goGuide = () => {
     pos_y: selectedLocation.value.pos_y,
     location_code: selectedLocation.value.location_code
   };
-  socket.emit('update_location', locationData);
+  rosManager.sendDestination(locationData);
 
   router.push({
     name: 'guide',
