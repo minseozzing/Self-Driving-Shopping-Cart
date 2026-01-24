@@ -12,7 +12,6 @@ WSL 환경설정 후 Gazebo, Ros2, TurtleBot3 설치 & 세팅 후 진행바랍�
 
 ```bash
 nano ~/.bashrc
-
 ```
 
 ### 1-2. 파일 맨 아래에 다음 내용 추가
@@ -34,15 +33,13 @@ export GAZEBO_MODEL_PATH=$GAZEBO_MODEL_PATH:/opt/ros/humble/share/turtlebot3_gaz
 export LIBGL_ALWAYS_SOFTWARE=1
 
 # 4. [청소 단축키] Gazebo 강제 종료 및 데몬 리셋 (명령어: kg)
-alias kg='killall -9 gzserver gzclient && ros2 daemon stop && ros2 daemon start && echo "Gazebo & ROS Cleaned!"'
-
+alias kg='killall -9 gzserver gzclient && ros2 daemon stop && ros2 daemon start && echo "🧹 Gazebo & ROS Cleaned!"'
 ```
 
 ### 1-3. 적용
 
 ```bash
 source ~/.bashrc
-
 ```
 
 ### 1-4. ROS 버전 확인
@@ -50,7 +47,6 @@ source ~/.bashrc
 ```bash
 printenv ROS_DISTRO
 # 결과로 'humble'이 나오면 성공
-
 ```
 
 ---
@@ -66,7 +62,6 @@ printenv ROS_DISTRO
 ```bash
 kg
 # (또는 alias 미등록 시: killall -9 gzserver gzclient)
-
 ```
 
 ### 터미널 1: Gazebo 시뮬레이터 (맵 & 로봇)
@@ -74,17 +69,12 @@ kg
 * **기본 맵 (장애물 기둥):**
 ```bash
 ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
-
 ```
-
 
 * **집 맵 (방/거실/문):**
 ```bash
 ros2 launch turtlebot3_gazebo turtlebot3_house.launch.py
-
 ```
-
-
 *(참고: 기본 맵에서는 로봇이 `x=-2.0, y=-0.5` 좌표에서 시작합니다.)*
 
 ### 터미널 2: Nav2 네비게이션 서버 (두뇌)
@@ -93,16 +83,13 @@ Gazebo가 완전히 켜진 후 실행
 
 ```bash
 ros2 launch turtlebot3_navigation2 navigation2.launch.py use_sim_time:=True
-
 ```
-
 * 터미널에 `Nav2 is ready for use!` 메시지가 뜰 때까지 대기.
 
 ### 터미널 3: Python 제어 스크립트 (주문)
 
 ```bash
 python3 simple_navigator.py
-
 ```
 
 ---
@@ -112,7 +99,7 @@ python3 simple_navigator.py
 간단하게 시작점에서 도착점까지 주행하는 로직.
 
 ### 시작점 x, y
-initial_pose.pose.position.x, initial_pose.pose.position.ㅛ
+initial_pose.pose.position.x, initial_pose.pose.position.y
 
 ### 도착점 x, y
 goal_x, goal_y
@@ -125,5 +112,42 @@ goal_x, goal_y
 | --- | --- | --- |
 | `process has died [exit code 1, spawn_entity]` | 이전 로봇이 아직 살아있음 (중복 소환) | 터미널에서 `kg` 입력하여 좀비 프로세스 삭제 |
 | `file '...launch.py' was not found` | 패키지 경로/파일명 오타 | `ls` 명령어로 실제 파일명 확인 (`empty_world` 등) |
-| 로봇이 장애물 앞에서 버벅거림 | 회전 반경 공간 부족 | 장애물을 로봇 코앞이 아닌 **1.5m 이상** 멀리 배치 또는 장애물 크기 수정 후 진행, 추후 로직 수정해야함 |
+| 로봇이 장애물 앞에서 버벅거림 | 회전 반경 공간 부족 | 장애물을 로봇 코앞이 아닌 **1.5m 이상** 멀리 배치 또는 장애물 크기 수정 |
 | `amcl/get_state service not available` | Nav2(터미널 2)가 안 켜짐 | 터미널 2를 켜고 `Nav2 is ready` 뜰 때까지 대기 |
+
+---
+
+## 5. Web - Jetson 연결 테스트
+
+웹 프론트엔드와 Jetson(또는 시뮬레이터) 간의 통신을 테스트하기 위한 스크립트입니다.
+
+### 필수: Frontend 의존성 수정
+Vite 환경 호환성 문제 해결을 위해 `roslib` 버전을 **반드시** 고정해야 합니다. (프론트엔드 폴더에서 실행)
+
+```bash
+npm uninstall roslib
+npm install roslib@1.1.0
+```
+
+### 5-1. 통신 연결 확인용 (`test_ros_server.py`)
+실제 ROS나 Gazebo를 켜지 않고, 웹에서 보낸 JSON 데이터가 잘 도착하는지 **로그로만** 확인할 때 사용합니다.
+
+```bash
+# 1. 의존성 설치
+pip3 install websockets
+
+# 2. 실행 (포트 9090)
+python3 test_ros_server.py
+```
+> **기능:** 출발지(이전 도착지)를 기억하여 `[출발] -> [도착]` 로그를 출력합니다.
+
+### 5-2. 웹 연동 주행 테스트 (`simple_navigator2.py`)
+웹에서 목적지를 선택하면 Gazebo 상의 로봇이 실제로 움직이는지 테스트합니다. (터미널 3에서 실행)
+
+```bash
+python3 simple_navigator2.py
+```
+> **기능:**
+> * 웹에서 목적지 수신 시 즉시 이동 시작 (무한 루프)
+> * 새 목적지 수신 시 기존 경로 **자동 취소 후 재설정**
+> * `STOP` / `RESUME` 명령 처리 및 로그 출력
