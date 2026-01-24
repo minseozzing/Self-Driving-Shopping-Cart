@@ -3,7 +3,7 @@ import websockets
 import json
 
 # 포트 번호를 입력하세요 (예: 9090)
-PORT = None
+PORT = 9090
 
 def try_parse_json(text):
     """

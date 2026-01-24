@@ -6,7 +6,7 @@ export const getLocationByCode = async (code) => {
 };
 
 export const fetchLocationByCategory = async (category) => {
-  const response = await api.get(`/locations/category/${category}`);
+  const response = await api.get('/locations', { params: { category } });
   return response.data;
 };
 

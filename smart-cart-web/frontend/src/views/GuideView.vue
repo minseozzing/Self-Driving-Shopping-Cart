@@ -55,6 +55,7 @@ import moveIcon from '@/assets/move.png'
 import pauseIcon from '@/assets/pause.png'
 import playIcon from '@/assets/play.png'
 import locationIcon from '@/assets/location.png'
+import rosManager from '@/api/rosManager'
 
 const route = useRoute()
 const router = useRouter()
@@ -110,6 +111,9 @@ const goBack = () => {
 
 const togglePause = () => {
   isPaused.value = !isPaused.value
+  // 로봇에게 정지/재개 명령 전송
+  const command = isPaused.value ? 'STOP' : 'RESUME';
+  rosManager.sendMode(command);
 }
 </script>
 

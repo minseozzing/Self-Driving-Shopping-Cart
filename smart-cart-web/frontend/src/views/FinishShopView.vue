@@ -137,7 +137,10 @@ const selectCar = (car) => {
 
 const goThanks = async () => {
   try {
-    const storageLocation = await fetchLocationByCategory('카트보관함');
+    const locations = await fetchLocationByCategory('카트보관함');
+    // 백엔드는 리스트를 반환하므로 첫 번째 요소를 사용
+    const storageLocation = Array.isArray(locations) && locations.length > 0 ? locations[0] : null;
+
     if (storageLocation) {
       const locationData = {
         tag: 'STORAGE',
@@ -146,6 +149,8 @@ const goThanks = async () => {
         location_code: storageLocation.location_code
       };
       rosManager.sendDestination(locationData);
+    } else {
+      console.warn('카트보관함 위치 정보를 찾을 수 없습니다.');
     }
   } catch (error) {
     console.error(error);

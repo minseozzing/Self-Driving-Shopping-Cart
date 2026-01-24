@@ -101,10 +101,6 @@
                 <v-icon style="font-size: 3.5vh;">mdi-cart-arrow-down</v-icon>
               </v-btn>
             </v-card>
-
-            <div ref="loadMoreTrigger" class="py-4 text-center" v-if="hasMoreData">
-              <v-progress-circular indeterminate color="primary"></v-progress-circular>
-            </div>
           </div>
 
           <div v-else class="flex-grow-1 d-flex flex-column align-center justify-center text-grey">
