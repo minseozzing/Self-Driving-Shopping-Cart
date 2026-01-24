@@ -1,63 +1,66 @@
 ## 스마트 카트 Kiosk 웹 폴더 구조
 ```text
-S14P11D201/smart-cart-web/
+smart-cart-web/
 ├── backend/                        # [Server] Flask API + AWS + DB
+│   ├── .env                        # 환경변수 (DB, AWS, JWT 등 - Git 제외)
+│   ├── config.py                   # 환경 설정 로더
+│   ├── requirements.txt            # 파이썬 의존성 패키지 목록
+│   ├── run.py                      # 서버 실행 엔트리 포인트
 │   ├── app/
-│   │   ├── __init__.py             # App Factory (Flask 앱 생성)
-│   │   ├── config.py               # AWS Key, DB URL 환경변수 설정
-│   │   ├── models.py               # SQLAlchemy DB 모델 (User, Product...)
-│   │   ├── services/               # [Service Layer] 비즈니스 로직
-│   │   │   └── aws_s3.py           # ⭐ AWS S3 이미지 처리 로직
-│   │   └── views/                  # [Controller Layer] API 엔드포인트
-│   │       ├── __init__.py
-│   │       ├── auth_views.py       # 로그인 API
-│   │       ├── product_views.py    # 상품 조회 API (이미지 URL 반환)
-│   │       ├── order_views.py      # 결제 처리 API
-│   │       └── robot_views.py      # 젯슨 로봇 통신 API
-│   │
-│   ├── migrations/                 # DB 마이그레이션 관리
-│   ├── requirements.txt            # python 라이브러리 (boto3, pymysql 등)
-│   └── run.py                      # 서버 실행 진입점
+│   │   ├── __init__.py             # App Factory & Blueprint 등록
+│   │   ├── errors.py               # 전역 에러 핸들러
+│   │   ├── extensions.py           # Flask 확장 (SQLAlchemy, CORS 등)
+│   │   ├── models/                 # [DB] 데이터베이스 모델 (ORM)
+│   │   │   ├── cart.py, coupon.py, location.py, park_info.py
+│   │   │   ├── product.py, user.py
+│   │   │   └── ...
+│   │   ├── routes/                 # [API] URL 라우팅 (Controller)
+│   │   │   ├── cart_route.py, coupon_route.py, location_route.py
+│   │   │   ├── park_route.py, product_route.py, user_route.py
+│   │   │   └── s3_route.py         # AWS S3 업로드 라우트
+│   │   ├── schemas/                # [Schema] 데이터 검증 및 직렬화 (Marshmallow)
+│   │   ├── services/               # [Service] 비즈니스 로직 핵심 구현
+│   │   │   ├── cart_service.py, coupon_service.py, location_service.py
+│   │   │   ├── park_service.py, product_service.py, user_service.py
+│   │   │   └── s3_service.py       # AWS S3 연동 로직
+│   │   └── utils/                  # [Utils] 공통 유틸리티
+│   │       ├── image_utils.py      # 이미지 변환/처리
+│   │       ├── response.py         # API 표준 응답 포맷
+│   │       └── time.py             # 시간 관련 함수
+│   └── smartcartDB/                # DB 초기화 및 샘플 데이터 SQL
 │
 └── frontend/                       # [Client] Vue 3 + Vuetify + Pinia
-    ├── public/                     # favicon 등
-    ├── src/
-    │   ├── api/                    # [API] Axios 통신 함수 모음
-    │   │   ├── index.js            # Axios 인스턴스 (Base URL 설정)
-    │   │   ├── authApi.js
-    │   │   ├── productApi.js
-    │   │   └── orderApi.js
-    │   │
-    │   ├── assets/                 # 프론트엔드용 로컬 이미지/폰트
-    │   │
-    │   ├── components/             # [UI] 재사용 컴포넌트
-    │   │   ├── auth/               # 로그인 관련 (LoginDialog.vue)
-    │   │   ├── common/             # 공통 (Navbar, Keyboard)
-    │   │   ├── product/            # 상품 (ProductCard, CategoryTabs)
-    │   │   ├── cart/               # 장바구니 (CartItem, PaymentDialog)
-    │   │   └── navigation/         # 안내 (RobotMap)
-    │   │
-    │   ├── views/                  # [Page] 실제 화면 (라우팅 대상)
-    │   │   ├── HomeView.vue        # 메인 (로그인 진입)
-    │   │   ├── ProductListView.vue # 상품 목록
-    │   │   ├── GuideView.vue       # 물건/주차장까지 로봇 안내
-    │   │   ├── FollowView.vue      # 사람 추적 모드
-    │   │   ├── CartView.vue        # 장바구니 확인
-    │   │   ├── FinishShopView.vue  # 쇼핑 종료 (카트 반납/주차장까지 이동)
-    │   │   └── ThanksView.vue      # 카트 반납 시 감사 인사
-    │   │
-    │   ├── router/                 # vue-router (페이지 이동 설정)
-    │   ├── store/                  # [State] Pinia 상태 관리
-    │   │   ├── user.js             # 로그인 유저 정보
-    │   │   └── cart.js             # 장바구니 데이터 (Session 대체)
-    │   │
-    │   ├── plugins/                # Vuetify 설정 파일
-    │   ├── App.vue                 # 최상위 컴포넌트
-    │   └── main.js                 # Vue 진입점
-    │
-    ├── .env                        # Vue 환경변수 (API 서버 주소 등)
+    ├── .env                        # 프론트엔드 환경변수 (API 주소, ROS IP 등)
+    ├── package.json                # npm 의존성 목록
     ├── vite.config.js              # Vite 빌드 설정
-    └── package.json
+    ├── index.html
+    └── src/
+        ├── main.js                 # Vue 앱 진입점
+        ├── App.vue                 # 최상위 컴포넌트 (WebSocket 리스너 포함)
+        ├── config.js               # 환경변수 로더 (Vite Env)
+        ├── api/                    # [API] 백엔드 및 ROS 통신 모듈
+        │   ├── index.js            # Axios 인스턴스 설정
+        │   ├── locationApi.js      # 위치 정보 API
+        │   ├── rosManager.js       # ROS Bridge (Websocket) 통신 매니저
+        │   ├── productApi.js, orderApi.js, couponApi.js
+        │   └── ...
+        ├── assets/                 # 이미지, 아이콘 등 정적 리소스
+        ├── components/             # 재사용 가능한 UI 컴포넌트
+        │   └── common/             # 가상 키보드 등 공통 컴포넌트
+        ├── router/                 # Vue Router (페이지 이동 설정)
+        ├── store/                  # [State] Pinia 상태 관리
+        │   ├── cart.js             # 장바구니 로직 (RFID 처리, 추천 등)
+        │   └── user.js             # 사용자 세션 관리
+        └── views/                  # [Page] 화면 단위 컴포넌트
+            ├── HomeView.vue        # 메인 화면 (회원/비회원 선택)
+            ├── LoginView.vue       # 로그인
+            ├── ProductListView.vue # 상품 목록, 검색, 이동 명령
+            ├── GuideView.vue       # 자율주행 안내 화면 (일시정지/재개)
+            ├── CartView.vue        # 장바구니 확인
+            ├── PaymentView.vue     # 결제 화면
+            ├── FinishShopView.vue  # 쇼핑 종료 (반납함/주차장 이동 선택)
+            ├── FollowView.vue      # 졸졸이(Follow) 모드 화면
+            └── ThanksView.vue      # 종료 및 감사 인사 화면
 ```
 
 ---
@@ -134,7 +137,14 @@ cd ~/smart_cart/frontend
 npm install
 npm install vuetify @mdi/font
 npm install socket.io-client
-npm install roslib
+
+# 매우중요!!!!
+npm install roslib@1.1.0
+
+# 이미 깔려있다면
+npm uninstall roslib
+npm install roslib@1.1.0
+
 # 가상 키보드 한글 라이브러리 설치
 npm install hangul-js
 

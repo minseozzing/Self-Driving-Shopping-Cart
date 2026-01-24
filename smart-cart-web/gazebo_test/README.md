@@ -34,7 +34,7 @@ export GAZEBO_MODEL_PATH=$GAZEBO_MODEL_PATH:/opt/ros/humble/share/turtlebot3_gaz
 export LIBGL_ALWAYS_SOFTWARE=1
 
 # 4. [청소 단축키] Gazebo 강제 종료 및 데몬 리셋 (명령어: kg)
-alias kg='killall -9 gzserver gzclient && ros2 daemon stop && ros2 daemon start && echo "🧹 Gazebo & ROS Cleaned!"'
+alias kg='killall -9 gzserver gzclient && ros2 daemon stop && ros2 daemon start && echo "Gazebo & ROS Cleaned!"'
 
 ```
 
