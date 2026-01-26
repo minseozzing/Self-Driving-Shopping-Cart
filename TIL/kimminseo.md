@@ -373,3 +373,146 @@
 * [ ] Jetson Orin Nano PyTorch CUDA 활성화 확인.
 * [ ] YOLO 노드 최적화 및 실제 사람 인식 테스트.
 * [ ] (추후) 모터/서보 제어 주석 해제 및 하드웨어 연동.
+
+
+# 📅 [TIL] Jetson Orin Nano 자율주행 로봇 환경 구축 로그
+
+**Date:** 2026. 01. 22 (Thu)  
+**Tags:** #SSAFY #JetsonOrinNano #Docker #ROS2 #PyTorch #Embedded #Troubleshooting
+
+---
+
+## 1. 🎯 오늘의 목표
+SSAFY 2학기 자율주행 프로젝트 진행을 위해 **Jetson Orin Nano** 보드에 완벽한 개발 환경을 구축한다.
+- **Docker 기반**의 격리된 환경 구성
+- **PyTorch (GPU 가속)**, **ROS 2 Humble**, **YDLidar** 센서가 하나의 컨테이너에서 유기적으로 작동하도록 통합
+
+---
+
+## 2. ✅ 완료한 작업 (Achievements)
+
+### 🏗️ Docker 환경 구축 완료
+- **이미지 생성**: 수많은 시행착오 끝에 `minseo_robot_success`라는 최종 안정화 이미지를 생성하고 `commit`으로 영구 저장함.
+- **컨테이너 실행**: `--runtime nvidia`, `--network host`, `-v` (볼륨 마운트) 옵션을 적절히 조합하여 하드웨어 가속과 주변기기 제어가 가능한 실행 커맨드 확립.
+
+### 🔌 하드웨어 연동 해결
+- **Lidar 센서 인식**: `/dev/ttyUSB0` 장치에 대한 권한 문제(`Permission denied`)를 해결하고, 도커 내부에서 `crwxrwxrwx` 권한으로 정상 접근 확인.
+
+### 🧠 AI Core 설치 (Jetson 맞춤형)
+- **PyTorch 2.8.0 + Torchvision 0.23.0** 설치 완료.
+- **CUDA 12.6** 가속 활성화 확인 (`torch.cuda.is_available() -> True`).
+- 일반 PC용 패키지가 아닌 **JetPack 6.2 호환 빌드**를 사용하여 아키텍처 호환성 확보.
+
+---
+
+## 3. 🔥 트러블슈팅 (Troubleshooting Log)
+
+오늘 개발 중 마주친 치명적인 에러들과 해결 과정을 기록한다.
+
+### 🔴 Issue 1: PyTorch 설치 후 라이브러리 로드 실패
+- **증상**: `import torch` 실행 시 `OSError: libcublas.so.11 not found` 발생.
+- **원인**: `pip install torch`로 설치하면 x86 아키텍처 기반의 패키지가 설치되어, ARM64 기반인 Jetson의 라이브러리 구조와 맞지 않음.
+- **해결**: 기존 패키지를 삭제하고, NVIDIA 개발자(davidl-nv)가 배포하는 **Jetson 전용 Wheel 파일**을 다운로드하여 수동 설치함.
+
+### 🔴 Issue 2: 내부 라이브러리 경로 인식 불가
+- **증상**: 설치는 됐으나 `ImportError: libgloo.so.0` 에러 발생.
+- **원인**: Jetson용 PyTorch는 시스템 표준 경로(`/usr/lib`)가 아닌 패키지 내부(`/usr/local/.../torch/lib`)에 의존성 파일을 둠. 시스템이 이 경로를 인지하지 못함.
+- **해결**:
+  ```bash
+  # .bashrc에 환경변수 추가하여 영구 적용
+  export LD_LIBRARY_PATH=/usr/local/lib/python3.10/dist-packages/torch/lib:$LD_LIBRARY_PATH
+
+
+# TIL (Today I Learned) - 2026년 1월 23일
+
+## 📝 오늘 작업 요약
+Jetson Orin Nano 환경에서 YOLOv11 기반 객체 추적 시스템과 ROS2 기반 하드웨어 제어 환경을 통합하고, GPU 가속 최적화 및 도커 컨테이너 안정화 작업을 진행함.
+
+## 🛠 주요 수행 내용
+
+### 1. 도커(Docker) 기반 통합 개발 환경 구축
+* **이미지 교체**: 기존 `l4t-base`에서 PyTorch와 CUDA가 최적화된 `ultralytics/ultralytics:latest-jetson-jetpack6` 이미지로 전환하여 라이브러리 충돌 문제 해결.
+* **환경 통합**: USB 장치 권한(`--privileged`, `ttyUSB0`), 웹캠(`video0`), 그리고 여러 프로젝트 폴더(ROS2 워크스페이스, YOLO 코드)를 한 번에 마운트하는 통합 `run` 명령어 구성.
+
+### 2. ROS2 Humble 및 하드웨어 드라이버 설치
+* **ROS2 Humble**: 컨테이너 내부에 ROS2 Humble base 및 필수 도구(`teleop`, `slam-toolbox`, `rviz2`) 설치.
+* **YDLidar S2 Pro 설정**: SDK 및 드라이버 설치 후, 가장 중요한 트러블슈팅 포인트인 `isSingleChannel: true`와 `baudrate: 128000` 설정 적용.
+* **Motor HAT**: Waveshare Motor Driver HAT 제어를 위해 I2C 7번 버스 설정 및 `adafruit-circuitpython` 라이브러리 환경 구축.
+
+### 3. YOLO 성능 최적화 (TensorRT)
+* **문제**: PyTorch(`.pt`) 모델 직접 실행 시 발생하는 속도 저하 및 메모리 할당 에러(`CUBLAS_STATUS_ALLOC_FAILED`) 확인.
+* **해결**: TensorRT 엔진(`.engine`) 포맷으로 모델을 Export 하여 Jetson의 Tensor 코어를 활용한 실시간 추론 속도 확보.
+
+## 🚀 해결한 트러블슈팅 (Troubleshooting)
+* **GPU 미인식**: 일반 `pip install torch`는 CPU 버전이 깔린다는 점을 확인, Jetson 전용 빌드가 포함된 이미지를 사용하여 GPU 가속 활성화.
+* **포트 권한**: 도커 컨테이너 실행 시 `--device` 옵션만으로는 부족할 수 있어, 호스트에서 `chmod 666 /dev/ttyUSB0` 권한 부여 및 컨테이너 `--privileged` 모드 사용.
+* **라이브러리 꼬임**: `numpy` 버전 충돌 문제를 수동 설치 대신 검증된 베이스 이미지를 사용하는 방식으로 해결.
+
+## 📅 다음 목표
+* YOLO에서 계산된 `error_x`(오차값)를 ROS2 `/cmd_vel` 토픽으로 발행하여 실시간 사람 추종 주행 테스트.
+* SLAM Toolbox를 이용해 라이다 맵핑 데이터 확인 및 가짜 TF(`static_transform_publisher`) 안정화.
+
+## 💾 작업 결과물 저장
+* `docker commit`을 사용하여 ROS2와 모든 드라이버가 설치된 상태를 `robot_final` 이미지로 백업 완료.
+
+
+# 📝 TIL: Jetson 엣지 디바이스를 위한 YOLO + ReID 최적화
+
+**📅 날짜:** 2026.01.26  
+**🏷️ 태그:** #YOLO #Jetson #OpenCV #Optimization #ReID
+
+---
+
+## 💡 배운 점 (Learnings)
+
+### 1. 엣지 디바이스(Jetson) 성능 최적화의 핵심
+- **모델 다이어트:** 무거운 `ResNet50`이나 Transformer 기반 Depth 모델은 Jetson에서 FPS를 급격히 떨어뜨린다. 이를 경량화된 `osnet_x0_25`와 **단순 박스 높이 기반 거리 추정 공식**으로 대체하여 성능을 확보했다.
+- **해상도 트릭 (Input vs Process):** 넓은 시야각(FOV)이 필요하다고 해서 연산까지 고해상도로 할 필요는 없다. 카메라는 **1080p(16:9)**로 받아 화각을 확보하고, 실제 AI 연산은 **360p**로 리사이징(Resize)하여 **속도와 시야 두 마리 토끼**를 잡는 방법을 배웠다.
+
+### 2. ReID(재식별) 데이터의 품질 관리
+- **360도 데이터의 중요성:** 등록 시 정면만 학습하면 뒤돌았을 때 추적을 놓친다. 사용자가 몸을 돌리도록 유도하여 **다각도의 데이터**를 확보해야 한다.
+- **코사인 유사도(Cosine Similarity) 활용:**
+    - **등록 시:** 유사도가 너무 높으면(0.95 이상) "안 움직였다"고 판단해 캡처 스킵.
+    - **추적 시:** 갤러리에 너무 똑같은 사진이 쌓이지 않게 중복 제거.
+
+### 3. 하이브리드 추적 로직 (Hybrid Tracking)
+- 단순히 옷(Body)만 보거나 얼굴(Face)만 보는 것이 아니라, **Face ID로 주인을 확정(Lock)** 짓고, 이후에는 **YOLO의 Tracking ID**를 신뢰하여 ReID 기준을 완화하는 **상호 보완적 로직**이 추적 안정성을 크게 높인다.
+
+---
+
+## 🚀 오늘 한 일 (Work Log)
+
+### 1. 시스템 최적화 (Optimization)
+- **모델 교체:** `resnet50_fc512` → `osnet_x0_25` (경량화)
+- **프레임 스킵 (Frame Skipping):** 매 프레임 연산하지 않고, **3프레임마다** ReID/Face 인식을 수행하도록 캐싱 구현.
+- **Depth 모델 제거:** 무거운 Deep Learning 모델 대신 `500.0 / box_height` 공식으로 거리 추정 대체.
+
+### 2. 스마트 등록 시스템 (Smart Registration)
+- **강제 회전 유도:** 이전 프레임과 유사도가 높으면 진행률이 오르지 않고, 화면에 **"TURN AROUND!"** 경고를 띄워 다양한 각도의 데이터를 수집함.
+- **진행바 UI:** 사용자가 등록 상태를 직관적으로 알 수 있도록 시각화.
+
+### 3. 동적 갤러리 (Dynamic Gallery) & ID Locking
+- **Dynamic Update:** 추적 중 주인이 확실할 때, 현재 옷차림 정보를 갤러리에 실시간 추가(업데이트).
+- **ID Locking:** 얼굴 인식 성공 시 해당 YOLO ID를 '주인'으로 고정하고, 등 돌림 등으로 ReID 점수가 떨어져도 추적을 유지하도록 개선.
+
+### 4. 트러블 슈팅
+- **차원 불일치 에러 해결:** `np.dot` 연산 시 `(1, 512)` 벡터끼리의 연산 오류를 `.T` (전치)와 `.item()`을 사용하여 해결.
+
+---
+
+## 💻 주요 코드 스니펫 (해상도 최적화)
+
+```python
+# 1. 하드웨어에는 1080p 요청 (넓은 화각 확보)
+self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
+self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
+
+while True:
+    ret, frame_raw = self.cap.read()
+    
+    # 2. 연산은 360p로 축소 (처리 속도 확보)
+    # 1920x1080 -> 640x360 (16:9 비율 유지)
+    frame = cv2.resize(frame_raw, (640, 360))
+    
+    # 3. YOLO 추론 (작은 이미지 사용)
+    results = self.yolo.track(frame, imgsz=320)
