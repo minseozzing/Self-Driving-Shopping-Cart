@@ -373,3 +373,84 @@
 * [ ] Jetson Orin Nano PyTorch CUDA 활성화 확인.
 * [ ] YOLO 노드 최적화 및 실제 사람 인식 테스트.
 * [ ] (추후) 모터/서보 제어 주석 해제 및 하드웨어 연동.
+
+
+# 📅 [TIL] Jetson Orin Nano 자율주행 로봇 환경 구축 로그
+
+**Date:** 2026. 01. 22 (Thu)  
+**Tags:** #SSAFY #JetsonOrinNano #Docker #ROS2 #PyTorch #Embedded #Troubleshooting
+
+---
+
+## 1. 🎯 오늘의 목표
+SSAFY 2학기 자율주행 프로젝트 진행을 위해 **Jetson Orin Nano** 보드에 완벽한 개발 환경을 구축한다.
+- **Docker 기반**의 격리된 환경 구성
+- **PyTorch (GPU 가속)**, **ROS 2 Humble**, **YDLidar** 센서가 하나의 컨테이너에서 유기적으로 작동하도록 통합
+
+---
+
+## 2. ✅ 완료한 작업 (Achievements)
+
+### 🏗️ Docker 환경 구축 완료
+- **이미지 생성**: 수많은 시행착오 끝에 `minseo_robot_success`라는 최종 안정화 이미지를 생성하고 `commit`으로 영구 저장함.
+- **컨테이너 실행**: `--runtime nvidia`, `--network host`, `-v` (볼륨 마운트) 옵션을 적절히 조합하여 하드웨어 가속과 주변기기 제어가 가능한 실행 커맨드 확립.
+
+### 🔌 하드웨어 연동 해결
+- **Lidar 센서 인식**: `/dev/ttyUSB0` 장치에 대한 권한 문제(`Permission denied`)를 해결하고, 도커 내부에서 `crwxrwxrwx` 권한으로 정상 접근 확인.
+
+### 🧠 AI Core 설치 (Jetson 맞춤형)
+- **PyTorch 2.8.0 + Torchvision 0.23.0** 설치 완료.
+- **CUDA 12.6** 가속 활성화 확인 (`torch.cuda.is_available() -> True`).
+- 일반 PC용 패키지가 아닌 **JetPack 6.2 호환 빌드**를 사용하여 아키텍처 호환성 확보.
+
+---
+
+## 3. 🔥 트러블슈팅 (Troubleshooting Log)
+
+오늘 개발 중 마주친 치명적인 에러들과 해결 과정을 기록한다.
+
+### 🔴 Issue 1: PyTorch 설치 후 라이브러리 로드 실패
+- **증상**: `import torch` 실행 시 `OSError: libcublas.so.11 not found` 발생.
+- **원인**: `pip install torch`로 설치하면 x86 아키텍처 기반의 패키지가 설치되어, ARM64 기반인 Jetson의 라이브러리 구조와 맞지 않음.
+- **해결**: 기존 패키지를 삭제하고, NVIDIA 개발자(davidl-nv)가 배포하는 **Jetson 전용 Wheel 파일**을 다운로드하여 수동 설치함.
+
+### 🔴 Issue 2: 내부 라이브러리 경로 인식 불가
+- **증상**: 설치는 됐으나 `ImportError: libgloo.so.0` 에러 발생.
+- **원인**: Jetson용 PyTorch는 시스템 표준 경로(`/usr/lib`)가 아닌 패키지 내부(`/usr/local/.../torch/lib`)에 의존성 파일을 둠. 시스템이 이 경로를 인지하지 못함.
+- **해결**:
+  ```bash
+  # .bashrc에 환경변수 추가하여 영구 적용
+  export LD_LIBRARY_PATH=/usr/local/lib/python3.10/dist-packages/torch/lib:$LD_LIBRARY_PATH
+
+
+# TIL (Today I Learned) - 2026년 1월 23일
+
+## 📝 오늘 작업 요약
+Jetson Orin Nano 환경에서 YOLOv11 기반 객체 추적 시스템과 ROS2 기반 하드웨어 제어 환경을 통합하고, GPU 가속 최적화 및 도커 컨테이너 안정화 작업을 진행함.
+
+## 🛠 주요 수행 내용
+
+### 1. 도커(Docker) 기반 통합 개발 환경 구축
+* **이미지 교체**: 기존 `l4t-base`에서 PyTorch와 CUDA가 최적화된 `ultralytics/ultralytics:latest-jetson-jetpack6` 이미지로 전환하여 라이브러리 충돌 문제 해결.
+* **환경 통합**: USB 장치 권한(`--privileged`, `ttyUSB0`), 웹캠(`video0`), 그리고 여러 프로젝트 폴더(ROS2 워크스페이스, YOLO 코드)를 한 번에 마운트하는 통합 `run` 명령어 구성.
+
+### 2. ROS2 Humble 및 하드웨어 드라이버 설치
+* **ROS2 Humble**: 컨테이너 내부에 ROS2 Humble base 및 필수 도구(`teleop`, `slam-toolbox`, `rviz2`) 설치.
+* **YDLidar S2 Pro 설정**: SDK 및 드라이버 설치 후, 가장 중요한 트러블슈팅 포인트인 `isSingleChannel: true`와 `baudrate: 128000` 설정 적용.
+* **Motor HAT**: Waveshare Motor Driver HAT 제어를 위해 I2C 7번 버스 설정 및 `adafruit-circuitpython` 라이브러리 환경 구축.
+
+### 3. YOLO 성능 최적화 (TensorRT)
+* **문제**: PyTorch(`.pt`) 모델 직접 실행 시 발생하는 속도 저하 및 메모리 할당 에러(`CUBLAS_STATUS_ALLOC_FAILED`) 확인.
+* **해결**: TensorRT 엔진(`.engine`) 포맷으로 모델을 Export 하여 Jetson의 Tensor 코어를 활용한 실시간 추론 속도 확보.
+
+## 🚀 해결한 트러블슈팅 (Troubleshooting)
+* **GPU 미인식**: 일반 `pip install torch`는 CPU 버전이 깔린다는 점을 확인, Jetson 전용 빌드가 포함된 이미지를 사용하여 GPU 가속 활성화.
+* **포트 권한**: 도커 컨테이너 실행 시 `--device` 옵션만으로는 부족할 수 있어, 호스트에서 `chmod 666 /dev/ttyUSB0` 권한 부여 및 컨테이너 `--privileged` 모드 사용.
+* **라이브러리 꼬임**: `numpy` 버전 충돌 문제를 수동 설치 대신 검증된 베이스 이미지를 사용하는 방식으로 해결.
+
+## 📅 다음 목표
+* YOLO에서 계산된 `error_x`(오차값)를 ROS2 `/cmd_vel` 토픽으로 발행하여 실시간 사람 추종 주행 테스트.
+* SLAM Toolbox를 이용해 라이다 맵핑 데이터 확인 및 가짜 TF(`static_transform_publisher`) 안정화.
+
+## 💾 작업 결과물 저장
+* `docker commit`을 사용하여 ROS2와 모든 드라이버가 설치된 상태를 `robot_final` 이미지로 백업 완료.
