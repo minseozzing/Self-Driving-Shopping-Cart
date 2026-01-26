@@ -13,7 +13,7 @@
 
 ### 핀 연결
 
-| RC522 Pin | Raspberry Pi 5 Pin Name | Physical Pin No. |
+| RC522 Pin | Raspberry Pi 4 Pin Name | Physical Pin No. |
 | --- | --- | --- |
 | **3.3V** | 3.3V Power | **1** |
 | **RST** | GPIO 25 | **22** |
@@ -32,17 +32,20 @@
 1. `sudo raspi-config` 실행
 2. `3 Interface Options` → `I4 SPI` → `Yes` 선택
 3. `sudo reboot` (재부팅 필수)
-4. 확인: `lsmod | grep spi` 입력 시 `spi_bcm2835` 확인
+4. 확인: `ls /dev/spi*` 입력 시 `spidev0.0`, `spidev0.1` 확인
 
 ### 라이브러리 설치
 
 ```bash
 # 시스템 패키지 업데이트 및 필수 드라이버 설치
 sudo apt update
-sudo apt install python3-spidev python3-lgpio -y
+sudo apt install python3-pip python3-dev -y
 
-# RPi 5 호환 GPIO 및 mfrc522 라이브러리 설치
-sudo pip3 install mfrc522 rpi-lgpio --break-system-packages
+# 필수 라이브러리 한꺼번에 설치
+# websockets: 프론트엔드 통신용
+# pygame: 비프음 재생용
+# mfrc522: RFID 리더기 제어용
+pip3 install spidev mfrc522 websockets pygame --break-system-packages
 
 ```
 
@@ -60,7 +63,23 @@ sudo pip3 install mfrc522 rpi-lgpio --break-system-packages
 
 ---
 
-## 4. 추가 정보
+## 4. 실행 방법
+
+1. **사운드 체크:** USB 스피커가 연결되어 있는지 확인합니다.
+2. **서버 실행:**
+```bash
+python3 rfid_server.py
+```
+---
+
+## 5. 트러블슈팅 (Pi 4 전용)
+
+* **소리가 안 날 때:** `alsamixer` 명령어로 USB Audio가 기본 장치인지, 볼륨이 0은 아닌지 확인하세요.
+* **인식이 안 될 때:** `lsmod | grep spi`를 통해 SPI 드라이버가 올라와 있는지 확인하고, 24번(SDA)과 22번(RST) 핀이 바뀌지 않았는지 체크하세요.
+
+---
+
+## 6. 추가 정보
 
 상세 핀 맵 정보와 실제 연결 이미지 등 추가 자료는 아래 노션 페이지에 정리되어 있습니다.
 
