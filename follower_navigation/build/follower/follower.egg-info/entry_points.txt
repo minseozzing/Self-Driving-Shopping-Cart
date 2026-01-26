@@ -1,0 +1,4 @@
+[console_scripts]
+follower_node = follower.follower_node:main
+yolo_node = follower.yolo_node:main
+
