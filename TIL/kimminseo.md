@@ -454,3 +454,65 @@ Jetson Orin Nano 환경에서 YOLOv11 기반 객체 추적 시스템과 ROS2 기
 
 ## 💾 작업 결과물 저장
 * `docker commit`을 사용하여 ROS2와 모든 드라이버가 설치된 상태를 `robot_final` 이미지로 백업 완료.
+
+
+# 📝 TIL: Jetson 엣지 디바이스를 위한 YOLO + ReID 최적화
+
+**📅 날짜:** 2026.01.26  
+**🏷️ 태그:** #YOLO #Jetson #OpenCV #Optimization #ReID
+
+---
+
+## 💡 배운 점 (Learnings)
+
+### 1. 엣지 디바이스(Jetson) 성능 최적화의 핵심
+- **모델 다이어트:** 무거운 `ResNet50`이나 Transformer 기반 Depth 모델은 Jetson에서 FPS를 급격히 떨어뜨린다. 이를 경량화된 `osnet_x0_25`와 **단순 박스 높이 기반 거리 추정 공식**으로 대체하여 성능을 확보했다.
+- **해상도 트릭 (Input vs Process):** 넓은 시야각(FOV)이 필요하다고 해서 연산까지 고해상도로 할 필요는 없다. 카메라는 **1080p(16:9)**로 받아 화각을 확보하고, 실제 AI 연산은 **360p**로 리사이징(Resize)하여 **속도와 시야 두 마리 토끼**를 잡는 방법을 배웠다.
+
+### 2. ReID(재식별) 데이터의 품질 관리
+- **360도 데이터의 중요성:** 등록 시 정면만 학습하면 뒤돌았을 때 추적을 놓친다. 사용자가 몸을 돌리도록 유도하여 **다각도의 데이터**를 확보해야 한다.
+- **코사인 유사도(Cosine Similarity) 활용:**
+    - **등록 시:** 유사도가 너무 높으면(0.95 이상) "안 움직였다"고 판단해 캡처 스킵.
+    - **추적 시:** 갤러리에 너무 똑같은 사진이 쌓이지 않게 중복 제거.
+
+### 3. 하이브리드 추적 로직 (Hybrid Tracking)
+- 단순히 옷(Body)만 보거나 얼굴(Face)만 보는 것이 아니라, **Face ID로 주인을 확정(Lock)** 짓고, 이후에는 **YOLO의 Tracking ID**를 신뢰하여 ReID 기준을 완화하는 **상호 보완적 로직**이 추적 안정성을 크게 높인다.
+
+---
+
+## 🚀 오늘 한 일 (Work Log)
+
+### 1. 시스템 최적화 (Optimization)
+- **모델 교체:** `resnet50_fc512` → `osnet_x0_25` (경량화)
+- **프레임 스킵 (Frame Skipping):** 매 프레임 연산하지 않고, **3프레임마다** ReID/Face 인식을 수행하도록 캐싱 구현.
+- **Depth 모델 제거:** 무거운 Deep Learning 모델 대신 `500.0 / box_height` 공식으로 거리 추정 대체.
+
+### 2. 스마트 등록 시스템 (Smart Registration)
+- **강제 회전 유도:** 이전 프레임과 유사도가 높으면 진행률이 오르지 않고, 화면에 **"TURN AROUND!"** 경고를 띄워 다양한 각도의 데이터를 수집함.
+- **진행바 UI:** 사용자가 등록 상태를 직관적으로 알 수 있도록 시각화.
+
+### 3. 동적 갤러리 (Dynamic Gallery) & ID Locking
+- **Dynamic Update:** 추적 중 주인이 확실할 때, 현재 옷차림 정보를 갤러리에 실시간 추가(업데이트).
+- **ID Locking:** 얼굴 인식 성공 시 해당 YOLO ID를 '주인'으로 고정하고, 등 돌림 등으로 ReID 점수가 떨어져도 추적을 유지하도록 개선.
+
+### 4. 트러블 슈팅
+- **차원 불일치 에러 해결:** `np.dot` 연산 시 `(1, 512)` 벡터끼리의 연산 오류를 `.T` (전치)와 `.item()`을 사용하여 해결.
+
+---
+
+## 💻 주요 코드 스니펫 (해상도 최적화)
+
+```python
+# 1. 하드웨어에는 1080p 요청 (넓은 화각 확보)
+self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
+self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
+
+while True:
+    ret, frame_raw = self.cap.read()
+    
+    # 2. 연산은 360p로 축소 (처리 속도 확보)
+    # 1920x1080 -> 640x360 (16:9 비율 유지)
+    frame = cv2.resize(frame_raw, (640, 360))
+    
+    # 3. YOLO 추론 (작은 이미지 사용)
+    results = self.yolo.track(frame, imgsz=320)
