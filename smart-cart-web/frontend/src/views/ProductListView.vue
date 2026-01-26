@@ -3,43 +3,43 @@
     <div class="d-flex flex-column fill-height bg-grey-lighten-5">
 
       <header class="d-flex align-center px-6 bg-white elevation-1 z-index-10" style="height: 12vh; flex-shrink: 0;">
-        <div class="font-weight-bold mr-6 text-no-wrap" style="font-size: 3.8vh; min-width: 12vw; color: #111827;">
-          마트 이름
-        </div>
+  <div class="brand-title mr-6 text-no-wrap">
+    카터가든
+  </div>
 
-        <div class="d-flex flex-grow-1 align-center" style="max-width: 65vw;">
-          <v-text-field
-            ref="searchInput"
-            v-model="searchQuery"
-            placeholder="상품 이름을 입력하세요"
-            variant="solo"
-            bg-color="#F3F4F6"
-            flat
-            hide-details
-            rounded="xl"
-            class="search-input"
-            prepend-inner-icon="mdi-magnify"
-            @focus="showSearchKeyboard = true"
-            @keyup.enter="searchProducts"
-          ></v-text-field>
-          <v-btn
-            color="#111827"
-            class="ml-3 text-white font-weight-bold rounded-xl"
-            style="height: 7vh; width: 10vw; font-size: 2.5vh;"
-            elevation="0"
-            @click="searchProducts"
-          >
-            검색
-          </v-btn>
-        </div>
+  <div class="d-flex flex-grow-1 align-center" style="max-width: 65vw;">
+    <v-text-field
+      ref="searchInput"
+      v-model="searchQuery"
+      placeholder="상품 이름을 입력하세요"
+      variant="solo"
+      bg-color="#F3F4F6"
+      flat
+      hide-details
+      rounded="xl"
+      class="search-input"
+      prepend-inner-icon="mdi-magnify"
+      @focus="showSearchKeyboard = true"
+      @keyup.enter="searchProducts"
+    ></v-text-field>
+    <v-btn
+      color="#111827"
+      class="ml-3 text-white font-weight-bold rounded-xl"
+      style="height: 7vh; width: 10vw; font-size: 2.5vh;"
+      elevation="0"
+      @click="searchProducts"
+    >
+      검색
+    </v-btn>
+  </div>
 
-        <div class="d-flex flex-column align-center ml-auto cursor-pointer" @click="goToCart" style="min-width: 8vw;">
-          <v-badge :content="cartStore.cartQuantity" color="red" offset-x="6" offset-y="6">
-            <v-icon style="font-size: 4.5vh;" color="#111827">mdi-cart-outline</v-icon>
-          </v-badge>
-          <span class="font-weight-bold mt-1" style="font-size: 1.8vh;">장바구니</span>
-        </div>
-      </header>
+  <div class="d-flex flex-column align-center ml-auto cursor-pointer" @click="goToCart" style="min-width: 8vw;">
+    <v-badge :content="cartStore.cartQuantity" color="red" offset-x="6" offset-y="6">
+      <v-icon style="font-size: 4.5vh;" color="#111827">mdi-cart-outline</v-icon>
+    </v-badge>
+    <span class="font-weight-bold mt-1" style="font-size: 1.8vh;">장바구니</span>
+  </div>
+</header>
 
       <div class="d-flex flex-grow-1 overflow-hidden">
 
@@ -329,6 +329,18 @@ onMounted(() => {
 
 <style scoped>
 
+.brand-title {
+  font-size: 4.2vh;      /* 크기 약간 확대 */
+  font-weight: 900;      /* 가장 굵은 웨이트로 '딱딱함' 강조 */
+  color: #2e7d32;        /* 카터가든 브랜드 그린 */
+  letter-spacing: -2px;  /* 자간을 좁혀 응축된 제목 느낌 부여 */
+  min-width: 12vw;
+  line-height: 1;
+  /* 텍스트의 엣지를 선명하게 하여 더 단단해 보이게 함 */
+  text-shadow: 1px 0px 0px #2e7d32; 
+}
+
+/* 기존 kiosk-app 폰트 설정 유지 */
 .kiosk-app {
   font-family: 'Pretendard', sans-serif;
   user-select: none;

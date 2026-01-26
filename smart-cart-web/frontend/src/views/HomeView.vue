@@ -1,12 +1,10 @@
 <template>
   <main class="home-page">
     <header class="hero">
-      <div class="logo-line">
-        <span class="logo-mini">구미 </span>
-        <span class="logo-main">E</span>
-        <span class="logo-mini">반 </span>
-        <span class="logo-main">마트</span>
-      </div>
+      <h1 class="main-logo">
+        <span class="logo-accent">C</span>arter
+        <span class="logo-accent">G</span>arden
+      </h1>
       <p class="tagline">쇼핑을 시작해보세요!</p>
     </header>
 
@@ -15,7 +13,7 @@
         <span class="icon-circle" aria-hidden="true">
           <svg viewBox="0 0 24 24" focusable="false">
             <circle cx="12" cy="8" r="3.4" />
-            <path d="M5.5 19.5c1.6-3.2 4.3-4.8 6.5-4.8s4.9 1.6 6.5 4.8" />
+            <path d="M5.5 19.5c1.6-3.2 4.3-4.8 6.5-4.8s4.9 1.6 6.5 4.8" fill="none" stroke="currentColor" stroke-width="2" />
           </svg>
         </span>
         <span class="choice-label">회원</span>
@@ -26,8 +24,8 @@
           <svg viewBox="0 0 24 24" focusable="false">
             <circle cx="8" cy="9" r="2.6" />
             <circle cx="16" cy="9" r="2.6" />
-            <path d="M3.5 19c1.2-2.6 3.4-4 5.5-4s4.3 1.4 5.5 4" />
-            <path d="M10.5 19c1.2-2.6 3.4-4 5.5-4s4.3 1.4 5.5 4" />
+            <path d="M3.5 19c1.2-2.6 3.4-4 5.5-4s4.3 1.4 5.5 4" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M10.5 19c1.2-2.6 3.4-4 5.5-4s4.3 1.4 5.5 4" fill="none" stroke="currentColor" stroke-width="2" />
           </svg>
         </span>
         <span class="choice-label">비회원</span>
@@ -38,51 +36,54 @@
 
 <style scoped>
 .home-page {
-  --brand-orange: #f5a100;
-  --ink: #101010;
   position: relative;
-  height: 100vh; /* 고정 높이 */
-  padding: 8vh 4vw; /* 72px 24px 대신 % 단위 사용 */
+  height: 100vh;
+  padding: 8vh 4vw;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center; /* 중앙 정렬 */
-  gap: 6vh; /* 요소 간 간격 확대 */
+  justify-content: center;
+  gap: 7vh; /* 로고가 커진 만큼 간격 약간 조정 */
   background: white;
   font-family: "Jua", sans-serif;
-  color: var(--ink);
+  color: #101010;
   overflow: hidden;
 }
 
 .hero {
   text-align: center;
   z-index: 1;
-}
-
-.logo-line {
   display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 1.5vw;
+  flex-direction: column;
+  align-items: center;
 }
 
-.logo-mini {
-  font-size: 2.5vw; /* 약 25px */
-  letter-spacing: 0.5vw;
-  font-weight: 600;
+/* 새로운 로고 스타일 */
+.main-logo {
+  margin: 0; /* h1 기본 마진 제거 */
+  font-size: 9vw; /* 전체적으로 시원시원한 크기 */
+  font-weight: 700; /* 두께감 있게 */
+  color: #2e7d32; /* 가든 그린 */
+  letter-spacing: -0.02em; /* 자간을 살짝 좁혀 단단한 느낌 */
+  line-height: 1.1;
+  /* 텍스트에 미세한 그림자를 주어 입체감 추가 (선택사항) */
+  text-shadow: 2px 2px 4px rgba(46, 125, 50, 0.15);
 }
 
-.logo-main {
-  font-size: 10vw; /* 7인치에서 시원하게 보이도록 확대 */
-  font-weight: 700;
-  color: var(--brand-orange);
+/* 첫 글자 강조 포인트 */
+.logo-accent {
+  font-size: 10.5vw; /* 다른 글자보다 살짝만 크게 */
+  color: #1b5e20; /* 약간 더 진한 초록색으로 포인트 */
 }
 
 .tagline {
-  margin-top: 2vh;
-  font-size: 3vw; /* 약 30px */
+  margin-top: 2.5vh;
+  font-size: 3.2vw;
+  color: #555; /* 태그라인 색상을 살짝 연하게 하여 로고 집중도 향상 */
+  font-weight: 500;
 }
 
+/* --- 아래는 기존 카드 디자인 유지 --- */
 .choice-grid {
   width: 90vw;
   display: grid;
@@ -92,7 +93,7 @@
 }
 
 .choice-card {
-  height: 45vh; /* 화면 높이의 절반 가량 차지 */
+  height: 45vh;
   border-radius: 32px;
   display: flex;
   flex-direction: column;
@@ -102,11 +103,16 @@
   text-decoration: none;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
   border: 3px solid transparent;
+  transition: transform 0.2s; /* 클릭 효과 추가 */
+}
+
+.choice-card:active {
+  transform: scale(0.98);
 }
 
 .choice-card.member {
   background: #ffffff;
-  color: var(--ink);
+  color: #101010;
   border-color: #2a2a2a;
 }
 
@@ -125,17 +131,18 @@
 }
 
 .choice-card.guest .icon-circle {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.15);
 }
 
 .icon-circle svg {
   width: 4vw;
   height: 4vw;
   stroke: currentColor;
+  fill: currentColor;
 }
 
 .choice-label {
-  font-size: 4.5vw; /* 터치 버튼 글자 확대 */
+  font-size: 4.5vw;
   font-weight: 600;
 }
 </style>
