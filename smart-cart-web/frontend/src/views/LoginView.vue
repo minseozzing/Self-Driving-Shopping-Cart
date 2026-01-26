@@ -193,7 +193,7 @@ input::placeholder {
 
 /* Snackbar 스타일 */
 .kiosk-toast :deep(.v-snackbar__wrapper) {
-  background-color: #323232 !important; 
+  background-color: #323232 !important;
   min-width: 45vw !important;
   height: 7vh !important;
   border-radius: 12px !important;
@@ -201,13 +201,15 @@ input::placeholder {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-bottom: 3px solid #ff5252;
+  border-bottom: 3px solid var(--toast-accent, #ff5252);
 }
 
 .kiosk-toast :deep(.v-snackbar__content) {
   font-size: 2.5vh !important;
   font-family: 'Jua', sans-serif !important;
   color: #ffffff !important;
-  white-space: nowrap !important; 
+  white-space: nowrap !important;
+  display: flex;
+  align-items: center;
 }
 </style>

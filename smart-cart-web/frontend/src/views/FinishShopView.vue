@@ -66,11 +66,24 @@
       @done="showParkingKeyboard = false"
       @close="showParkingKeyboard = false"
     />
+
+    <v-snackbar
+      v-model="snackbar.show"
+      location="top"
+      :timeout="3000"
+      flat
+      class="kiosk-toast"
+    >
+      <div class="toast-content">
+        <v-icon icon="mdi-alert-circle-outline" class="mr-2" size="small"></v-icon>
+        {{ snackbar.text }}
+      </div>
+    </v-snackbar>
   </main>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/store/user'
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue'
@@ -86,6 +99,7 @@ const showParkingKeyboard = ref(false)
 
 const searchResults = ref([])
 const selectedLocation = ref(null)
+const snackbar = reactive({ show: false, text: '' })
 
 const openParkingModal = () => {
   showParkingModal.value = true
@@ -162,7 +176,8 @@ const goThanks = async () => {
 
 const goGuide = () => {
   if (!selectedLocation.value) {
-    alert('차량을 검색하여 선택해주세요.');
+    snackbar.text = '차량을 검색하여 선택해주세요.';
+    snackbar.show = true;
     return;
   }
   
@@ -350,4 +365,27 @@ const goGuide = () => {
   border: none;
   margin-top: 1vh;
 }
+
+
+.kiosk-toast :deep(.v-snackbar__wrapper) {
+  background-color: #323232 !important;
+  min-width: 45vw !important;
+  height: 7vh !important;
+  border-radius: 12px !important;
+  top: 2vh !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-bottom: 3px solid var(--toast-accent, #ff5252);
+}
+
+.kiosk-toast :deep(.v-snackbar__content) {
+  font-size: 2.5vh !important;
+  font-family: 'Jua', sans-serif !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+  display: flex;
+  align-items: center;
+}
+
 </style>

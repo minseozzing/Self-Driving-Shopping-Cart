@@ -89,7 +89,7 @@
         </v-card>
       </v-dialog>
 
-      <v-snackbar v-model="snackbar.show" location="top" :timeout="2500" flat class="kiosk-toast">
+      <v-snackbar v-model="snackbar.show" location="top" :timeout="2500" flat class="kiosk-toast" style="--toast-accent: #4caf50">
         <div class="toast-content">
           <v-icon icon="mdi-check-circle-outline" class="mr-2" size="small" color="success"></v-icon>
           {{ snackbar.text }}
@@ -358,7 +358,7 @@ const goToProducts = () => router.push('/products');
 
 /* --- 요청하신 키오스크 스타일 스낵바 --- */
 .kiosk-toast :deep(.v-snackbar__wrapper) {
-  background-color: #323232 !important; 
+  background-color: #323232 !important;
   min-width: 45vw !important;
   height: 7vh !important;
   border-radius: 12px !important;
@@ -366,12 +366,12 @@ const goToProducts = () => router.push('/products');
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-bottom: 3px solid #4caf50; /* 성공 의미의 초록색 하단 선 */
+  border-bottom: 3px solid var(--toast-accent, #ff5252);
 }
 
 .kiosk-toast :deep(.v-snackbar__content) {
-  font-size: 2.2vh !important;
-  font-family: 'Inter', sans-serif !important;
+  font-size: 2.5vh !important;
+  font-family: 'Jua', sans-serif !important;
   color: #ffffff !important;
   white-space: nowrap !important;
   display: flex;
