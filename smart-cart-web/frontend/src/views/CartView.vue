@@ -15,11 +15,24 @@
 
       <main class="body-section">
         <section class="product-list-column">
-          <div class="scroll-wrapper">
+          <div v-if="cartItems.length === 0" class="empty-cart-container">
+            <div class="icon-circle">
+              <v-img :src="iconEmptyCart" width="5vw" height="5vw" contain></v-img>
+            </div>
+            <div class="empty-text">장바구니가 비어있습니다</div>
+          </div>
+          <div v-else class="scroll-wrapper">
             <div v-for="item in cartItems" :key="item.id" class="product-card">
               <div class="card-left-group">
                 <div class="product-img-box">
-                  <span class="img-placeholder-icon">📷</span>
+                  <v-img 
+                    v-if="getImageUrl(item)" 
+                    :src="getImageUrl(item)" 
+                    class="rounded-lg"
+                    cover
+                    alt="Product Image"
+                  ></v-img>
+                  <span v-else style="font-size: 2rem;">📷</span>
                 </div>
                 <div class="product-info">
                   <div class="product-name">{{ getItemName(item) }}</div>
@@ -43,17 +56,17 @@
             <v-card class="background-shadow" elevation="24">
               <div class="summary-row row-item-price">
                 <div class="text-wrapper-label">상품 금액</div>
-                <div class="text-wrapper-value">{{ formatPrice(totalPrice > 0 ? totalPrice - 3000 : 0) }} 원</div>
+                <div class="text-wrapper-value">{{ formatPrice(totalPrice) }} 원</div>
               </div>
               <div class="summary-row row-discount">
                 <div class="text-wrapper-label">할인 금액</div>
-                <div class="text-wrapper-discount">- 0 원</div>
+                <div class="text-wrapper-discount">- {{ formatPrice(discountAmount) }} 원</div>
               </div>
               <div class="horizontal-border">
                 <div class="summary-row row-final">
                   <div class="text-wrapper-label-sm">최종 결제 금액</div>
                   <div class="paragraph-total">
-                    <div class="element-total">{{ formatPrice(totalPrice) }}</div>
+                    <div class="element-total">{{ formatPrice(finalPrice) }}</div>
                     <div class="text-wrapper-unit">원</div>
                   </div>
                 </div>
@@ -122,16 +135,18 @@ import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useCartStore } from '@/store/cart';
 import { useUserStore } from '@/store/user';
+import { getImageUrl } from '@/utils/imageUtils';
 
 import iconCart from '@/assets/Cart.png';
 import iconToPurchase from '@/assets/ToPurchase.png';
 import iconToFollow from '@/assets/ToFollow.png';
 import iconToList from '@/assets/ToList.png';
+import iconEmptyCart from '@/assets/empty_cart.png';
 
 const router = useRouter();
 const cartStore = useCartStore();
 const userStore = useUserStore();
-const { cartItems, lastRfidEvent } = storeToRefs(cartStore);
+const { cartItems, lastRfidEvent, discountAmount, finalPrice } = storeToRefs(cartStore);
 const userName = computed(() => userStore.getUserName);
 
 const deleteDialog = ref(false);
@@ -140,10 +155,11 @@ const snackbar = reactive({ show: false, text: '' });
 
 const totalPrice = computed(() => {
   const itemsSum = cartItems.value.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  return itemsSum > 0 ? itemsSum + 3000 : 0;
+  return itemsSum;
 });
 
 const formatPrice = (price) => price.toLocaleString();
+
 const getItemName = (item) => item?.product_name || item?.name || '';
 const getItemTagId = (item) => item?.product_id ?? item?.id;
 
@@ -652,5 +668,32 @@ const goToProducts = () => router.push('/products');
   font-size: 2.34vw; /* 24px/1024px */
   font-weight: 700;
   line-height: 5.33vh; /* 32px/600px */
+}
+
+/* Empty Cart UI */
+.empty-cart-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+  height: 100%;
+}
+
+.icon-circle {
+  width: 8vw;
+  height: 8vw;
+  background-color: #e5e7eb; /* 회색 원 */
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-text {
+  font-size: 2vw;
+  color: #6b7280;
+  font-weight: 600;
 }
 </style>
