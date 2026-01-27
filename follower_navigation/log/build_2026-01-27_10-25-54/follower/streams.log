@@ -1,0 +1,18 @@
+[0.676s] Invoking command in '/home/gzero/S14P11D201/follower_navigation/build/follower': PYTHONPATH=/home/gzero/S14P11D201/follower_navigation/build/follower/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/gzero/S14P11D201/follower_navigation/install/follower/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/gzero/S14P11D201/follower_navigation/build/follower/build --no-deps symlink_data
+[0.921s] running develop
+[1.036s] running egg_info
+[1.036s] writing follower.egg-info/PKG-INFO
+[1.036s] writing dependency_links to follower.egg-info/dependency_links.txt
+[1.037s] writing entry points to follower.egg-info/entry_points.txt
+[1.037s] writing requirements to follower.egg-info/requires.txt
+[1.037s] writing top-level names to follower.egg-info/top_level.txt
+[1.038s] reading manifest file 'follower.egg-info/SOURCES.txt'
+[1.038s] writing manifest file 'follower.egg-info/SOURCES.txt'
+[1.074s] running build_ext
+[1.074s] Creating /home/gzero/S14P11D201/follower_navigation/install/follower/lib/python3.10/site-packages/follower.egg-link (link to .)
+[1.075s] Installing follower_node script to /home/gzero/S14P11D201/follower_navigation/install/follower/lib/follower
+[1.075s] Installing yolo_node script to /home/gzero/S14P11D201/follower_navigation/install/follower/lib/follower
+[1.075s] 
+[1.075s] Installed /home/gzero/S14P11D201/follower_navigation/build/follower
+[1.075s] running symlink_data
+[1.100s] Invoked command in '/home/gzero/S14P11D201/follower_navigation/build/follower' returned '0': PYTHONPATH=/home/gzero/S14P11D201/follower_navigation/build/follower/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/gzero/S14P11D201/follower_navigation/install/follower/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/gzero/S14P11D201/follower_navigation/build/follower/build --no-deps symlink_data

@@ -1,0 +1,22 @@
+running develop
+running egg_info
+creating follower.egg-info
+writing follower.egg-info/PKG-INFO
+writing dependency_links to follower.egg-info/dependency_links.txt
+writing entry points to follower.egg-info/entry_points.txt
+writing requirements to follower.egg-info/requires.txt
+writing top-level names to follower.egg-info/top_level.txt
+writing manifest file 'follower.egg-info/SOURCES.txt'
+reading manifest file 'follower.egg-info/SOURCES.txt'
+writing manifest file 'follower.egg-info/SOURCES.txt'
+running build_ext
+Creating /home/gzero/S14P11D201/follower_navigation/install/follower/lib/python3.10/site-packages/follower.egg-link (link to .)
+Installing follower_node script to /home/gzero/S14P11D201/follower_navigation/install/follower/lib/follower
+
+Installed /home/gzero/S14P11D201/follower_navigation/build/follower
+running symlink_data
+creating /home/gzero/S14P11D201/follower_navigation/install/follower/share/ament_index
+creating /home/gzero/S14P11D201/follower_navigation/install/follower/share/ament_index/resource_index
+creating /home/gzero/S14P11D201/follower_navigation/install/follower/share/ament_index/resource_index/packages
+symbolically linking /home/gzero/S14P11D201/follower_navigation/build/follower/resource/follower -> /home/gzero/S14P11D201/follower_navigation/install/follower/share/ament_index/resource_index/packages
+symbolically linking /home/gzero/S14P11D201/follower_navigation/build/follower/package.xml -> /home/gzero/S14P11D201/follower_navigation/install/follower/share/follower
