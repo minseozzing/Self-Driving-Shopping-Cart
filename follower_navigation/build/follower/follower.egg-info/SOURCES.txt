@@ -3,6 +3,7 @@ setup.cfg
 setup.py
 follower/__init__.py
 follower/follower_node.py
+follower/nav_follower_node.py
 follower/yolo_node.py
 follower.egg-info/PKG-INFO
 follower.egg-info/SOURCES.txt
