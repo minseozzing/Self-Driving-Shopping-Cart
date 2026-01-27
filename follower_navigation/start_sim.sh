@@ -18,12 +18,13 @@ echo "추종 타겟(small_human)을 로봇 정면에 소환합니다..."
 ros2 run gazebo_ros spawn_entity.py \
     -file ./small_human.sdf \
     -entity small_human \
-    -x 1.5 -y 0.0 -z 0.5
+    -x 0.0 -y 0.0 -z 0.0
 
 echo "------------------------------------------------"
 echo "설정 완료! 이제 다른 터미널에서 노드들을 실행하세요."
-echo "1. ros2 run follower yolo_node"
-echo "2. ros2 run follower follower_node"
+echo "1. ros2 run follower yolo_node --ros-args -p use_sim_time:=true"
+echo "2. ros2 run follower follower_node --ros-args -p use_sim_time:=true"
+echo "3. ros2 run rqt_image_view rqt_image_view"
 echo "------------------------------------------------"
 
 # 스크립트가 종료되어 Gazebo가 꺼지는 것을 방지
