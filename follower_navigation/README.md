@@ -2,7 +2,7 @@
 
 YOLO 기반의 객체 인식, ReID(객체 재식별), 그리고 LiDAR 데이터를 결합하여 사용자를 자동으로 추적하는 지능형 제어 시스템입니다.
 
-##필수 주의사항: Python 라이브러리 버전 충돌
+## 필수 주의사항: Python 라이브러리 버전 충돌
 
 현재 ROS 2 Humble 및 주요 AI 라이브러리는 **NumPy 2.0 버전과 호환되지 않습니다.** 반드시 아래 순서대로 설치하여 버전을 고정해야 합니다.
 
@@ -60,10 +60,13 @@ source install/setup.bash
 ## 긴급 조치 가이드
 
 **1. "AttributeError: _ARRAY_API not found" 에러 발생 시**
+
 NumPy가 2.0으로 자동 업데이트된 경우입니다. 아래 명령어로 즉시 복구하세요.
+
 `pip install "numpy==1.26.4" "opencv-python<4.9" matplotlib --force-reinstall`
 
 **2. "package 'joint_state_publisher' not found" 에러 발생 시**
+
 `sudo apt install ros-humble-joint-state-publisher`를 실행하세요.
 
 ---
