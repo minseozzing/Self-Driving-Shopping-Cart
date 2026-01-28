@@ -1,0 +1,25 @@
+[0.521s] Invoking command in '/home/gzero/S14P11D201/build/follower': PYTHONPATH=/home/gzero/S14P11D201/build/follower/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/gzero/S14P11D201/install/follower/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/gzero/S14P11D201/build/follower/build --no-deps symlink_data
+[0.669s] running develop
+[0.766s] running egg_info
+[0.766s] creating follower.egg-info
+[0.767s] writing follower.egg-info/PKG-INFO
+[0.767s] writing dependency_links to follower.egg-info/dependency_links.txt
+[0.767s] writing entry points to follower.egg-info/entry_points.txt
+[0.767s] writing requirements to follower.egg-info/requires.txt
+[0.767s] writing top-level names to follower.egg-info/top_level.txt
+[0.767s] writing manifest file 'follower.egg-info/SOURCES.txt'
+[0.768s] reading manifest file 'follower.egg-info/SOURCES.txt'
+[0.768s] writing manifest file 'follower.egg-info/SOURCES.txt'
+[0.792s] running build_ext
+[0.792s] Creating /home/gzero/S14P11D201/install/follower/lib/python3.10/site-packages/follower.egg-link (link to .)
+[0.793s] Installing follower_node script to /home/gzero/S14P11D201/install/follower/lib/follower
+[0.793s] Installing yolo_node script to /home/gzero/S14P11D201/install/follower/lib/follower
+[0.793s] 
+[0.794s] Installed /home/gzero/S14P11D201/build/follower
+[0.794s] running symlink_data
+[0.794s] creating /home/gzero/S14P11D201/install/follower/share/ament_index
+[0.794s] creating /home/gzero/S14P11D201/install/follower/share/ament_index/resource_index
+[0.794s] creating /home/gzero/S14P11D201/install/follower/share/ament_index/resource_index/packages
+[0.794s] symbolically linking /home/gzero/S14P11D201/build/follower/resource/follower -> /home/gzero/S14P11D201/install/follower/share/ament_index/resource_index/packages
+[0.794s] symbolically linking /home/gzero/S14P11D201/build/follower/package.xml -> /home/gzero/S14P11D201/install/follower/share/follower
+[0.812s] Invoked command in '/home/gzero/S14P11D201/build/follower' returned '0': PYTHONPATH=/home/gzero/S14P11D201/build/follower/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/gzero/S14P11D201/install/follower/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/gzero/S14P11D201/build/follower/build --no-deps symlink_data

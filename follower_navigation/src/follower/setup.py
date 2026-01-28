@@ -26,6 +26,7 @@ setup(
         'console_scripts': [
 		'follower_node = follower.follower_node:main',
     		'yolo_node = follower.yolo_node:main',
+		'nav_follower_node = follower.nav_follower_node:main'
         ],
     },
 )
