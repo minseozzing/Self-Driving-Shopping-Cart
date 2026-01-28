@@ -74,8 +74,8 @@
 
         <aside class="bg-white border-s d-flex flex-column pa-4 overflow-y-auto hide-scrollbar position-relative"
           style="width: 28vw; flex-shrink: 0;">
-          <div class="font-weight-bold d-flex align-center mb-4" style="font-size: 2.4vh; color: #1D4ED8;">
-            <v-icon color="blue" class="mr-2" style="font-size: 3.2vh;">mdi-auto-awesome</v-icon>
+          <div class="font-weight-bold d-flex align-center mb-2" style="font-size: 3.4vh; color: #1D4ED8;">
+            <v-icon color="blue" class="mr-2" style="font-size: 1.2vh;">mdi-auto-awesome</v-icon>
             AI 추천 상품
           </div>
 
@@ -88,7 +88,7 @@
           <v-card v-else-if="cartStore.recommendedProduct" class="rounded-xl border elevation-0 d-flex flex-column"
             style="border-color: #E5E7EB !important; height: auto; max-height: 48vh;">
             <v-img v-if="getImageUrl(cartStore.recommendedProduct)" :src="getImageUrl(cartStore.recommendedProduct)"
-              height="20vh" cover class="bg-grey-lighten-2 rounded-t-xl" transition="fade-transition">
+              height="20vh" contain class="bg-grey-white rounded-t-xl" transition="fade-transition">
               <template v-slot:placeholder>
                 <div class="d-flex align-center justify-center fill-height" style="background-color: #EFF6FF;">
                   <v-icon style="font-size: 9vh;" color="#BFDBFE">mdi-package-variant</v-icon>
@@ -100,9 +100,11 @@
               <v-icon style="font-size: 9vh;" color="#BFDBFE">mdi-package-variant</v-icon>
             </div>
 
+            <v-divider></v-divider>
+
             <div class="pa-4 bg-white d-flex flex-column">
               <div class="mb-4">
-                <div class="font-weight-bold mb-1" style="font-size: 2.4vh; color: #374151;">{{
+                <div class="font-weight-bold mb-1" style="font-size: 3.4vh; color: #374151;">{{
                   cartStore.recommendedProduct.product_name }}</div>
                 <div class="text-blue-darken-2 font-weight-bold" style="font-size: 3vh;">{{
                   formatPrice(cartStore.recommendedProduct.price) }}</div>
