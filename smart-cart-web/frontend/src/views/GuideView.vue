@@ -1,7 +1,7 @@
 <template>
   <v-app class="kiosk-app">
     <div class="d-flex flex-column fill-height bg-grey-lighten-5">
-      <div class="d-flex flex-grow-1 overflow-hidden">
+      <div class="d-flex flex-grow-1 overflow-hidden page-gutter guide-main">
         <section class="panel info-panel">
           <div class="status">
             <p class="status-line">{{ statusText }}</p>
@@ -32,7 +32,7 @@
               <div class="footer-icon-wrapper">
                 <v-img :src="locationIcon" alt="location icon" class="footer-icon-follow"></v-img>
               </div>
-              <div class="footer-text-follow">목적지 변경 (Change)</div>
+              <div class="footer-text-follow">목적지 변경</div>
             </div>
           </v-btn>
 
@@ -52,8 +52,8 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import moveIcon from '@/assets/move.png'
-import pauseIcon from '@/assets/pause.png'
-import playIcon from '@/assets/play.png'
+import pauseIcon from '@/assets/Stop.png'
+import playIcon from '@/assets/Play.png'
 import locationIcon from '@/assets/location.png'
 import rosManager from '@/api/rosManager'
 
@@ -96,7 +96,7 @@ const destX = computed(() => route.query.x || 0);
 const destY = computed(() => route.query.y || 0);
 
 const pauseLabel = computed(() =>
-  isPaused.value ? '주행 시작 (Start)' : '일시 정지 (Stop)'
+  isPaused.value ? '주행 시작' : '일시 정지'
 )
 
 const iconSrc = computed(() => moveIcon) // Assuming move.png for exploration
@@ -119,25 +119,32 @@ const togglePause = () => {
 
 <style scoped>
 .kiosk-app {
-  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+  font-family: var(--kiosk-font);
   user-select: none;
 }
 
 .panel {
   background: #ffffff;
-  margin: 1vh; 
+  margin: 0;
   border-radius: 20px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
   border: 1px solid #ececec;
   display: flex;
-  flex: 1;
+  flex: 0 0 47.5vw;
   flex-direction: column;
   justify-content: center;
   align-items: center;
 }
 
+.guide-main {
+  justify-content: center;
+  align-items: stretch;
+  gap: 1.56vw;
+}
+
 .info-panel {
   gap: 3.33vh;
+  padding: 3.33vh;
 }
 
 /* 지도 영역이 패널 안에서 꽉 차도록 설정 */
@@ -158,13 +165,14 @@ const togglePause = () => {
 .status {
   font-size: 5.33vh;
   font-weight: 600;
+  color: var(--kiosk-green-800);
 }
 
 .icon-wrap {
   width: 23.33vh;
   height: 23.33vh;
   border-radius: 50%;
-  background: #0b0b0b;
+  background: var(--kiosk-green-800);
   display: grid;
   place-items: center;
 }
@@ -175,7 +183,7 @@ const togglePause = () => {
 }
 
 .destination {
-  color: #2b6df6;
+  color: var(--kiosk-green-800);
   text-align: center;
 }
 
@@ -193,7 +201,7 @@ const togglePause = () => {
 .footer-section {
   align-items: flex-start;
   background-color: #ffffff;
-  border-top: 1px solid #f8fafc;
+  border-top: 1px solid #166534;
   display: flex;
   flex-direction: column;
   padding: 2.67vh 1.56vw;
@@ -216,7 +224,7 @@ const togglePause = () => {
 .footer-btn-follow {
   all: unset;
   align-items: center;
-  border: 1px solid #e2e8f0 !important;
+  border: 1px solid #166534 !important;
   border-radius: 16px !important;
   box-sizing: border-box;
   display: flex;
@@ -249,7 +257,7 @@ const togglePause = () => {
 }
 
 .footer-text-follow {
-  color: #0f172a;
+  color: #14532d;
   font-size: 2.34vw;
   font-weight: 700;
   line-height: 5.33vh;
@@ -258,7 +266,7 @@ const togglePause = () => {
 .footer-btn-list {
   all: unset;
   align-items: center;
-  background-color: #111827 !important;
+  background-color: #166534 !important;
   border-radius: 16px !important;
   box-sizing: border-box;
   display: flex;
@@ -272,8 +280,9 @@ const togglePause = () => {
 }
 
 .footer-icon-list {
-  height: 3.75vh !important;
-  width: 2.2vw !important;
+  height: 4vh !important;
+  width: 2.34vw !important;
+  filter: brightness(0) invert(1);
 }
 
 .footer-text-list {

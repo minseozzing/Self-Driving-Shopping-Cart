@@ -19,8 +19,8 @@
   justify-content: center;
   /* 7인치 화면에서 눈이 편안한 밝은 회색 배경 */
   background: #f5f5f5; 
-  font-family: "Jua", sans-serif;
-  color: #111111;
+  font-family: var(--kiosk-font);
+  color: #14532d;
   text-align: center;
   overflow: hidden;
 }

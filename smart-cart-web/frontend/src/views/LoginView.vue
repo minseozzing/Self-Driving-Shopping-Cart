@@ -115,14 +115,14 @@ const handleLogin = async() => {
 .password-input::placeholder {
   letter-spacing: normal !important; /* 부모의 0.3em 무시 */
   font-size: 2.5vh;
-  color: #aaa;
+  color: #6b7280;
 }
 
 /* 아이디 플레이스홀더도 동일하게 설정 */
 input::placeholder {
   letter-spacing: normal !important;
   font-size: 2.5vh;
-  color: #aaa;
+  color: #6b7280;
 }
 
 /* 실제 비밀번호 입력 시 점(●)의 간격만 넓게 유지 */
@@ -138,12 +138,12 @@ input::placeholder {
   flex-direction: column;
   align-items: center;
   background: #ffffff;
-  font-family: "Jua", sans-serif;
+  font-family: var(--kiosk-font);
   overflow: hidden;
 }
 
 .hero { margin-bottom: 3vh; }
-.tagline { font-size: 5vh; font-weight: 800; }
+.tagline { font-size: 5vh; font-weight: 800; color: var(--kiosk-green-900); }
 
 .login-card {
   width: 50vw;
@@ -153,22 +153,31 @@ input::placeholder {
   display: flex;
   flex-direction: column;
   gap: 2vh;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
-  border: 2px solid #2a2a2a;
+  box-shadow: 0 18px 40px rgba(20, 83, 45, 0.12);
+  border: 2px solid #166534;
   transition: transform 0.3s ease;
 }
 
 .login-card.keyboard-up { transform: translateY(-12vh); }
 
 .field { display: flex; flex-direction: column; gap: 1vh; }
-.field-label { font-size: 2.5vh; font-weight: 600; }
+.field-label { font-size: 2.5vh; font-weight: 600; color: var(--kiosk-green-900); }
 
 .field input {
   height: 7.5vh;
   border-radius: 14px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid #166534;
   padding: 0 2vw;
   font-size: 2.8vh;
+  background: #f6fdf8;
+  color: var(--kiosk-green-900);
+  box-shadow: inset 0 0 0 1px rgba(22, 101, 52, 0.08);
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--kiosk-green-800);
+  box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.18);
 }
 
 .primary-btn, .secondary-btn {
@@ -180,8 +189,8 @@ input::placeholder {
   cursor: pointer;
 }
 
-.primary-btn { background: #060606; color: #ffffff; margin-top: 1vh; }
-.secondary-btn { background: #ffffff; border: 2px solid #2a2a2a; color: #101010; }
+.primary-btn { background: var(--kiosk-green-800); color: #ffffff; margin-top: 1vh; }
+.secondary-btn { background: #ffffff; border: 2px solid #166534; color: var(--kiosk-green-900); }
 
 .keyboard-container {
   position: fixed;
@@ -193,7 +202,7 @@ input::placeholder {
 
 /* Snackbar 스타일 */
 .kiosk-toast :deep(.v-snackbar__wrapper) {
-  background-color: #323232 !important;
+  background-color: var(--kiosk-green-900) !important;
   min-width: 45vw !important;
   height: 7vh !important;
   border-radius: 12px !important;
@@ -201,12 +210,12 @@ input::placeholder {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-bottom: 3px solid var(--toast-accent, #ff5252);
+  border-bottom: 3px solid var(--kiosk-green-600);
 }
 
 .kiosk-toast :deep(.v-snackbar__content) {
   font-size: 2.5vh !important;
-  font-family: 'Jua', sans-serif !important;
+  font-family: var(--kiosk-font) !important;
   color: #ffffff !important;
   white-space: nowrap !important;
   display: flex;

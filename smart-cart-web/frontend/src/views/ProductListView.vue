@@ -2,37 +2,38 @@
   <v-app class="kiosk-app">
     <div class="d-flex flex-column fill-height bg-grey-lighten-5">
 
-      <header class="d-flex align-center px-6 bg-white elevation-1 z-index-10" style="height: 12vh; flex-shrink: 0;">
-        <div class="brand-title mr-6 text-no-wrap">
+      <header class="d-flex align-center bg-white elevation-1 z-index-10 product-header page-gutter"
+        style="height: 12vh; flex-shrink: 0;">
+        
+        <div class="brand-title text-no-wrap">
           카터가든
         </div>
 
-        <div class="d-flex flex-grow-1 align-center" style="max-width: 65vw;">
+        <div class="d-flex align-center search-area">
           <v-text-field ref="searchInput" v-model="searchQuery" placeholder="상품 이름을 입력하세요" variant="solo"
-            bg-color="#F3F4F6" flat hide-details rounded="xl" class="search-input" prepend-inner-icon="mdi-magnify"
+            bg-color="#ffffff" flat hide-details rounded="xl" class="search-input" prepend-inner-icon="mdi-magnify"
             @focus="showSearchKeyboard = true" @keyup.enter="searchProducts"></v-text-field>
-          <v-btn color="#111827" class="ml-3 text-white font-weight-bold rounded-xl"
-            style="height: 7vh; width: 10vw; font-size: 2.5vh;" elevation="0" @click="searchProducts">
+          <v-btn color="#166534" class="ml-3 text-white font-weight-bold rounded-xl search-btn"
+            elevation="0" @click="searchProducts">
             검색
           </v-btn>
         </div>
 
-        <div class="d-flex flex-column align-center ml-auto cursor-pointer" @click="goToCart" style="min-width: 8vw;">
-          <v-badge :content="cartStore.cartQuantity" color="red" offset-x="6" offset-y="6">
-            <v-icon style="font-size: 4.5vh;" color="#111827">mdi-cart-outline</v-icon>
+        <div class="d-flex flex-column align-center cart-section cursor-pointer" @click="goToCart">
+          <v-badge :content="cartStore.cartQuantity" color="#16a34a" offset-x="6" offset-y="6">
+            <v-icon style="font-size: 4.5vh;" color="#166534">mdi-cart-outline</v-icon>
           </v-badge>
-          <span class="font-weight-bold mt-1" style="font-size: 1.8vh;">장바구니</span>
+          <span class="font-weight-bold mt-1 cart-label" style="font-size: 1.8vh;">장바구니</span>
         </div>
       </header>
 
       <div class="d-flex flex-grow-1 overflow-hidden">
-
-        <aside class="bg-white border-e d-flex flex-column pa-3 overflow-y-auto hide-scrollbar"
+        <aside class="bg-white border-e d-flex flex-column overflow-y-auto hide-scrollbar category-panel"
           style="width: 20vw; flex-shrink: 0;">
           <v-list bg-color="transparent" class="pa-0" density="compact">
             <v-list-item v-for="cat in categoryList" :key="cat.category_id" rounded="xl" class="mb-2"
               style="min-height: 7vh;"
-              :class="selectedCategory === cat.category_id ? 'bg-grey-darken-4 text-white' : 'text-grey-darken-1'"
+              :class="selectedCategory === cat.category_id ? 'category-active' : 'category-inactive'"
               @click="filterByCategory(cat.category_id)">
               <v-list-item-title class="font-weight-bold text-center" style="font-size: 2.2vh;">
                 {{ cat.category_name }}
@@ -49,7 +50,7 @@
                 style="width: 12vh; height: 12vh;" loading="lazy" transition="fade-transition">
                 <template v-slot:placeholder>
                   <div class="d-flex align-center justify-center fill-height bg-grey-lighten-3">
-                    <v-progress-circular indeterminate color="grey-lighten-1" size="24"></v-progress-circular>
+                    <v-progress-circular indeterminate color="#a7f3d0" size="24"></v-progress-circular>
                   </div>
                 </template>
               </v-img>
@@ -59,7 +60,7 @@
                 <span class="text-grey-darken-1" style="font-size: 2.2vh;">{{ formatPrice(product.price) }}</span>
               </div>
 
-              <v-btn icon color="#111827" class="text-white" style="width: 7vh; height: 7vh;" elevation="0"
+              <v-btn icon color="#166534" class="text-white" style="width: 7vh; height: 7vh;" elevation="0"
                 @click="moveRobotToProduct(product)">
                 <v-icon style="font-size: 3.5vh;">mdi-cart-arrow-down</v-icon>
               </v-btn>
@@ -67,76 +68,57 @@
           </div>
 
           <div v-else class="flex-grow-1 d-flex flex-column align-center justify-center text-grey">
-            <v-icon style="font-size: 10vh;" class="mb-4" color="grey-lighten-1">mdi-store-search-outline</v-icon>
+            <v-icon style="font-size: 10vh;" class="mb-4" color="#a7f3d0">mdi-store-search-outline</v-icon>
             <div style="font-size: 3vh; font-weight: 500;">검색된 상품이 없습니다.</div>
           </div>
         </main>
 
-        <aside class="bg-white border-s d-flex flex-column pa-4 overflow-y-auto hide-scrollbar position-relative"
+        <aside class="bg-white border-s d-flex flex-column overflow-y-auto hide-scrollbar recommendation-panel"
           style="width: 28vw; flex-shrink: 0;">
-          <div class="font-weight-bold d-flex align-center mb-4" style="font-size: 2.4vh; color: #1D4ED8;">
-            <v-icon color="blue" class="mr-2" style="font-size: 3.2vh;">mdi-auto-awesome</v-icon>
+          <div class="font-weight-bold d-flex align-left mb-4" style="font-size: 2.4vh; color: #166534;">
             AI 추천 상품
           </div>
 
           <div v-if="cartStore.isLoadingRecommendation"
             class="flex-grow-1 d-flex flex-column align-center justify-center text-grey">
-            <v-progress-circular indeterminate color="blue" class="mb-4" size="50"></v-progress-circular>
+            <v-progress-circular indeterminate color="#16a34a" class="mb-4" size="50"></v-progress-circular>
             <div style="font-size: 2.2vh;">AI 추천 중...</div>
           </div>
 
-          <v-card v-else-if="cartStore.recommendedProduct" class="rounded-xl border elevation-0 d-flex flex-column"
+          <v-card v-else-if="cartStore.recommendedProduct" class="rounded-xl border elevation-0 d-flex flex-column recommended-card"
             style="border-color: #E5E7EB !important; height: auto; max-height: 48vh;">
             <v-img v-if="getImageUrl(cartStore.recommendedProduct)" :src="getImageUrl(cartStore.recommendedProduct)"
-              height="20vh" cover class="bg-grey-lighten-2 rounded-t-xl" transition="fade-transition">
-              <template v-slot:placeholder>
-                <div class="d-flex align-center justify-center fill-height" style="background-color: #EFF6FF;">
-                  <v-icon style="font-size: 9vh;" color="#BFDBFE">mdi-package-variant</v-icon>
-                </div>
-              </template>
+              height="20vh" contain class="bg-white rounded-t-xl recommended-image" transition="fade-transition">
             </v-img>
-            <div v-else class="d-flex align-center justify-center rounded-t-xl"
-              style="height: 20vh; background-color: #EFF6FF;">
-              <v-icon style="font-size: 9vh;" color="#BFDBFE">mdi-package-variant</v-icon>
-            </div>
-
             <div class="pa-4 bg-white d-flex flex-column">
               <div class="mb-4">
-                <div class="font-weight-bold mb-1" style="font-size: 2.4vh; color: #374151;">{{
-                  cartStore.recommendedProduct.product_name }}</div>
-                <div class="text-blue-darken-2 font-weight-bold" style="font-size: 3vh;">{{
-                  formatPrice(cartStore.recommendedProduct.price) }}</div>
+                <div class="font-weight-bold mb-1" style="font-size: 2.4vh; color: #166534;">
+                  {{ cartStore.recommendedProduct.product_name }}
+                </div>
+                <div class="text-green-darken-2 font-weight-bold" style="font-size: 3vh;">
+                  {{ formatPrice(cartStore.recommendedProduct.price) }}
+                </div>
               </div>
-
-              <v-btn block color="#111827" class="text-white font-weight-bold rounded-lg"
-                style="height: 6.5vh; font-size: 2.2vh;" elevation="0" @click="addToCart(cartStore.recommendedProduct)">
+              <v-btn block color="#166534" class="text-white font-weight-bold rounded-lg"
+                style="height: 6.5vh; font-size: 2.2vh;" elevation="0" @click="moveRobotToProduct(cartStore.recommendedProduct)">
                 담으러 가기
               </v-btn>
             </div>
           </v-card>
-
-          <div v-else class="flex-grow-1 d-flex flex-column align-center justify-center text-grey">
-            <v-icon style="font-size: 8vh;" class="mb-2">mdi-robot-confused-outline</v-icon>
-            <div style="font-size: 2vh;">추천 상품을 불러오지 못했습니다.</div>
-          </div>
         </aside>
-
       </div>
 
       <virtual-keyboard :isActive="showSearchKeyboard" @input="handleSearchKeyboardInput"
         @done="showSearchKeyboard = false" @close="showSearchKeyboard = false" />
 
-      <footer class="footer-section">
+      <footer class="footer-section page-gutter">
         <div class="footer-container">
           <v-btn class="footer-btn-follow" variant="outlined" @click="startFollowMode">
             <div class="footer-btn-content">
-              <div class="footer-icon-wrapper">
-                <v-img :src="iconToFollow" alt="Follow" class="footer-icon-follow"></v-img>
-              </div>
+              <v-img :src="iconToFollow" alt="Follow" class="footer-icon-follow"></v-img>
               <div class="footer-text-follow">따라가기 모드</div>
             </div>
           </v-btn>
-
           <v-btn class="footer-btn-list" @click="finishShopping">
             <div class="footer-btn-content">
               <v-img :src="iconFinish" alt="Finish" class="footer-icon-list"></v-img>
@@ -151,10 +133,9 @@
 
 
 <script setup>
-import { ref, onMounted, computed, watch } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCartStore } from '@/store/cart';
-import { useUserStore } from '@/store/user';
 import { getCategories } from '@/api/productApi';
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue';
 import iconToFollow from '@/assets/ToFollow.png';
@@ -170,8 +151,6 @@ const selectedCategory = ref(0);
 const showSearchKeyboard = ref(false);
 const categoryList = ref([]);
 
-// API 호출 없이 스토어 데이터로 즉시 필터링 (Computed)
-// cartStore의 allProducts가 업데이트되면 자동으로 반응함
 const productList = computed(() => {
   return cartStore.getFilteredProducts(selectedCategory.value, searchQuery.value);
 });
@@ -191,7 +170,7 @@ const formatPrice = (price) => {
 
 const filterByCategory = (id) => {
   selectedCategory.value = id;
-  searchQuery.value = ''; // 카테고리 선택 시 검색어 초기화
+  searchQuery.value = '';
 };
 
 const goToCart = () => router.push({ name: 'cart' });
@@ -201,7 +180,7 @@ const handleSearchKeyboardInput = (key) => {
     searchQuery.value = searchQuery.value.slice(0, -1);
   } else if (key === 'Enter') {
     showSearchKeyboard.value = false;
-    searchProducts(); // 검색 실행 로직 통합
+    searchProducts();
   } else {
     searchQuery.value += key;
   }
@@ -209,7 +188,7 @@ const handleSearchKeyboardInput = (key) => {
 
 const searchProducts = () => {
   if (searchQuery.value.trim()) {
-    selectedCategory.value = 0; // 검색어 입력 시 카테고리를 '전체'로 변경
+    selectedCategory.value = 0;
   }
   showSearchKeyboard.value = false;
 };
@@ -222,7 +201,6 @@ const moveRobotToProduct = (product) => {
     location_code: product.location?.location_code || ''
   };
   rosManager.sendDestination(locationData);
-
   router.push({
     name: 'guide',
     query: {
@@ -237,25 +215,7 @@ const moveRobotToProduct = (product) => {
 
 const addToCart = (product) => {
   cartStore.addProduct(product);
-
-  const locationData = {
-    tag: 'PRODUCT',
-    pos_x: product.location?.pos_x || 0,
-    pos_y: product.location?.pos_y || 0,
-    location_code: product.location?.location_code || ''
-  };
-  rosManager.sendDestination(locationData);
-
-  router.push({
-    name: 'guide',
-    query: {
-      from: 'products',
-      name: product.product_name,
-      code: product.location?.location_code || '',
-      x: product.location?.pos_x || 0,
-      y: product.location?.pos_y || 0
-    }
-  });
+  moveRobotToProduct(product);
 };
 
 const startFollowMode = () => router.push({ name: 'follow' });
@@ -263,7 +223,6 @@ const finishShopping = () => router.push({ name: 'payment' });
 
 onMounted(() => {
   loadCategories();
-  // 데이터가 없으면 로드 (앱 시작 시 App.vue에서 로드 실패했을 경우 대비)
   if (cartStore.allProducts.length === 0) {
     cartStore.loadAllProducts();
   }
@@ -271,55 +230,91 @@ onMounted(() => {
 </script>
 
 
-
 <style scoped>
-.brand-title {
-  font-size: 4.2vh;
-  /* 크기 약간 확대 */
-  font-weight: 900;
-  /* 가장 굵은 웨이트로 '딱딱함' 강조 */
-  color: #2e7d32;
-  /* 카터가든 브랜드 그린 */
-  letter-spacing: -2px;
-  /* 자간을 좁혀 응축된 제목 느낌 부여 */
-  min-width: 12vw;
-  line-height: 1;
-  /* 텍스트의 엣지를 선명하게 하여 더 단단해 보이게 함 */
-  text-shadow: 1px 0px 0px #2e7d32;
+/* 1. 헤더 영역 스타일 */
+.product-header {
+  justify-content: space-between;
+  gap: 1.56vw;
 }
 
-/* 기존 kiosk-app 폰트 설정 유지 */
+.brand-title{
+  margin-left: 4vw;
+  font-family: 'Cafe24 Ssurround', 'Black Han Sans', var(--kiosk-font), sans-serif;
+  font-size: 4.3vh;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: var(--kiosk-green-800);
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.03);
+}
+
+
+.search-area {
+  flex: 0 1 65vw;
+  margin-left: 1.56vw;
+  margin-right: 1.56vw;
+}
+
+.search-input {
+  width: 100%;
+}
+
+.search-btn {
+  height: 6.5vh !important;
+  width: 8vw !important;
+  font-size: 2.2vh !important;
+}
+
+.cart-section {
+  min-width: 8vw;
+}
+
+.category-panel {
+  padding: 2vh 1.56vw;
+}
+
+.recommendation-panel {
+  padding: 2vh 1.56vw;
+}
+
+.cart-label {
+  color: var(--kiosk-green-800);
+}
+
+/* 2. 공통 및 본문 스타일 */
 .kiosk-app {
-  font-family: 'Pretendard', sans-serif;
+  font-family: var(--kiosk-font);
   user-select: none;
 }
 
-/* 검색창 폰트 및 높이 강제 조정 */
 :deep(.v-text-field .v-field__input) {
-  font-size: 2.8vh !important;
-  /* 글씨 크기 확대 */
-  min-height: 7vh !important;
+  font-size: 2.4vh !important;
+  min-height: 6.5vh !important;
   display: flex;
   align-items: center;
 }
 
-:deep(.v-field__prepend-inner .v-icon) {
-  font-size: 3vh !important;
+:deep(.search-input .v-field) {
+  border: 2px solid var(--kiosk-green-700);
+  background-color: #ffffff !important;
 }
 
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { scrollbar-width: none; }
+
+.category-active {
+  background-color: var(--kiosk-green-800) !important;
+  color: #ffffff !important;
+}
+.category-inactive {
+  color: var(--kiosk-muted) !important;
 }
 
-.hide-scrollbar {
-  scrollbar-width: none;
-}
-
-/* Footer */
+/* 3. 푸터 스타일 */
 .footer-section {
   align-items: flex-start;
   background-color: #ffffff;
-  border-top: 1px solid #f8fafc;
+  border-top: 1px solid #166534;
   display: flex;
   flex-direction: column;
   padding: 2.67vh 1.56vw;
@@ -342,7 +337,7 @@ onMounted(() => {
 .footer-btn-follow {
   all: unset;
   align-items: center;
-  border: 1px solid #e2e8f0 !important;
+  border: 1px solid #166534 !important;
   border-radius: 16px !important;
   box-sizing: border-box;
   display: flex;
@@ -355,36 +350,10 @@ onMounted(() => {
   text-transform: none !important;
 }
 
-.footer-btn-content {
-  display: flex;
-  align-items: center;
-  gap: 0.78vw;
-}
-
-.footer-icon-wrapper {
-  align-items: flex-start;
-  display: inline-flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  position: relative;
-}
-
-.footer-icon-follow {
-  height: 4vh !important;
-  width: 2.34vw !important;
-}
-
-.footer-text-follow {
-  color: #0f172a;
-  font-size: 2.34vw;
-  font-weight: 700;
-  line-height: 5.33vh;
-}
-
 .footer-btn-list {
   all: unset;
   align-items: center;
-  background-color: #111827 !important;
+  background-color: #166534 !important;
   border-radius: 16px !important;
   box-sizing: border-box;
   display: flex;
@@ -397,9 +366,28 @@ onMounted(() => {
   text-transform: none !important;
 }
 
+.footer-btn-content {
+  display: flex;
+  align-items: center;
+  gap: 0.78vw;
+}
+
+.footer-icon-follow {
+  height: 4vh !important;
+  width: 2.34vw !important;
+}
+
+.footer-text-follow {
+  color: #14532d;
+  font-size: 2.34vw;
+  font-weight: 700;
+  line-height: 5.33vh;
+}
+
 .footer-icon-list {
-  height: 3.75vh !important;
-  width: 2.2vw !important;
+  height: 4vh !important;
+  width: 2.34vw !important;
+  filter: brightness(0) invert(1);
 }
 
 .footer-text-list {
@@ -407,5 +395,9 @@ onMounted(() => {
   font-size: 2.34vw;
   font-weight: 700;
   line-height: 5.33vh;
+}
+
+.recommended-image {
+  padding: 1vh 0.8vw;
 }
 </style>

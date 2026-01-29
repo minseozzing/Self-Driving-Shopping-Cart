@@ -36,6 +36,18 @@ watch(() => userStore.token, (nextToken, prevToken) => {
 </template>
 
 <style>
+:root {
+  --kiosk-font: 'Noto Sans KR', 'Nanum Gothic', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --kiosk-green-900: #14532d;
+  --kiosk-green-800: #166534;
+  --kiosk-green-700: #15803d;
+  --kiosk-green-600: #16a34a;
+  --kiosk-green-100: #dcfce7;
+  --kiosk-green-50: #f0fdf4;
+  --kiosk-border: #bbf7d0;
+  --kiosk-muted: #3f5a4a;
+}
+
 html,
 body {
   margin: 0;
@@ -49,15 +61,32 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  font-family: Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--kiosk-font);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: #2c3e50;
+  color: var(--kiosk-green-900);
 }
+
+body {
+  background-color: var(--kiosk-green-50);
+  color: var(--kiosk-green-900);
+}
+
+.bg-grey-lighten-5 { background-color: var(--kiosk-green-50) !important; }
+.bg-grey-lighten-4 { background-color: #ecfdf3 !important; }
+.bg-grey-lighten-3 { background-color: #e7f9ee !important; }
+.bg-grey-lighten-2 { background-color: #dff5e7 !important; }
+.text-grey-darken-1 { color: var(--kiosk-muted) !important; }
+.text-grey-darken-2 { color: var(--kiosk-green-800) !important; }
 
 .app-container {
   width: 100%;
   height: 100%;
   overflow: hidden;
+}
+
+.page-gutter {
+  padding-left: 1.56vw;
+  padding-right: 1.56vw;
 }
 </style>

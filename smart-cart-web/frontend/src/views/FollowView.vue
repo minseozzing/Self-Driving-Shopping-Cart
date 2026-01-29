@@ -2,10 +2,10 @@
   <v-app class="kiosk-app">
     <div class="d-flex flex-column fill-height bg-grey-lighten-5">
 
-      <div class="d-flex flex-grow-1 align-center justify-center pa-6 overflow-hidden">
+      <div class="d-flex flex-grow-1 align-center justify-center py-6 page-gutter overflow-hidden">
 
         <v-card
-          class="camera-frame rounded-xl elevation-3 d-flex align-center justify-center bg-black overflow-hidden"
+          class="camera-frame rounded-xl elevation-3 d-flex align-center justify-center camera-frame-bg overflow-hidden"
           style="width: 100%; height: 100%; max-height: 80vh;"
         >
           <img
@@ -34,20 +34,20 @@
           >
             <div class="footer-btn-content">
               <div class="footer-icon-wrapper">
-                <v-img :src="iconToList" alt="Search" class="footer-icon-follow"></v-img>
+                <v-img :src="iconToList" alt="List" class="footer-icon-follow"></v-img>
               </div>
-              <div class="footer-text-follow">상품 목록 보기</div>
+              <div class="footer-text-follow">상품 목록</div>
             </div>
           </v-btn>
 
           <v-btn
             class="footer-btn-list"
             :ripple="false"
-            @pointerup.stop="stopFollowing"
+            @pointerup.stop="togglePause"
           >
             <div class="footer-btn-content">
-              <v-img :src="iconFinish" alt="Stop" class="footer-icon-list"></v-img>
-              <div class="footer-text-list">팔로잉 중단</div>
+              <v-img :src="btnIconSrc" alt="pause/play icon" class="footer-icon-list"></v-img>
+              <div class="footer-text-list">{{ pauseLabel }}</div>
             </div>
           </v-btn>
 
@@ -63,12 +63,14 @@ import { useRouter } from 'vue-router';
 import rosManager from '@/api/rosManager';
 
 // Icon Imports
-import iconToList from '@/assets/ToList.png';
-import iconFinish from '@/assets/finish.png';
+import iconToList from '@/assets/ToListGreen.png';
+import pauseIcon from '@/assets/stop.png';
+import playIcon from '@/assets/play.png';
 import { JETSON_IP, JETSON_VIDEO_PORT } from '../config';
 
 const router = useRouter();
 const isConnected = ref(false);
+const isPaused = ref(false);
 
 // ==========================================
 // 영상 스트리밍 URL
@@ -103,14 +105,16 @@ const checkConnection = () => {
 // ==========================================
 // 4. 버튼 이벤트 핸들러
 // ==========================================
-const goToProductList = () => {
-  console.log("터치됨: 상품 목록 보기");
-  rosManager.sendMode('STOP');
-  router.push({ name: 'products' });
+const togglePause = () => {
+  isPaused.value = !isPaused.value;
+  const command = isPaused.value ? 'STOP' : 'RESUME';
+  rosManager.sendMode(command);
 };
 
-const stopFollowing = () => {
-  console.log("터치됨: 팔로잉 중단");
+const pauseLabel = computed(() => (isPaused.value ? '주행 시작' : '일시 정지'));
+const btnIconSrc = computed(() => (isPaused.value ? playIcon : pauseIcon));
+
+const goToProductList = () => {
   rosManager.sendMode('STOP');
   router.push({ name: 'products' });
 };
@@ -120,7 +124,7 @@ const stopFollowing = () => {
 <style scoped>
 /* [중요] 키오스크용 터치 설정 */
 .kiosk-app {
-  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+  font-family: var(--kiosk-font);
   user-select: none; /* 텍스트 선택 방지 */
   touch-action: manipulation; /* 줌인 방지 및 터치 반응 최적화 */
   -webkit-user-drag: none; /* 이미지 드래그 방지 */
@@ -128,14 +132,19 @@ const stopFollowing = () => {
 }
 
 .camera-frame {
-  border: 4px solid #374151;
+  border: 4px solid #166534;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
+
+.camera-frame-bg {
+  background-color: #166534;
+}
+
 
 .footer-section {
   align-items: flex-start;
   background-color: #ffffff;
-  border-top: 1px solid #f8fafc;
+  border-top: 1px solid #166534;
   display: flex;
   flex-direction: column;
   padding: 2.67vh 1.56vw;
@@ -163,7 +172,7 @@ const stopFollowing = () => {
 .footer-btn-follow {
   /* all: unset; 절대 금지 */
   align-items: center;
-  border: 1px solid #e2e8f0 !important;
+  border: 1px solid #166534 !important;
   border-radius: 16px !important;
   box-sizing: border-box;
   display: flex;
@@ -193,10 +202,11 @@ const stopFollowing = () => {
 .footer-icon-follow {
   height: 4vh !important;
   width: 2.34vw !important;
+  color: #14532d;
 }
 
 .footer-text-follow {
-  color: #0f172a;
+  color: #14532d;
   font-size: 2.34vw;
   font-weight: 700;
   line-height: 5.33vh;
@@ -206,7 +216,7 @@ const stopFollowing = () => {
 .footer-btn-list {
   /* all: unset; 절대 금지 */
   align-items: center;
-  background-color: #111827 !important;
+  background-color: #166534 !important;
   border-radius: 16px !important;
   box-sizing: border-box;
   display: flex;
@@ -220,8 +230,9 @@ const stopFollowing = () => {
 }
 
 .footer-icon-list {
-  height: 3.75vh !important;
-  width: 2.2vw !important;
+  height: 4vh !important;
+  width: 2.34vw !important;
+  filter: brightness(0) invert(1);
 }
 
 .footer-text-list {

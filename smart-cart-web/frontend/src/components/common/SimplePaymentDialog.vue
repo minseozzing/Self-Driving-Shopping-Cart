@@ -29,7 +29,7 @@
         </v-btn>
         <v-btn 
           variant="flat" 
-          color="#111827" 
+          color="#166534" 
           @click="$emit('confirm')" 
           class="px-8 mono-confirm-btn" 
           style="font-size: 1.2rem; height: 50px;"
@@ -62,28 +62,28 @@ const formatPrice = (price) => price.toLocaleString();
 /* Dialog Styles */
 .mono-dialog {
   background-color: #ffffff !important;
-  color: #111827 !important;
+  color: #166534 !important;
   border: 1px solid #e5e7eb;
   box-shadow: 0px 18px 40px -20px rgba(0, 0, 0, 0.35);
 }
 
 .mono-tag-box {
   background-color: #f5f5f5;
-  border: 1px dashed #111827;
-  color: #111827;
+  border: 1px dashed #166534;
+  color: #166534;
   padding: 16px;
   border-radius: 12px;
   line-height: 1.6;
 }
 
 .mono-highlight {
-  color: #111827;
+  color: #166534;
   font-size: 1.5rem;
 }
 
 .mono-confirm-btn {
   color: #ffffff !important;
-  background-color: #111827 !important;
+  background-color: #166534 !important;
   border-radius: 12px !important;
 }
 

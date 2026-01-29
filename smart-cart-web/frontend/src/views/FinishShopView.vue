@@ -212,12 +212,12 @@ const goGuide = () => {
   flex-direction: column;
   align-items: center;
   background: #f5f5f5;
-  font-family: "Jua", sans-serif;
+  font-family: var(--kiosk-font);
   overflow: hidden;
 }
 
 .hero { text-align: center; margin-bottom: 4vh; }
-.hero h1 { font-size: 6vh; margin: 0; color: #111; }
+.hero h1 { font-size: 6vh; margin: 0; color: #14532d; }
 .hero p { font-size: 3vh; color: #666; margin-top: 1vh; }
 
 .choice-grid {
@@ -241,12 +241,12 @@ const goGuide = () => {
   transition: transform 0.2s;
 }
 
-.choice-card.return .icon-circle { background: #666; }
-.choice-card.return .choice-title { color: #111; }
+.choice-card.return .icon-circle { background: #166534; }
+.choice-card.return .choice-title { color: #14532d; }
 .choice-card.return .choice-desc { color: #888; }
 
 .choice-card.park {
-  background: #111;
+  background: #14532d;
   color: #fff;
 }
 
@@ -273,7 +273,7 @@ const goGuide = () => {
   place-items: center;
 }
 
-.choice-title { font-size: 4vh; font-weight: 700; color: #111; }
+.choice-title { font-size: 4vh; font-weight: 700; color: #14532d; }
 .choice-desc { font-size: 2vh; color: #888; }
 
 .modal-overlay {
@@ -352,12 +352,12 @@ const goGuide = () => {
 .search-item:last-child { border-bottom: none; }
 .search-item:active { background-color: #f5f5f5; }
 
-.car-num { font-size: 3vh; font-weight: 700; color: #111; }
+.car-num { font-size: 3vh; font-weight: 700; color: #14532d; }
 .loc-code { font-size: 2.5vh; color: #666; }
 
 .primary-btn {
   height: 9vh;
-  background: #111;
+  background: #14532d;
   color: #fff;
   border-radius: 12px;
   font-size: 3.5vh;
@@ -381,7 +381,7 @@ const goGuide = () => {
 
 .kiosk-toast :deep(.v-snackbar__content) {
   font-size: 2.5vh !important;
-  font-family: 'Jua', sans-serif !important;
+  font-family: var(--kiosk-font) !important;
   color: #ffffff !important;
   white-space: nowrap !important;
   display: flex;

@@ -2,8 +2,8 @@
   <main class="home-page">
     <header class="hero">
       <h1 class="main-logo">
-        <span class="logo-accent">C</span>arter
-        <span class="logo-accent">G</span>arden
+        <span class="logo-accent">C</span>ARTER
+        <span class="logo-accent">G</span>ARDEN
       </h1>
       <p class="tagline">쇼핑을 시작해보세요!</p>
     </header>
@@ -44,9 +44,9 @@
   align-items: center;
   justify-content: center;
   gap: 7vh; /* 로고가 커진 만큼 간격 약간 조정 */
-  background: white;
-  font-family: "Jua", sans-serif;
-  color: #101010;
+  background: #ffffff;
+  font-family: var(--kiosk-font);
+  color: var(--kiosk-green-900);
   overflow: hidden;
 }
 
@@ -63,7 +63,7 @@
   margin: 0; /* h1 기본 마진 제거 */
   font-size: 9vw; /* 전체적으로 시원시원한 크기 */
   font-weight: 700; /* 두께감 있게 */
-  color: #2e7d32; /* 가든 그린 */
+  color: var(--kiosk-green-800); /* 가든 그린 */
   letter-spacing: -0.02em; /* 자간을 살짝 좁혀 단단한 느낌 */
   line-height: 1.1;
   /* 텍스트에 미세한 그림자를 주어 입체감 추가 (선택사항) */
@@ -73,13 +73,13 @@
 /* 첫 글자 강조 포인트 */
 .logo-accent {
   font-size: 10.5vw; /* 다른 글자보다 살짝만 크게 */
-  color: #1b5e20; /* 약간 더 진한 초록색으로 포인트 */
+  color: var(--kiosk-green-900); /* 약간 더 진한 초록색으로 포인트 */
 }
 
 .tagline {
   margin-top: 2.5vh;
   font-size: 3.2vw;
-  color: #555; /* 태그라인 색상을 살짝 연하게 하여 로고 집중도 향상 */
+  color: var(--kiosk-muted); /* 태그라인 색상을 살짝 연하게 하여 로고 집중도 향상 */
   font-weight: 500;
 }
 
@@ -101,8 +101,8 @@
   justify-content: center;
   gap: 3vh;
   text-decoration: none;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
-  border: 3px solid transparent;
+  box-shadow: 0 18px 40px rgba(20, 83, 45, 0.12);
+  border: 3px solid var(--kiosk-border);
   transition: transform 0.2s; /* 클릭 효과 추가 */
 }
 
@@ -112,26 +112,27 @@
 
 .choice-card.member {
   background: #ffffff;
-  color: #101010;
-  border-color: #2a2a2a;
+  color: var(--kiosk-green-900);
+  border-color: var(--kiosk-green-800);
 }
 
 .choice-card.guest {
-  background: #060606;
+  background: var(--kiosk-green-800);
   color: #ffffff;
+  border-color: var(--kiosk-green-800);
 }
 
 .icon-circle {
   width: 8vw;
   height: 8vw;
-  background: rgba(0, 0, 0, 0.08);
+  background: rgba(22, 101, 52, 0.12);
   border-radius: 50%;
   display: grid;
   place-items: center;
 }
 
 .choice-card.guest .icon-circle {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .icon-circle svg {

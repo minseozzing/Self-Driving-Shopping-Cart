@@ -154,7 +154,7 @@ const closeKeyboard = () => emit('close');
   border-radius: 12px 12px 0 0;
   box-shadow: 0 -3px 15px rgba(0,0,0,0.1);
   pointer-events: auto;
-  font-family: 'Roboto', sans-serif;
+  font-family: var(--kiosk-font);
 }
 
 .keyboard-row {

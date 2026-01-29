@@ -4,7 +4,7 @@
       <!-- Header Section -->
       <header class="header-section">
         <div class="header-container">
-          <div class="store-name">SMART MART</div>
+          <div class="store-name">카터가든</div>
           <div class="header-actions">
             <div class="cart-info" @click="goToCart">
               <v-img :src="iconCart" alt="Cart" class="cart-icon-img"></v-img>
@@ -20,7 +20,7 @@
           <div class="coupon-section">
             <div class="section-header">
               <div class="section-title">
-                <v-img :src="iconCoupon" alt="Coupon" class="title-icon"></v-img>
+                <v-img :src="iconCoupon" alt="Coupon" class="title-icon coupon-icon"></v-img>
                 <span class="title-text">사용 가능한 쿠폰</span>
               </div>
               <div class="section-description" v-if="userStore.userInfo?.user_id">
@@ -104,13 +104,13 @@
         <div class="footer-container">
           <v-btn class="footer-btn-back" variant="outlined" @click="goBack">
             <div class="footer-icon-wrapper">
-              <v-img :src="iconArrowBack" alt="Back" class="footer-icon"></v-img>
+              <v-img :src="iconArrowBack" alt="Back" class="footer-icon footer-icon-follow"></v-img>
             </div>
-            <div class="footer-text">이전으로 돌아가기</div>
+            <div class="footer-text">이전 화면</div>
           </v-btn>
 
           <v-btn class="footer-btn-cancel" @click="finishShopping">
-            <v-img :src="iconFinish" alt="Finish" class="footer-icon"></v-img>
+            <v-img :src="iconFinish" alt="Finish" class="footer-icon footer-icon-list"></v-img>
             <div class="footer-text">결제 및 쇼핑 종료</div>
           </v-btn>
         </div>
@@ -132,10 +132,11 @@
           </v-card-text>
           <v-card-actions class="justify-center gap-4">
             <v-btn variant="text" color="grey-darken-1" @click="cancelPayment" class="px-6" style="font-size: 1.2rem;">취소</v-btn>
-            <v-btn variant="flat" color="#111827" @click="processPayment" class="px-8 mono-confirm-btn" style="font-size: 1.2rem; height: 50px;">결제하기</v-btn>
+            <v-btn variant="flat" color="#166534" @click="processPayment" class="px-8 mono-confirm-btn" style="font-size: 1.2rem; height: 50px;">결제하기</v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>
+
     </div>
   </v-app>
 </template>
@@ -251,7 +252,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   background: linear-gradient(0deg, #f9fafb 0%, #f9fafb 100%);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--kiosk-font);
   overflow: hidden;
   margin: 0 auto;
   border: 1px solid #ddd;
@@ -261,7 +262,7 @@ onMounted(() => {
 .header-section {
   background-color: #ffffff;
   height: 10.67vh; /* CartView와 동일하게 맞춤 */
-  padding: 0 3.13vw;
+  padding: 0 1.56vw;
   display: flex;
   align-items: center;
   border-bottom: 1px solid #e5e7eb;
@@ -276,9 +277,11 @@ onMounted(() => {
 }
 
 .store-name {
-  font-size: 1.95vw;
+  font-family: 'Cafe24 Ssurround', 'Black Han Sans', var(--kiosk-font), sans-serif;
+  font-size: 2.1vw;
   font-weight: 700;
-  color: #111827;
+  color: #166534;
+  letter-spacing: -0.04em;
 }
 
 .header-actions {
@@ -295,14 +298,14 @@ onMounted(() => {
 }
 
 .cart-icon-img {
-  width: 2.93vw !important;
-  height: 5vh !important;
+  width: 3.52vw !important;
+  height: 7.33vh !important;
 }
 
 /* Main Section */
 .main-section {
   flex: 1;
-  padding: 2.0vh 3.13vw; /* 2.2vh -> 2.0vh */
+  padding: 2.0vh 1.56vw;
   overflow-y: auto;
 }
 
@@ -339,7 +342,7 @@ onMounted(() => {
 .title-text {
   font-size: 1.8vw;
   font-weight: 700;
-  color: #0f172a;
+  color: #14532d;
   line-height: 3.5vh;
   white-space: nowrap;
 }
@@ -380,8 +383,8 @@ onMounted(() => {
 }
 
 .coupon-item.selected {
-  border-color: #6366f1;
-  background-color: #eef2ff;
+  border-color: #166534;
+  background-color: #ecfdf3;
 }
 
 .coupon-radio {
@@ -399,8 +402,8 @@ onMounted(() => {
 }
 
 .radio-circle.selected {
-  border-color: #6366f1;
-  background-color: #6366f1;
+  border-color: #166534;
+  background-color: #166534;
 }
 
 .radio-circle.selected::after {
@@ -422,7 +425,7 @@ onMounted(() => {
 .coupon-name {
   font-size: 1.37vw;
   font-weight: 600;
-  color: #111827;
+  color: #166534;
   margin-bottom: 0.67vh;
 }
 
@@ -434,13 +437,13 @@ onMounted(() => {
 .coupon-discount {
   font-size: 1.56vw; /* 16px/1024px */
   font-weight: 700;
-  color: #111827; /* 기본 검은색 */
+  color: #166534; /* 기본 검은색 */
   margin-left: 1.17vw; /* 12px/1024px */
   flex-shrink: 0;
 }
 
 .coupon-item.selected .coupon-discount {
-  color: #6366f1; /* 선택 시 파란색 */
+  color: #166534;
 }
 
 .no-coupon-message {
@@ -475,9 +478,10 @@ onMounted(() => {
 }
 
 .payment-button.active {
-  border-color: #6366f1;
-  background-color: #eef2ff;
+  border-color: #166534;
+  background-color: #ecfdf3;
 }
+
 
 .payment-icon-wrapper {
   width: 7.5vw;
@@ -498,7 +502,7 @@ onMounted(() => {
 .payment-name {
   font-size: 1.6vw;
   font-weight: 600;
-  color: #111827;
+  color: #166534;
   margin-bottom: 0.4vh;
   text-align: center;
 }
@@ -513,7 +517,7 @@ onMounted(() => {
 .total-amount-section {
   background-color: #ffffff;
   border-top: 1px solid #e5e7eb;
-  padding: 1.2vh 3.13vw; /* 1.8vh -> 1.2vh로 원복 */
+  padding: 1.2vh 1.56vw;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -549,19 +553,19 @@ onMounted(() => {
 .price-number {
   font-size: 2.73vw; /* 28px/1024px */
   font-weight: 700;
-  color: #111827;
+  color: #166534;
 }
 
 .price-unit {
   font-size: 1.56vw; /* 16px/1024px */
   font-weight: 500;
-  color: #111827;
+  color: #166534;
 }
 
 /* Footer Section */
 .footer-section {
   background-color: #ffffff;
-  border-top: 1px solid #f8fafc;
+  border-top: 1px solid #166534;
   display: flex;
   flex-direction: column;
   padding: 2.67vh 1.56vw;
@@ -571,22 +575,27 @@ onMounted(() => {
 }
 
 .footer-container {
+  align-items: flex-start;
+  align-self: stretch;
   display: flex;
+  flex: 0 0 auto;
   gap: 1.56vw;
   justify-content: center;
+  position: relative;
   width: 100%;
 }
 
 .footer-btn-back {
   all: unset;
   align-items: center;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 1.56vw !important;
+  border: 1px solid #166534 !important;
+  border-radius: 16px !important;
   box-sizing: border-box;
   display: flex;
   gap: 0.78vw;
   justify-content: center;
   padding: 2.67vh 0px !important;
+  min-height: 10.67vh;
   width: 47.75vw;
   cursor: pointer;
   background-color: white !important;
@@ -597,13 +606,14 @@ onMounted(() => {
 .footer-btn-cancel {
   all: unset;
   align-items: center;
-  background-color: #111827 !important;
-  border-radius: 1.56vw !important;
+  background-color: #166534 !important;
+  border-radius: 16px !important;
   box-sizing: border-box;
   display: flex;
   gap: 0.78vw;
   justify-content: center;
   padding: 2.67vh 0px !important;
+  min-height: 10.67vh;
   width: 47.56vw;
   cursor: pointer;
   text-transform: none !important;
@@ -611,8 +621,18 @@ onMounted(() => {
 }
 
 .footer-icon {
+  display: block;
+}
+
+.footer-icon-follow {
   width: 2.34vw !important;
   height: 4vh !important;
+}
+
+.footer-icon-list {
+  width: 2.34vw !important;
+  height: 4vh !important;
+  filter: brightness(0) invert(1);
 }
 
 .footer-text {
@@ -622,7 +642,7 @@ onMounted(() => {
 }
 
 .footer-btn-back .footer-text {
-  color: #0f172a;
+  color: #14532d;
 }
 
 .footer-btn-cancel .footer-text {
@@ -632,28 +652,28 @@ onMounted(() => {
 /* Dialog Styles */
 .mono-dialog {
   background-color: #ffffff !important;
-  color: #111827 !important;
+  color: #166534 !important;
   border: 1px solid #e5e7eb;
   box-shadow: 0px 18px 40px -20px rgba(0, 0, 0, 0.35);
 }
 
 .mono-tag-box {
   background-color: #f5f5f5;
-  border: 1px dashed #111827;
-  color: #111827;
+  border: 1px dashed #166534;
+  color: #166534;
   padding: 16px;
   border-radius: 12px;
   line-height: 1.6;
 }
 
 .mono-highlight {
-  color: #111827;
+  color: #166534;
   font-size: 1.5rem;
 }
 
 .mono-confirm-btn {
   color: #ffffff !important;
-  background-color: #111827 !important;
+  background-color: #166534 !important;
   border-radius: 12px !important;
 }
 
