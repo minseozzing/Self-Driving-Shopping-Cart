@@ -10,6 +10,15 @@
   </main>
 </template>
 
+<script setup>
+import { onMounted } from 'vue'
+import { playSound } from '@/utils/audio'
+
+onMounted(() => {
+  playSound('audio/finish.wav')
+})
+</script>
+
 <style scoped>
 .thanks-page {
   width: 100vw;

@@ -63,6 +63,7 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/store/user'
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue'
+import { playSound } from '@/utils/audio'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -88,7 +89,10 @@ const handleKeyboardInput = (key) => {
   }
 }
 
-const goToProducts = () => router.push('/products')
+const goToProducts = () => {
+  playSound('audio/start.wav')
+  router.push('/products')
+}
 
 const handleLogin = async() => {
   const isUsernameEmpty = !username.value.trim()
@@ -102,6 +106,7 @@ const handleLogin = async() => {
 
   try {
     await userStore.login(username.value, password.value)
+    playSound('audio/start.wav')
     router.push('/products')
   } catch (error) {
     snackbar.text = '아이디 또는 비밀번호가 일치하지 않습니다.'
