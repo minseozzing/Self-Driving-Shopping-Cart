@@ -200,6 +200,10 @@ ps -ef | grep python
 
 ```
 
+#### API 명세서 확인 - flasger
+다음 주소로 접속하여 확인 가능하다. 로컬 실행 시 앞 주소를  localhost:포트번호 로 바꿔 접속 가능.
+http://i14d201.p.ssafy.io/apidocs/
+
 ---
 
 ## 5. 로그 확인 및 디버깅
