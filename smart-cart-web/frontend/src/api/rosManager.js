@@ -55,6 +55,32 @@ class RosManager {
       name: '/robot/mode',
       messageType: 'std_msgs/String'
     });
+
+    // 초기 위치 설정용 토픽 추가
+    this.initPoseTopic = new ROSLIB.Topic({
+      ros: this.ros,
+      name: '/robot/set_init_pose',
+      messageType: 'std_msgs/String'
+    });
+
+    // 상태 수신용 토픽 추가
+    this.statusTopic = new ROSLIB.Topic({
+      ros: this.ros,
+      name: '/robot/status',
+      messageType: 'std_msgs/String'
+    });
+    
+    // 메시지 수신 시 콜백 실행
+    this.statusTopic.subscribe((message) => {
+      if (this.statusCallback) {
+        this.statusCallback(message.data);
+      }
+    });
+  }
+
+  // 상태 변경 감지 콜백 등록
+  onStatus(callback) {
+    this.statusCallback = callback;
   }
 
   // 목적지 전송 함수
@@ -71,6 +97,21 @@ class RosManager {
 
     this.destinationTopic.publish(msg);
     console.log('Published destination to /robot/destination:', locationData);
+  }
+
+  // 초기 위치 전송 함수
+  sendInitialPose(x, y) {
+    if (!this.isConnected || !this.initPoseTopic) {
+      console.warn('ROS not connected. Cannot send initial pose.');
+      return;
+    }
+
+    const msg = new ROSLIB.Message({
+      data: JSON.stringify({ x: x, y: y })
+    });
+
+    this.initPoseTopic.publish(msg);
+    console.log(`Published initial pose to /robot/set_init_pose: (${x}, ${y})`);
   }
 
   // 모드 변경 함수 (FollowView용)

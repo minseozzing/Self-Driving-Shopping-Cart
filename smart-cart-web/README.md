@@ -85,6 +85,27 @@ smart-cart-web/
 
 라즈베리 파이(또는 Jetson) 환경에서 키오스크 모드로 프로젝트를 실행하는 방법입니다. 모든 명령어는 **SSH 원격 접속** 상태에서 입력합니다.
 
+---
+
+### EC2 서버 접속 후 서버 실행하기
+
+#### 1. 터미널에서 I14D201T.pem 파일 있는곳으로 이동 후 다음 명령어 입력
+```bash
+ssh -i "I14D201T.pem" ubuntu@i14d201.p.ssafy.io
+```
+
+#### 2. 이동 후 다음 명령어 입력
+```bash
+cd /home/ubuntu/server-app/smart-cart-web/backend
+# 가상환경이 없다면 생성: python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python3 run.py
+# 또는 백그라운드 실행 시 nohup python run.py > flask.log 2>&1 &
+```
+
+---
+
 ### 1. 사전 시스템 설정 (최초 1회)
 
 프로젝트 실행에 필요한 Node.js(v20)와 브라우저를 설치합니다.
@@ -118,7 +139,7 @@ source venv/Scripts/activate
 # 라이브러리 설치
 pip install -r requirements.txt
 
-# ⚠️ .env 설정 확인
+# .env 설정 확인
 # vi .env 또는 nano .env 명령어로 AWS 키와 DB 정보가 정확한지 확인하세요.
 
 # 서버 백그라운드 실행 (로그는 flask.log에 저장)

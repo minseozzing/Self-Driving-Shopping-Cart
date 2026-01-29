@@ -1,125 +1,193 @@
 import rclpy
 from rclpy.node import Node
-from geometry_msgs.msg import PoseStamped
+from rclpy.action import ActionClient
+from geometry_msgs.msg import PoseWithCovarianceStamped
 from std_msgs.msg import String
-from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
+from nav2_msgs.action import NavigateToPose
 import json
 import time
 
-# ==========================================
-# 스마트 카트 자율주행 컨트롤러 V2 (취소 보정 & 로그 강화)
-# ==========================================
+# ===============================================================
+# [Smart Cart V3.3]
+# ===============================================================
 
 class SmartCartNavigator(Node):
     def __init__(self):
-        super().__init__('smart_cart_navigator')
-        
-        # 1. Nav2 API 객체 생성
-        self.navigator = BasicNavigator()
-        
-        # 2. 로봇의 마지막 위치 기억 (출발지 로깅용)
-        self.last_x = -2.0
-        self.last_y = -0.5
+        super().__init__('smart_cart_navigator',
+                         allow_undeclared_parameters=True,
+                         automatically_declare_parameters_from_overrides=True)
 
-        # 3. 초기 위치 설정 및 Nav2 활성화
-        self.set_initial_pose()
+        # 파라미터 및 퍼블리셔 설정
+        try:
+            self.declare_parameter('use_sim_time', True)
+        except: pass
+        self.set_parameters([rclpy.parameter.Parameter('use_sim_time', rclpy.Parameter.Type.BOOL, True)])
 
-        # 4. 웹 연동 토픽 구독
-        self.subscription = self.create_subscription(
-            String,
-            '/robot/destination',
-            self.destination_callback,
-            10
-        )
-        
-        self.mode_sub = self.create_subscription(
-            String,
-            '/robot/mode',
-            self.mode_callback,
-            10
-        )
+        self.initial_pose_pub = self.create_publisher(PoseWithCovarianceStamped, '/initialpose', 10)
+        # [추가] 상태 알림용 퍼블리셔
+        self.status_pub = self.create_publisher(String, '/robot/status', 10)
+
+        # Action Client
+        self._action_client = ActionClient(self, NavigateToPose, 'navigate_to_pose')
+
+        # 구독 설정
+        self.create_subscription(String, '/robot/destination', self.destination_callback, 10)
+        self.create_subscription(String, '/robot/set_init_pose', self.set_init_pose_callback, 10)
+        self.create_subscription(String, '/robot/mode', self.mode_callback, 10)
+
+        self.current_goal_handle = None
+        self.latest_goal = None # RESUME용 메모장
 
         print("\n" + "="*50)
-        print(" [Smart Cart V2] 시스템이 준비되었습니다.")
-        print(" 웹 프론트엔드로부터 명령을 기다리는 중...")
+        print(" [Smart Cart V3.3] 시스템 가동")
+        print(" Nav2 서버 연결 대기 중...")
+        self._action_client.wait_for_server()
+        print(" 연결 성공! 프론트엔드로부터 초기 위치 수신 대기 중...")
+        # [수정] 자동 초기화 제거 -> 프론트 신호 대기
+        # time.sleep(1.0)
+        # self.set_initial_pose(0.0, 0.0)
+        print(" 준비 완료.")
         print("="*50 + "\n")
 
-    def set_initial_pose(self):
-        initial_pose = PoseStamped()
-        initial_pose.header.frame_id = 'map'
-        initial_pose.header.stamp = self.navigator.get_clock().now().to_msg()
-        initial_pose.pose.position.x = self.last_x
-        initial_pose.pose.position.y = self.last_y
-        initial_pose.pose.orientation.w = 1.0
-        
-        self.navigator.setInitialPose(initial_pose)
+    # --- 초기 위치 설정 ---
+    def set_init_pose_callback(self, msg):
+        try:
+            data = json.loads(msg.data)
+            self.set_initial_pose(float(data.get('x', 0.0)), float(data.get('y', 0.0)))
+        except: pass
 
-        print("--- [설정] Nav2 서버 연결 대기 중... ---")
-        self.navigator.waitUntilNav2Active()
-        print("--- [완료] Nav2 서버가 활성화되었습니다! ---")
+    def set_initial_pose(self, x, y):
+        msg = PoseWithCovarianceStamped()
+        msg.header.frame_id = 'map'
+        msg.header.stamp = self.get_clock().now().to_msg()
 
-    def mode_callback(self, msg):
-        command = msg.data.upper()
-        print(f"\n[모드 변경] 수신됨: >>> {command} <<<")
-        
-        if command == 'STOP':
-            self.navigator.cancelTask()
-            print("--- [명령] 주행을 즉시 중단합니다. (Canceled) ---")
+        # [구조 주의] PoseWithCovarianceStamped -> pose -> pose -> position
+        msg.pose.pose.position.x = x
+        msg.pose.pose.position.y = y
+        msg.pose.pose.orientation.w = 1.0 # 방향 (정면)
 
+        # [수정] 공분산(Covariance) 축소: 위치 확신도 높임 (오차 감소)
+        msg.pose.covariance = [0.0] * 36
+        msg.pose.covariance[0] = 0.1  # X 분산 (너무 작으면 이동 중 보정 안됨)
+        msg.pose.covariance[7] = 0.1  # Y 분산
+        msg.pose.covariance[35] = 0.05 # 각도 분산
+
+        self.initial_pose_pub.publish(msg)
+        print(f"--- [설정] 초기 위치를 ({x}, {y})로 초기화했습니다. ---")
+
+    # --- 목적지 수신 ---
     def destination_callback(self, msg):
         try:
             data = json.loads(msg.data)
-            target_x = float(data.get('pos_x', 0.0))
-            target_y = float(data.get('pos_y', 0.0))
-            location_code = data.get('location_code', '알 수 없음')
-            tag = data.get('tag', 'ITEM')
-            
-            # 출발/도착 정보 로그 출력
-            print("\n" + "-"*40)
-            print(f"[새 목적지 수신: {tag}]")
-            print(f"[출발] 현재 위치: ({self.last_x}, {self.last_y})")
-            print(f"[도착] 목표 위치: ({target_x}, {target_y}) [{location_code}]")
-            print("-"*40)
+            x = float(data.get('pos_x', 0.0))
+            y = float(data.get('pos_y', 0.0))
+            tag = data.get('tag', 'Unknown')
 
-            # 이동 실행
-            self.move_to_goal(target_x, target_y)
-            
-            # 현재 도착 예정지를 '마지막 위치'로 업데이트
-            self.last_x = target_x
-            self.last_y = target_y
-            
+            # RESUME을 위해 기억해둠
+            self.latest_goal = {'x': x, 'y': y, 'tag': tag}
+
+            print(f"\n[목적지 수신] {tag} -> ({x}, {y})")
+            self.move_to_goal(x, y)
         except Exception as e:
-            print(f"[오류] 목적지 처리 실패: {e}")
+            print(f"[오류] 데이터 해석 실패: {e}")
 
+    # --- 모드 제어 (STOP / RESUME) ---
+    def mode_callback(self, msg):
+        command = msg.data.upper()
+
+        if command == 'STOP':
+            print("--- 사용자 요청으로 주행을 취소합니다. ---")
+            if self.current_goal_handle:
+                self.current_goal_handle.cancel_goal_async()
+                self.current_goal_handle = None
+
+        elif command == 'RESUME':
+            print("--- 이전 목적지로 다시 출발합니다. ---")
+            if self.latest_goal:
+                x = self.latest_goal['x']
+                y = self.latest_goal['y']
+                print(f"    --> 기억된 목표: {self.latest_goal['tag']} ({x}, {y})")
+                self.move_to_goal(x, y)
+            else:
+                print("    기억된 목적지가 없습니다.")
+
+    # --- Nav2 액션 전송 (수정된 부분) ---
     def move_to_goal(self, x, y):
-        # 주행 중인 작업이 있으면 취소
-        if not self.navigator.isTaskComplete():
-            print("--- [알림] 기존 경로 취소 중... (0.5초 대기) ---")
-            self.navigator.cancelTask()
-            # Nav2 액션 서버가 취소를 완료하고 상태를 정리할 시간을 줍니다.
-            time.sleep(0.5) 
+        # 기존 주행 취소
+        if self.current_goal_handle is not None:
+             self.current_goal_handle.cancel_goal_async()
 
-        goal_pose = PoseStamped()
-        goal_pose.header.frame_id = 'map'
-        goal_pose.header.stamp = self.navigator.get_clock().now().to_msg()
-        goal_pose.pose.position.x = x
-        goal_pose.pose.position.y = y
-        goal_pose.pose.orientation.w = 1.0
+        goal_msg = NavigateToPose.Goal()
+        goal_msg.pose.header.frame_id = 'map'
+        goal_msg.pose.header.stamp = self.get_clock().now().to_msg()
 
-        print(f"--> [{x}, {y}] 좌표로 주행 명령을 전송했습니다.")
-        self.navigator.goToPose(goal_pose)
+        # [수정 완료] 계층 구조 정확히 반영
+        goal_msg.pose.pose.position.x = x
+        goal_msg.pose.pose.position.y = y
+        goal_msg.pose.pose.orientation.w = 1.0 # <--- 여기가 문제였음 (.pose 추가)
+
+        print(f"--> Nav2로 요청 전송: ({x}, {y})")
+
+        # 비동기 전송
+        future = self._action_client.send_goal_async(goal_msg)
+        future.add_done_callback(self.goal_response_callback)
+
+    def goal_response_callback(self, future):
+        goal_handle = future.result()
+        if not goal_handle.accepted:
+            print("--- Nav2가 목표를 거절했습니다. (초기 위치 미설정 또는 맵 오류) ---")
+            return
+
+        print("--- 주행을 시작합니다! ---")
+        self.current_goal_handle = goal_handle
+
+        # 결과 대기
+        get_result_future = goal_handle.get_result_async()
+        get_result_future.add_done_callback(self.get_result_callback)
+
+    def get_result_callback(self, future):
+        self.current_goal_handle = None
+        status = future.result().status
+        # 4: SUCCEEDED, 5: CANCELED, 6: ABORTED
+        if status == 4:
+            print("--- 목적지에 도착했습니다. ---")
+            # [추가] 도착 신호 전송
+            msg = String()
+            msg.data = "ARRIVED"
+            self.status_pub.publish(msg)
+        elif status == 5:
+            print("--- 주행이 취소되었습니다. ---")
+        elif status == 6:
+            print("--- [알림] 장애물 등으로 인해 주행이 중단되었습니다. 3초 후 재시도합니다. ---")
+            # 3초 후 재시도를 위한 일회성 타이머 생성
+            self.retry_timer = self.create_timer(3.0, self.retry_navigation)
+        else:
+            print(f"--- [종료] 상태 코드: {status} ---")
+
+    def retry_navigation(self):
+        # 타이머 중지 (1회성 실행을 위함)
+        if hasattr(self, 'retry_timer'):
+            self.retry_timer.cancel()
+            del self.retry_timer
+
+        if self.latest_goal:
+            x = self.latest_goal['x']
+            y = self.latest_goal['y']
+            tag = self.latest_goal['tag']
+            print(f"--- [재시도] 목적지로 다시 출발합니다: {tag} ({x}, {y}) ---")
+            self.move_to_goal(x, y)
+        else:
+            print("--- [경고] 재시도할 마지막 목적지 정보가 없습니다. ---")
 
 def main(args=None):
     rclpy.init(args=args)
-    smart_cart = SmartCartNavigator()
-
+    node = SmartCartNavigator()
     try:
-        rclpy.spin(smart_cart)
+        rclpy.spin(node)
     except KeyboardInterrupt:
-        print("\n[종료] 사용자에 의해 프로그램이 중단되었습니다.")
+        pass
     finally:
-        smart_cart.navigator.lifecycleShutdown()
-        smart_cart.destroy_node()
+        node.destroy_node()
         rclpy.shutdown()
 
 if __name__ == '__main__':

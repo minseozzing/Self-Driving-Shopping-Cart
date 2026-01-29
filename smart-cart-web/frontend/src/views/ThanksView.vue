@@ -1,3 +1,40 @@
+<script setup>
+import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import rosManager from '@/api/rosManager';
+import { fetchLocationByCategory } from '@/api/locationApi';
+
+const router = useRouter();
+const description = ref('카트가 안전하게 반납 장소로 이동합니다.');
+
+onMounted(() => {
+  // 로봇 상태 모니터링
+  rosManager.onStatus(async (status) => {
+    if (status === 'ARRIVED') {
+      description.value = '잠시 후 시작화면으로 돌아갑니다.';
+      
+      // 2초 대기 후 초기화 및 이동
+      setTimeout(async () => {
+        try {
+          // 다음 사용을 위해 '카트보관함' 위치를 다시 초기 위치로 설정
+          const locations = await fetchLocationByCategory('카트보관함');
+          if (Array.isArray(locations) && locations.length > 0) {
+            const storage = locations[0];
+            rosManager.sendInitialPose(storage.pos_x, storage.pos_y);
+            console.log('반납 완료: 초기 위치 재설정됨');
+          }
+        } catch (error) {
+          console.warn('초기 위치 재설정 실패:', error);
+        }
+        
+        // 홈 화면으로 복귀
+        router.push({ name: 'home' });
+      }, 2000);
+    }
+  });
+});
+</script>
+
 <template>
   <main class="thanks-page">
     <div class="thanks-card">
@@ -5,7 +42,7 @@
         <v-icon size="12vh" color="#111">mdi-check-circle-outline</v-icon>
       </div>
       <h1 class="thanks-title">이용해주셔서 감사합니다</h1>
-      <p class="thanks-desc">카트가 안전하게 반납 장소로 이동합니다.</p>
+      <p class="thanks-desc">{{ description }}</p>
     </div>
   </main>
 </template>
