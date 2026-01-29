@@ -19,7 +19,7 @@
         <span class="choice-label">회원</span>
       </RouterLink>
 
-      <RouterLink class="choice-card guest" to="/products">
+      <div class="choice-card guest" role="button" tabindex="0" @click="goProductsWithSound">
         <span class="icon-circle" aria-hidden="true">
           <svg viewBox="0 0 24 24" focusable="false">
             <circle cx="8" cy="9" r="2.6" />
@@ -29,10 +29,23 @@
           </svg>
         </span>
         <span class="choice-label">비회원</span>
-      </RouterLink>
+      </div>
     </section>
   </main>
 </template>
+
+<script setup>
+import { useRouter } from 'vue-router'
+import { playSound } from '@/utils/audio'
+
+const router = useRouter()
+
+const goProductsWithSound = () => {
+  playSound('audio/start.wav')
+  router.push('/products')
+}
+</script>
+
 
 <style scoped>
 .home-page {
