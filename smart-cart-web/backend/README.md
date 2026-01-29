@@ -133,8 +133,8 @@ EXIT;             -- 나가기
 
 ```bash
 # 비밀번호 입력 불필요 (자동 로그인)
-mysql < /home/ubuntu/server-app/smart-cart-web/backend/smartcartDB/폴더명/Smart_Cart_DB.sql
-mysql < /home/ubuntu/server-app/smart-cart-web/backend/smartcartDB/폴더명/Smart_Cart_DataSample.sql
+mysql < /home/ubuntu/server-app/smart-cart-web/backend/smartcartDB/0.1/Smart_Cart_DB.sql
+mysql < /home/ubuntu/server-app/smart-cart-web/backend/smartcartDB/0.1/Smart_Cart_DataSample.sql
 
 ```
 

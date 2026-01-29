@@ -238,7 +238,7 @@ onMounted(() => {
 }
 
 .brand-title{
-  margin-left: 4vw;
+  margin-left: 3vw;
   font-family: 'Cafe24 Ssurround', 'Black Han Sans', var(--kiosk-font), sans-serif;
   font-size: 4.3vh;
   font-weight: 700;

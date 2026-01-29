@@ -53,7 +53,7 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import moveIcon from '@/assets/move.png'
 import pauseIcon from '@/assets/Stop.png'
-import playIcon from '@/assets/Play.png'
+import playIcon from '@/assets/play.png'
 import locationIcon from '@/assets/location.png'
 import rosManager from '@/api/rosManager'
 

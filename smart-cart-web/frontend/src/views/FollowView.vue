@@ -30,7 +30,7 @@
             class="footer-btn-follow"
             variant="outlined"
             :ripple="false"
-            @pointerup.stop="goToProductList"
+            @click="goToProductList"
           >
             <div class="footer-btn-content">
               <div class="footer-icon-wrapper">
@@ -64,7 +64,7 @@ import rosManager from '@/api/rosManager';
 
 // Icon Imports
 import iconToList from '@/assets/ToListGreen.png';
-import pauseIcon from '@/assets/stop.png';
+import pauseIcon from '@/assets/Stop.png';
 import playIcon from '@/assets/play.png';
 import { JETSON_IP, JETSON_VIDEO_PORT } from '../config';
 
