@@ -176,8 +176,8 @@ const cancelDelete = () => {
 };
 
 watch(lastRfidEvent, (event) => {
-  if (!event || !deleteDialog.value || !selectedItem.value) return;
-  if (event.action !== 'removed') return;
+  if (!event || event.action !== 'removed') return;
+  if (!deleteDialog.value || !selectedItem.value) return;
   const itemName = getItemName(selectedItem.value);
   const removedAll = event?.item?.removedAll;
   snackbar.text = removedAll

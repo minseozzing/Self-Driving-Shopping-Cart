@@ -1,10 +1,13 @@
 <script setup>
-import { onMounted, watch } from 'vue';
+import { onMounted, watch, reactive } from 'vue';
+import { storeToRefs } from 'pinia';
 import { useCartStore } from '@/store/cart';
 import { useUserStore } from '@/store/user';
 
 const cartStore = useCartStore();
 const userStore = useUserStore();
+const { lastRfidEvent } = storeToRefs(cartStore);
+const snackbar = reactive({ show: false, text: '' });
 
 onMounted(async () => {
   if (userStore.token) {
@@ -27,10 +30,22 @@ watch(() => userStore.token, (nextToken, prevToken) => {
     cartStore.clearCart();
   }
 });
+
+watch(lastRfidEvent, (event) => {
+  if (!event || event.action !== 'added') return;
+  snackbar.text = '장바구니에 상품이 담겼습니다.';
+  snackbar.show = true;
+}, { deep: true });
 </script>
 
 <template>
   <div class="app-container">
+    <v-snackbar v-model="snackbar.show" location="top" :timeout="2500" flat class="kiosk-toast" style="--toast-accent: #4caf50">
+      <div class="toast-content">
+        <v-icon icon="mdi-check-circle-outline" class="mr-2" size="small" color="success"></v-icon>
+        {{ snackbar.text }}
+      </div>
+    </v-snackbar>
     <router-view />
   </div>
 </template>
@@ -88,5 +103,26 @@ body {
 .page-gutter {
   padding-left: 1.56vw;
   padding-right: 1.56vw;
+}
+
+.kiosk-toast .v-snackbar__wrapper {
+  background-color: #323232 !important;
+  min-width: 45vw !important;
+  height: 7vh !important;
+  border-radius: 12px !important;
+  top: 2vh !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-bottom: 3px solid var(--toast-accent, #ff5252);
+}
+
+.kiosk-toast .v-snackbar__content {
+  font-size: 2.5vh !important;
+  font-family: var(--kiosk-font) !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+  display: flex;
+  align-items: center;
 }
 </style>
