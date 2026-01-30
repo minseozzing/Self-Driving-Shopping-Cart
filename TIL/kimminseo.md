@@ -580,3 +580,47 @@ Nav2(자율주행)가 좋긴 한데, 계속 켜두면 로봇이 너무 신중해
 5. YOLO 노드 켜기
 6. 팔로워 노드 켜기
 
+
+# TIL: ROS 2 자율주행 추종 로봇 개발 (Troubleshooting & Optimization)
+
+**날짜:** 2026년 1월 29일  
+**주제:** YOLO + LiDAR 기반 하이브리드 추종 로봇 제어 및 Nav2 최적화  
+**환경:** ROS 2 Humble, Ubuntu 22.04, Python 3.10
+
+---
+
+## 🚀 1. 주요 트러블 슈팅 (Troubleshooting)
+
+### ① Nav2 `controller_server` 크래시 해결
+- **현상:** `MapsToPose` 액션 서버가 실행되지 않고 `Waiting for service...` 무한 대기. `ros2 node list` 확인 시 `controller_server`가 보이지 않음.
+- **원인:** `nav2_params.yaml`에 정의된 `DWBLocalPlanner` 플러그인이 시스템에 설치되지 않아 노드가 시작 즉시 종료됨.
+- **해결:** DWB 컨트롤러 패키지 설치.
+  ```bash
+  sudo apt install ros-humble-nav2-dwb-controller
+
+# TIL (Today I Learned) - 2026.01.30
+
+## 📝 오늘 완료한 작업: 하이브리드 추종 로봇 최적화
+
+### 1. 제어 안정화 (Anti-Oscillation)
+- **PID 튜닝:** 주행 시 좌우 요동을 잡기 위해 `I(적분)` 항을 제거하여 오버슈트를 방지하고, `P` 계수를 낮춤 (`0.012`).
+- **입력 지연 개선:** `ANGLE_SMOOTHING_ALPHA`를 `0.6`으로 높여 조향 반응 속도를 개선, "뒷북" 제어로 인한 진동을 해결함.
+- **불감대 설정:** `6.0도` 이내의 미세 오차는 무시하여 잔진동을 제거함.
+
+### 2. 스마트 복구 모드 (Recovery & Search)
+- **하이브리드 추적:** YOLO(시각)를 놓쳐도 Lidar 클러스터링을 통해 `Blind Tracking`을 수행하도록 로직 강화.
+- **SLAM 기반 복구:** 대상을 완전히 놓치면 마지막 위치보다 1.0m 더 깊은 곳을 목표로 Nav2 경로를 생성하여 코너 주행(Peek around corner) 구현.
+- **탐색 및 랑데부:** 목적지 도착 후 20초간 저속 회전 탐색을 수행하고, 실패 시 제자리 대기(`WAITING`)하여 사용자와의 재회를 유도함.
+
+### 3. Nav2 및 주행 안전성 강화
+- **Planner Server 활성화:** `ComputePathToPose` 에러 해결을 위해 `my_nav2_params.yaml`에 `planner_server` 설정 추가.
+- **하이브리드 주행:** Nav2로 경로(`Path`)만 생성하고, 실제 주행은 `Potential Field` 회피 로직을 적용한 직접 제어 방식으로 구현하여 좁은 기둥 사이 충돌 방지.
+- **긴급 정지:** 전방 장애물 감지 거리를 `0.45m`로 확대하여 돌발 상황 대응력 강화.
+
+### 4. 시행착오 및 해결
+- **문제:** Nav2 주행 중 코너 안쪽 기둥에 부딪힘.
+- **원인:** `lookahead_dist`가 너무 길어 코너를 가로지르려 함.
+- **해결:** Lookahead 거리를 `0.4m`로 단축하여 생성된 곡선 경로에 밀착 주행하도록 수정.
+
+---
+**Next Step:** 수정된 맵(Keepout Zone 적용) 테스트 및 기둥 밀집 지역 실전 주행 확인.
