@@ -4,7 +4,7 @@
 
       <header class="d-flex align-center bg-white elevation-1 z-index-10 product-header page-gutter"
         style="height: 12vh; flex-shrink: 0;">
-        
+
         <div class="brand-title text-no-wrap">
           카터가든
         </div>

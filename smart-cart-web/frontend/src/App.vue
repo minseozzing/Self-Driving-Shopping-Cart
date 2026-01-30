@@ -3,6 +3,8 @@ import { onMounted, watch, reactive } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useCartStore } from '@/store/cart';
 import { useUserStore } from '@/store/user';
+import { fetchLocationByCategory } from '@/api/locationApi';
+import rosManager from '@/api/rosManager';
 
 const cartStore = useCartStore();
 const userStore = useUserStore();
@@ -14,6 +16,21 @@ onMounted(async () => {
     await userStore.fetchUserInfo();
   }
   cartStore.loadAllProducts();
+
+  // [추가] 앱 시작 시 카트보관함 위치를 로봇의 초기 위치로 설정
+  try {
+    const locations = await fetchLocationByCategory('카트보관함');
+    if (Array.isArray(locations) && locations.length > 0) {
+      const storage = locations[0];
+      // ROS 연결 대기 후 전송 (약간의 딜레이 필요할 수 있음)
+      setTimeout(() => {
+        rosManager.sendInitialPose(storage.pos_x, storage.pos_y);
+      }, 1000); 
+    }
+  } catch (error) {
+    console.warn('초기 위치 설정 실패:', error);
+  }
+
   const socket = new WebSocket('ws://localhost:8765');
 
   socket.onmessage = (event) => {
