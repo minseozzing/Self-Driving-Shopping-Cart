@@ -142,6 +142,7 @@ import iconToFollow from '@/assets/ToFollow.png';
 import iconFinish from '@/assets/finish.png';
 import { getImageUrl } from '@/utils/imageUtils';
 import rosManager from '@/api/rosManager';
+import { applyVirtualKeyboardInput } from '@/utils/keyboardInput';
 
 const router = useRouter();
 const cartStore = useCartStore();
@@ -176,13 +177,11 @@ const filterByCategory = (id) => {
 const goToCart = () => router.push({ name: 'cart' });
 
 const handleSearchKeyboardInput = (key) => {
-  if (key === 'Backspace') {
-    searchQuery.value = searchQuery.value.slice(0, -1);
-  } else if (key === 'Enter') {
+  if (key === 'Enter') {
     showSearchKeyboard.value = false;
     searchProducts();
   } else {
-    searchQuery.value += key;
+    searchQuery.value = applyVirtualKeyboardInput(searchQuery.value, key);
   }
 };
 

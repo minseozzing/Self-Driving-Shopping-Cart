@@ -90,6 +90,7 @@ import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue'
 import { fetchLocationByCategory } from '@/api/locationApi'
 import { searchParkingByCarNumber } from '@/api/orderApi'
 import rosManager from '@/api/rosManager'
+import { applyVirtualKeyboardInput } from '@/utils/keyboardInput'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -114,13 +115,11 @@ const closeParkingModal = () => {
 }
 
 const handleParkingKeyboardInput = (key) => {
-  if (key === 'Backspace') {
-    parkingSpot.value = parkingSpot.value.slice(0, -1)
-  } else if (key === 'Enter') {
+  if (key === 'Enter') {
     showParkingKeyboard.value = false
     performSearch()
   } else {
-    parkingSpot.value += key
+    parkingSpot.value = applyVirtualKeyboardInput(parkingSpot.value, key)
   }
 }
 

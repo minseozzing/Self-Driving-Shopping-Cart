@@ -64,6 +64,7 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '@/store/user'
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue'
 import { playSound } from '@/utils/audio'
+import { applyVirtualKeyboardInput } from '@/utils/keyboardInput'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -80,12 +81,10 @@ const snackbar = reactive({
 })
 
 const handleKeyboardInput = (key) => {
-  if (key === 'Backspace') {
-    if (focusedInput.value === 'username') username.value = username.value.slice(0, -1)
-    else if (focusedInput.value === 'password') password.value = password.value.slice(0, -1)
-  } else {
-    if (focusedInput.value === 'username') username.value += key
-    else if (focusedInput.value === 'password') password.value += key
+  if (focusedInput.value === 'username') {
+    username.value = applyVirtualKeyboardInput(username.value, key)
+  } else if (focusedInput.value === 'password') {
+    password.value = applyVirtualKeyboardInput(password.value, key)
   }
 }
 
