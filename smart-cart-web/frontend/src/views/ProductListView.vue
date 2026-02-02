@@ -136,6 +136,7 @@
 import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCartStore } from '@/store/cart';
+import { useNavigationStore } from '@/store/navigation'; // [추가]
 import { getCategories } from '@/api/productApi';
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue';
 import iconToFollow from '@/assets/ToFollow.png';
@@ -146,6 +147,7 @@ import { applyVirtualKeyboardInput } from '@/utils/keyboardInput';
 
 const router = useRouter();
 const cartStore = useCartStore();
+const navStore = useNavigationStore(); // [추가]
 
 const searchQuery = ref('');
 const selectedCategory = ref(0);
@@ -192,20 +194,37 @@ const searchProducts = () => {
   showSearchKeyboard.value = false;
 };
 
-const moveRobotToProduct = (product) => {
-  const locationData = {
-    tag: 'PRODUCT',
-    pos_x: product.location?.pos_x || 0,
-    pos_y: product.location?.pos_y || 0,
-    location_code: product.location?.location_code || ''
-  };
-  rosManager.sendDestination(locationData);
+const moveRobotToProduct = async (product) => {
+  // [수정] Nav2 웨이포인트 경로 전송 로직
+  if (!navStore.mapLoaded) {
+    await navStore.initMap();
+  }
+
+  const targetCode = product.location?.location_code;
+  if (!targetCode) {
+    console.error("상품 위치 정보가 없습니다.");
+    return;
+  }
+
+  // 현재 위치 -> 목표 위치 경로 계산
+  const payload = navStore.getNavigationPayload(navStore.currentLocationCode, targetCode);
+  
+  if (payload) {
+    console.log(`Sending Navigation Payload: ${navStore.currentLocationCode} -> ${targetCode}`);
+    rosManager.sendDestination(payload);
+    
+    // 논리적 현재 위치 업데이트
+    navStore.setCurrentLocation(targetCode);
+  } else {
+    console.error("경로를 찾을 수 없습니다.");
+  }
+
   router.push({
     name: 'guide',
     query: {
       from: 'products',
       name: product.product_name,
-      code: product.location?.location_code || '',
+      code: targetCode,
       x: product.location?.pos_x || 0,
       y: product.location?.pos_y || 0
     }

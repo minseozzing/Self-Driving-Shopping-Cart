@@ -86,14 +86,17 @@
 import { ref, watch, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/store/user'
+import { useNavigationStore } from '@/store/navigation'
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue'
-import { fetchLocationByCategory } from '@/api/locationApi'
+import { getLocationByCode } from '@/api/locationApi' // [수정] 코드 기반 조회로 변경
 import { searchParkingByCarNumber } from '@/api/orderApi'
 import rosManager from '@/api/rosManager'
 import { applyVirtualKeyboardInput } from '@/utils/keyboardInput'
 
 const router = useRouter()
 const userStore = useUserStore()
+const navStore = useNavigationStore()
+
 const showParkingModal = ref(false)
 const parkingSpot = ref('')
 const showParkingKeyboard = ref(false)
@@ -150,18 +153,19 @@ const selectCar = (car) => {
 
 const goThanks = async () => {
   try {
-    const locations = await fetchLocationByCategory('카트보관함');
-    // 백엔드는 리스트를 반환하므로 첫 번째 요소를 사용
-    const storageLocation = Array.isArray(locations) && locations.length > 0 ? locations[0] : null;
+    if (!navStore.mapLoaded) await navStore.initMap();
+
+    // [수정] 카트보관함(STOR-001) 명시적 조회
+    const storageLocation = await getLocationByCode('STOR-001');
 
     if (storageLocation) {
-      const locationData = {
-        tag: 'STORAGE',
-        pos_x: storageLocation.pos_x,
-        pos_y: storageLocation.pos_y,
-        location_code: storageLocation.location_code
-      };
-      rosManager.sendDestination(locationData);
+      const payload = navStore.getNavigationPayload(navStore.currentLocationCode, storageLocation.location_code);
+      if (payload) {
+        rosManager.sendDestination(payload);
+        navStore.setCurrentLocation(storageLocation.location_code);
+      } else {
+         console.error("반납 경로 생성 실패");
+      }
     } else {
       console.warn('카트보관함 위치 정보를 찾을 수 없습니다.');
     }
@@ -173,27 +177,32 @@ const goThanks = async () => {
   router.push('/thanks');
 }
 
-const goGuide = () => {
+const goGuide = async () => {
   if (!selectedLocation.value) {
     snackbar.text = '차량을 검색하여 선택해주세요.';
     snackbar.show = true;
     return;
   }
   
-  const locationData = {
-    tag: 'PARK',
-    pos_x: selectedLocation.value.pos_x,
-    pos_y: selectedLocation.value.pos_y,
-    location_code: selectedLocation.value.location_code
-  };
-  rosManager.sendDestination(locationData);
+  if (!navStore.mapLoaded) await navStore.initMap();
+
+  // [수정] 주차장 경로 생성 및 전송
+  const targetCode = selectedLocation.value.location_code;
+  const payload = navStore.getNavigationPayload(navStore.currentLocationCode, targetCode);
+  
+  if (payload) {
+    rosManager.sendDestination(payload);
+    navStore.setCurrentLocation(targetCode);
+  } else {
+    console.error("주차장 경로 생성 실패");
+  }
 
   router.push({
     name: 'guide',
     query: { 
       from: 'finish', 
       name: `내 차 (${parkingSpot.value})`,
-      code: selectedLocation.value.location_code,
+      code: targetCode,
       x: selectedLocation.value.pos_x,
       y: selectedLocation.value.pos_y
     }
