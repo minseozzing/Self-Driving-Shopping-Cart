@@ -624,3 +624,44 @@ Nav2(자율주행)가 좋긴 한데, 계속 켜두면 로봇이 너무 신중해
 
 ---
 **Next Step:** 수정된 맵(Keepout Zone 적용) 테스트 및 기둥 밀집 지역 실전 주행 확인.
+
+
+# TIL (Today I Learned) - 2026.02.02
+
+## 1. 작업 범위 (Scope)
+- **Software**: ROS2 Humble, Gazebo Simulator, SLAM Toolbox, Navigation2 (Nav2), RViz2
+- **Hardware**: NVIDIA Jetson Orin Nano, JGA25-371 DC Motor (w/ Encoder), Waveshare Motor Driver HAT
+- **Task**: 가제보 시뮬레이션 맵핑(Mapping) 성공 및 실물 모터 엔코더 배선 점검
+
+## 2. 한 일 (Work Done)
+
+### 🛠️ ROS2 시뮬레이션 & 맵핑 트러블슈팅
+- **RViz 'No map received' 에러 해결**
+  - 원인: `robot_state_publisher` 노드가 실행되지 않아 TF(로봇 관절 좌표) 정보가 없었음.
+  - 해결: `robot_state_publisher`를 실행하고, RViz의 Map QoS 설정을 `Transient Local`로 변경.
+- **Time Sync(시간 동기화) 에러 해결**
+  - 원인: 시뮬레이터는 가상 시간을 쓰는데, 노드들이 현실 시간을 써서 타임스탬프 불일치 발생.
+  - 해결: 모든 실행 명령어(SLAM, State Publisher 등)에 `use_sim_time:=True` 옵션 추가.
+- **맵 저장 및 Nav2 경로 에러 수정**
+  - `map_saver_cli`를 이용해 `.pgm`(이미지), `.yaml`(설정) 파일 저장 성공.
+  - Nav2 실행 시 `.yaml` 파일만 있고 `.pgm` 파일이 없어 발생한 로딩 에러 해결 (파일 경로 통일).
+
+### 🔌 하드웨어(Jetson & Motor) 배선 디버깅
+- **엔코더 전원 연결 및 쇼트(Short) 진단**
+  - 왼쪽 모터 엔코더는 정상 작동(3.3V) 확인.
+  - 오른쪽 모터 엔코더 연결 시 전체 전압이 0V로 떨어지는 현상 발견.
+  - **진단 결과**: 오른쪽 모터의 VCC(3.3V)와 GND 라인이 내부적으로 합선(Short)된 상태임을 확인. (Jetson 보드 보호를 위해 연결 해제)
+
+## 3. 배운 점 (Lessons Learned)
+
+### 🤖 ROS2
+- **`robot_state_publisher`의 중요성**: 단순히 로봇 모델(Spawn)만 불러오는 것으로는 부족하며, 로봇의 TF를 송출해주는 State Publisher가 켜져 있어야 SLAM과 내비게이션이 작동한다.
+- **Simulation Time**: 가제보 환경에서는 무조건 `use_sim_time:=True`를 습관화해야 한다.
+- **Nav2 Map Server**: 맵을 불러올 때는 `.yaml` 파일 안에 적힌 이미지 경로(`.pgm`)에 실제 파일이 존재해야 한다. (같은 폴더에 두는 것이 정신 건강에 이롭다.)
+
+### ⚡ 하드웨어 & 전자회로
+- **쇼트(Short) vs 단선(Open)의 차이**
+  - **쇼트**: (+)와 (-)가 직접 닿아 전류가 폭주하고 전압이 0이 되는 위험한 상태.
+  - **단선**: 선이 끊어져 전기가 안 통하는 상태.
+- **Jetson GPIO 주의사항**: Jetson의 GPIO는 **3.3V Tolerance**이므로, 5V를 인가하면 보드가 손상될 수 있다. 엔코더 전원은 반드시 3.3V 핀(Pin 1, 17)을 사용해야 한다.
+- **공통 접지(Common Ground)**: 서로 다른 전원(모터용 12V, 제어용 3.3V)을 쓰더라도 통신을 위해 GND는 하나로 묶어야 한다.
