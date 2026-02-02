@@ -495,8 +495,6 @@ ros2 launch rosbridge_server rosbridge_websocket_launch.xml
 * **Gazebo + Nav2 web 연동 마무리 :** web에서 좌표, mode를 보내면 Gazebo 환경에서 소켓 연결을 통해 명령을 받아 움직이는 로직을 구현한다.
 * **주행 로직 통합 :** Nav2 자율주행 로직, Yolo 기반 추적주행 로직을 모드 변경 가능한 하나의 주행 로직으로 통합한다.
 
-수정해주신 피드백을 바탕으로 OpenCV 이슈가 아닌, **WSL2 환경에서 Gazebo와 RViz를 동시 실행할 때 발생하는 GPU 리소스 경합 및 버벅임(Lag)** 이슈에 집중하여 기술노트를 다시 작성했습니다.
-
 ---
 
 ## 2026.01.28
@@ -531,13 +529,6 @@ ros2 launch rosbridge_server rosbridge_websocket_launch.xml
 
 * **Gazebo + Nav2 web 연동 최종 검증**
 * **시뮬레이션 충돌 이슈 해결 및 최적화**
-
----
-
-알겠습니다. **Vue에서 좌표 데이터 송수신 방법 최적화**라는 핵심 뉘앙스를 살려 **2026.01.29** TIL을 다시 정리해 드립니다.
-
----
-수정해주신 내일 일정과 요청하신 뉘앙스를 반영하여 **2026.01.29** TIL을 최종 정리해 드립니다.
 
 ---
 
