@@ -13,6 +13,5 @@ class LocationPath(db.Model):
     __tablename__ = 'location_paths'
     
     path_id = db.Column(db.BigInteger, primary_key=True, autoincrement=True)
-    start_node_id = db.Column(db.BigInteger, db.ForeignKey('locations.location_id'), nullable=False)
-    end_node_id = db.Column(db.BigInteger, db.ForeignKey('locations.location_id'), nullable=False)
-    distance = db.Column(db.Float, nullable=False)
+    node1_id = db.Column(db.BigInteger, db.ForeignKey('locations.location_id'), nullable=False)
+    node2_id = db.Column(db.BigInteger, db.ForeignKey('locations.location_id'), nullable=False)

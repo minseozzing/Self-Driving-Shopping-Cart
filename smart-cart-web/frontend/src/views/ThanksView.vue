@@ -1,11 +1,13 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import { useNavigationStore } from '@/store/navigation';
 import rosManager from '@/api/rosManager';
-import { fetchLocationByCategory } from '@/api/locationApi';
+import { getLocationByCode } from '@/api/locationApi'; // [수정] 코드 기반 조회
 import { playSound } from '@/utils/audio';
 
 const router = useRouter();
+const navStore = useNavigationStore();
 const description = ref('카트가 안전하게 반납 장소로 이동합니다.');
 
 onMounted(() => {
@@ -15,17 +17,20 @@ onMounted(() => {
   // 2. 로봇 상태 모니터링
   rosManager.onStatus(async (status) => {
     if (status === 'ARRIVED') {
-      description.value = '잠시 후 시작화면으로 돌아갑니다.';
+      description.value = '반납이 완료되었습니다. 잠시 후 시작화면으로 돌아갑니다.';
       
       // 2초 대기 후 초기화 및 이동
       setTimeout(async () => {
         try {
-          // 다음 사용을 위해 '카트보관함' 위치를 다시 초기 위치로 설정
-          const locations = await fetchLocationByCategory('카트보관함');
-          if (Array.isArray(locations) && locations.length > 0) {
-            const storage = locations[0];
+          // [수정] 카트보관함(STOR-001) 위치 명시적 조회
+          const storage = await getLocationByCode('STOR-001');
+          
+          if (storage) {
+            // 로봇의 물리적 위치(AMCL)와 논리적 위치(Store)를 모두 저장소 위치로 초기화
             rosManager.sendInitialPose(storage.pos_x, storage.pos_y);
-            console.log('반납 완료: 초기 위치 재설정됨');
+            navStore.setCurrentLocation(storage.location_code);
+            
+            console.log(`반납 완료: 현재 위치가 ${storage.location_code}로 초기화되었습니다.`);
           }
         } catch (error) {
           console.warn('초기 위치 재설정 실패:', error);

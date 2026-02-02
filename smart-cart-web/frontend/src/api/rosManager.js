@@ -69,7 +69,7 @@ class RosManager {
       name: '/robot/status',
       messageType: 'std_msgs/String'
     });
-    
+
     // 메시지 수신 시 콜백 실행
     this.statusTopic.subscribe((message) => {
       if (this.statusCallback) {
