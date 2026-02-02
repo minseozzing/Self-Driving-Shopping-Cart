@@ -31,7 +31,8 @@ onMounted(async () => {
     console.warn('초기 위치 설정 실패:', error);
   }
 
-  const socket = new WebSocket('ws://localhost:8765');
+  const jetsonIP = window.location.hostname;
+  const socket = new WebSocket(`ws://${jetsonIP}:8765`);
 
   socket.onmessage = (event) => {
     const productId = event.data.trim();

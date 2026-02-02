@@ -19,7 +19,7 @@ export const useNavigationStore = defineStore('navigation', {
     // 맵 데이터 초기화
     async initMap() {
       try {
-        const res = await api.get('/map');
+        const res = await api.get('/map/');
         this.graph.build(res.data.nodes, res.data.links);
         this.mapLoaded = true;
       } catch (error) {

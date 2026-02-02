@@ -5,10 +5,10 @@ import pygame
 import os
 from mfrc522 import SimpleMFRC522
 
-# 1. 경로 설정: 현재 파일(rfid_server.py) 위치 기준 상위 폴더의 audio/beep.wav 지정
+# 1. 경로 설정: 현재 파일(rfid_server.py) 위치 기준 같은 폴더의 audio/beep.wav 지정
 current_dir = os.path.dirname(os.path.abspath(__file__))
-# S14P11D201/rfid -> S14P11D201/audio/beep.wav 로 경로 계산
-sound_path = os.path.join(current_dir, "..", "audio", "beep.wav")
+# S14P11D201/Embedded/rfid -> S14P11D201/Embedded/rfid/audio/beep.wav 로 경로 계산
+sound_path = os.path.join(current_dir, "audio", "beep.wav")
 
 # 2. pygame 오디오 초기화 (라즈베리 파이 5 및 USB 스피커 최적화)
 pygame.mixer.pre_init(44100, -16, 2, 512)
