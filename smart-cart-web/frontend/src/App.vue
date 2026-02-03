@@ -3,11 +3,13 @@ import { onMounted, watch, reactive } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useCartStore } from '@/store/cart';
 import { useUserStore } from '@/store/user';
+import { useNavigationStore } from '@/store/navigation';
 import { fetchLocationByCategory } from '@/api/locationApi';
 import rosManager from '@/api/rosManager';
 
 const cartStore = useCartStore();
 const userStore = useUserStore();
+const navigationStore = useNavigationStore();
 const { lastRfidEvent } = storeToRefs(cartStore);
 const snackbar = reactive({ show: false, text: '' });
 
@@ -30,6 +32,11 @@ onMounted(async () => {
   } catch (error) {
     console.warn('초기 위치 설정 실패:', error);
   }
+
+  // [NEW] 로봇 위치 실시간 업데이트 구독
+  rosManager.onPoseUpdate((data) => {
+    navigationStore.updateRobotLocation(data);
+  });
 
   const jetsonIP = window.location.hostname;
   const socket = new WebSocket(`ws://${jetsonIP}:8765`);
