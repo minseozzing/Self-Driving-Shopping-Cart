@@ -72,7 +72,12 @@
                 </div>
               </div>
               <div class="spacer-v"></div>
-              <v-btn class="pay-btn-white" elevation="2" @click="goToPayment">
+              <v-btn 
+                class="pay-btn-white" 
+                elevation="2" 
+                @click="goToPayment"
+                :disabled="finalPrice <= 0"
+              >
                 <div class="btn-content">
                   <v-img :src="iconToPurchase" alt="Pay" class="btn-icon-img"></v-img>
                   <span class="text-wrapper-btn">결제하기</span>
@@ -553,6 +558,21 @@ const goToProducts = () => router.push('/products');
   align-items: center;
   justify-content: center;
   text-transform: none !important;
+}
+
+.pay-btn-white:disabled {
+  background-color: #e5e7eb !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.pay-btn-white:disabled .text-wrapper-btn {
+  color: #9ca3af !important;
+}
+
+.pay-btn-white:disabled .btn-icon-img {
+  filter: grayscale(1);
 }
 
 .btn-content {

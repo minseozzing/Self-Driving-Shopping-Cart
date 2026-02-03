@@ -90,7 +90,7 @@ const handleKeyboardInput = (key) => {
 
 const goToProducts = () => {
   playSound('audio/start.wav')
-  router.push('/products')
+  router.push('/register-yolo')
 }
 
 const handleLogin = async() => {
@@ -106,7 +106,7 @@ const handleLogin = async() => {
   try {
     await userStore.login(username.value, password.value)
     playSound('audio/start.wav')
-    router.push('/products')
+    router.push('/register-yolo')
   } catch (error) {
     snackbar.text = '아이디 또는 비밀번호가 일치하지 않습니다.'
     snackbar.show = true

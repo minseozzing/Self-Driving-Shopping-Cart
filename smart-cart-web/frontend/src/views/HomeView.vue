@@ -42,7 +42,7 @@ const router = useRouter()
 
 const goProductsWithSound = () => {
   playSound('audio/start.wav')
-  router.push('/products')
+  router.push('/register-yolo')
 }
 </script>
 
