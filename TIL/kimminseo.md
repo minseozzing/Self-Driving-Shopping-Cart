@@ -665,3 +665,26 @@ Nav2(자율주행)가 좋긴 한데, 계속 켜두면 로봇이 너무 신중해
   - **단선**: 선이 끊어져 전기가 안 통하는 상태.
 - **Jetson GPIO 주의사항**: Jetson의 GPIO는 **3.3V Tolerance**이므로, 5V를 인가하면 보드가 손상될 수 있다. 엔코더 전원은 반드시 3.3V 핀(Pin 1, 17)을 사용해야 한다.
 - **공통 접지(Common Ground)**: 서로 다른 전원(모터용 12V, 제어용 3.3V)을 쓰더라도 통신을 위해 GND는 하나로 묶어야 한다.
+
+
+# 2026-02-03 TIL: ROS2 시뮬레이션 트러블슈팅 및 환경 설정
+
+## 1. ROS2 & Gazebo Simulation
+
+### 🛑 Launch File 실행 순서 동기화 (Sync Issue)
+**문제:** Launch 파일에서 Gazebo 실행, 로봇 Spawn, Nav2 실행이 비동기적으로 동시에 시작되어, TF 트리가 완성되기 전에 Nav2가 켜지는 바람에 초기화 에러 발생.
+**해결:** `RegisterEventHandler`와 `OnProcessExit`를 사용하여 실행 순서를 강제함.
+- Gazebo 실행 & 로봇 Spawn 시작
+- **Spawn 프로세스가 종료(성공)되면** → Nav2 & RViz 실행
+- `TimerAction`을 추가하여 TF 안정화 시간(3~5초) 확보 후 Nav2 실행
+
+### 📍 Nav2 초기 위치 자동 설정 (AMCL)
+**문제:** Gazebo에서는 로봇을 `(-5.0, 5.0)`에 소환했으나, Nav2(AMCL)는 `(0, 0)`으로 인식하여 RViz에서 매번 `2D Pose Estimate`를 수동으로 찍어야 함.
+**해결:** `bringup_launch.py` 호출 시 `initial_pose` 파라미터 전달.
+```python
+launch_arguments={
+    'initial_pose_x': '-5.0',
+    'initial_pose_y': '5.0',
+    'initial_pose_yaw': '0.0'
+    # ...
+}
