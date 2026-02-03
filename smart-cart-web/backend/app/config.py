@@ -5,11 +5,13 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class Config:
+    
     # Database 설정
     DB_USER = os.getenv('DB_USER')
     DB_PASSWORD = os.getenv('DB_PASSWORD')
     DB_HOST = os.getenv('DB_HOST')
     DB_NAME = os.getenv('DB_NAME')
+
     # 로컬 실행시
     DB_PORT = os.getenv('DB_PORT')
 
@@ -36,6 +38,15 @@ class Config:
     GMS_API_URL = os.environ.get('GMS_API_URL')
     GMS_API_KEY = os.environ.get('GMS_API_KEY')
     GMS_MODEL = os.environ.get('GMS_MODEL', 'gpt-5.2')
+
+    # Payment (Toss)
+    TOSS_SECRET_KEY = os.getenv('TOSS_SECRET_KEY')
+    FRONTEND_URL = os.getenv('FRONTEND_URL')
+
+    if not TOSS_SECRET_KEY:
+        raise ValueError("Error : .env 파일에 TOSS_SECRET_KEY가 없습니다!")
+    if not FRONTEND_URL:
+        raise ValueError("Error : .env 파일에 FRONTEND_URL이 없습니다!")
 
     # 정적 파일 캐시 설정 (1일 = 86400초)
     SEND_FILE_MAX_AGE_DEFAULT = 86400

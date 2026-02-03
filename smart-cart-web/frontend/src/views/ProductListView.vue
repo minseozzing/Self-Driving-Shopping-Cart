@@ -195,7 +195,7 @@ const searchProducts = () => {
 };
 
 const moveRobotToProduct = async (product) => {
-  // [수정] Nav2 웨이포인트 경로 전송 로직
+  // Nav2 웨이포인트 경로 전송 로직
   if (!navStore.mapLoaded) {
     await navStore.initMap();
   }
@@ -249,7 +249,6 @@ onMounted(() => {
 
 
 <style scoped>
-/* 1. 헤더 영역 스타일 */
 .product-header {
   justify-content: space-between;
   gap: 1.56vw;
@@ -299,7 +298,6 @@ onMounted(() => {
   color: var(--kiosk-green-800);
 }
 
-/* 2. 공통 및 본문 스타일 */
 .kiosk-app {
   font-family: var(--kiosk-font);
   user-select: none;
@@ -328,7 +326,6 @@ onMounted(() => {
   color: var(--kiosk-muted) !important;
 }
 
-/* 3. 푸터 스타일 */
 .footer-section {
   align-items: flex-start;
   background-color: #ffffff;

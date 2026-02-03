@@ -70,6 +70,7 @@ def create_app():
     from .routes.location_route import location_bp
     from .routes.park_route import park_bp
     from .routes.map_route import map_bp
+    from .routes.payment_route import payment_bp
     
     app.register_blueprint(user_bp, url_prefix='/api/users')
     app.register_blueprint(product_bp, url_prefix='/api/products')
@@ -79,5 +80,6 @@ def create_app():
     app.register_blueprint(location_bp, url_prefix='/api/locations')
     app.register_blueprint(park_bp, url_prefix='/api/parking')
     app.register_blueprint(map_bp, url_prefix='/api/map')
+    app.register_blueprint(payment_bp, url_prefix='/api/payment')
 
     return app
