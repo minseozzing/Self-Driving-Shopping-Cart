@@ -178,7 +178,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { useCartStore } from '@/store/cart';
 import { useUserStore } from '@/store/user';
 import { getUserCoupons } from '@/api/couponApi';
-import { API_URL, TOSS_CLIENT_KEY } from '@/config';
+import { useTossPayment } from '@/composables/useTossPayment';
 
 // Icon Imports
 import iconCart from '@/assets/Cart.png';
@@ -195,6 +195,7 @@ const router = useRouter();
 const route = useRoute();
 const cartStore = useCartStore();
 const userStore = useUserStore();
+const { requestTossPayment } = useTossPayment();
 
 // State
 const paymentMethod = ref('card');
@@ -241,71 +242,6 @@ const finishShopping = () => confirmDialog.value = true;
 const cancelPayment = () => confirmDialog.value = false;
 const goToCart = () => router.push('/cart');
 
-// [Toss Payments] SDK 로드
-const loadTossSdk = () => {
-  return new Promise((resolve, reject) => {
-    if (window.TossPayments) {
-      resolve(window.TossPayments);
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://js.tosspayments.com/v1/payment';
-    script.onload = () => resolve(window.TossPayments);
-    script.onerror = reject;
-    document.head.appendChild(script);
-  });
-};
-
-// [Toss Payments] 결제 요청
-const processPayment = async () => {
-  confirmDialog.value = false;
-
-  try {
-    const tossPayments = await loadTossSdk();
-    const toss = tossPayments(TOSS_CLIENT_KEY);
-
-    const amount = cartStore.finalPrice;
-    const orderId = 'ORD-' + Date.now();
-    const orderName = '카터가든 상품 결제';
-    
-    // [보안 수정] 결제 결과는 반드시 Backend API로 전달하여 서버 승인 과정을 거쳐야 함
-    // successUrl: API_URL + '/payment/toss/success'
-    
-    let method = '카드';
-    let options = {
-      amount,
-      orderId,
-      orderName,
-      successUrl: `${API_URL}/payment/toss/success`, 
-      failUrl: `${API_URL}/payment/toss/fail`,     
-    };
-
-    // 결제 수단별 분기
-    if (paymentMethod.value === 'mobile') {
-      if (mobilePayMethod.value === 'kakao') {
-        method = '카드'; // 카카오페이는 카드사 선택 flowMode 활용 가능 (여기선 심플하게 카드 호출 후 선택 유도)
-        // options.easyPay = '카카오페이'; // v1 SDK에서 지원 시 사용 가능
-      } else if (mobilePayMethod.value === 'toss') {
-        method = '토스결제';
-      }
-    } else if (paymentMethod.value === 'point') {
-      // 포인트 결제는 Toss를 거치지 않고 자체 처리 (예시)
-      // 바로 성공 처리
-      handleSuccess();
-      return;
-    }
-
-    // Toss 결제창 호출
-    await toss.requestPayment(method, options);
-    
-  } catch (error) {
-    console.error('Payment Error:', error);
-    snackbar.text = '결제 시스템 로드에 실패했습니다.';
-    snackbar.color = 'error';
-    snackbar.show = true;
-  }
-};
-
 const handleSuccess = () => {
   snackbar.text = '결제가 성공적으로 완료되었습니다!';
   snackbar.color = 'success';
@@ -313,7 +249,6 @@ const handleSuccess = () => {
 
   cartStore.clearCart();
   
-  // Toast 보여준 후 이동
   setTimeout(() => {
     router.push('/finish');
   }, 1500);
@@ -325,6 +260,30 @@ const handleFail = (msg) => {
   snackbar.show = true;
 };
 
+// [Refactoring] 결제 프로세스
+const processPayment = async () => {
+  confirmDialog.value = false;
+
+  try {
+    // 1. 포인트 결제인 경우
+    if (paymentMethod.value === 'point') {
+      handleSuccess(); 
+      return;
+    }
+
+    // 2. Toss 결제 (카드, 모바일페이)
+    await requestTossPayment({
+      paymentMethod: paymentMethod.value,
+      mobilePayMethod: mobilePayMethod.value,
+      amount: cartStore.finalPrice,
+      orderName: '카터가든 상품 결제'
+    });
+
+  } catch (error) {
+    handleFail('결제 시스템을 불러오는 중 오류가 발생했습니다.');
+  }
+};
+
 // [Callback Check] URL 쿼리 파라미터 확인
 onMounted(() => {
   fetchCoupons();
@@ -332,9 +291,8 @@ onMounted(() => {
   const { code, message } = route.query;
 
   if (code) {
-    // 결제 실패 리다이렉트 됨 (백엔드에서 /payment?code=... 로 보냄)
     handleFail(message);
-    router.replace({ query: null }); // URL 정리
+    router.replace({ query: null }); 
   }
 });
 </script>
@@ -446,7 +404,7 @@ onMounted(() => {
 .footer-btn-back {
   all: unset; align-items: center; border: 1px solid #166534 !important; border-radius: 16px !important;
   box-sizing: border-box; display: flex; gap: 0.78vw; justify-content: center; padding: 2.67vh 0px !important;
-  min-height: 10.67vh; width: 47.75vw; cursor: pointer; background-color: white !important; text-transform: none !important;
+  min-height: 10.67vh; width: 47.75vw; cursor: pointer; background-color: white !important; text-transform: none !important; color: #14532d !important;
 }
 .footer-btn-cancel {
   all: unset; align-items: center; background-color: #166534 !important; border-radius: 16px !important;
