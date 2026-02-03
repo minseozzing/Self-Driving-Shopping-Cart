@@ -1,5 +1,6 @@
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
 from sensor_msgs.msg import Image
 from cv_bridge import CvBridge
 from vision_msgs.msg import Detection2DArray, Detection2D
@@ -43,6 +44,10 @@ from std_msgs.msg import String
 class SmartYoloDetector(Node):
     def __init__(self):
         super().__init__('smart_yolo_detector')
+        try:
+            self.declare_parameter('use_sim_time', False)
+        except Exception:
+            pass
         
         # 1. 디바이스 설정
         self.device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
@@ -85,7 +90,13 @@ class SmartYoloDetector(Node):
         self.cached_results = {}     
 
         # 4. ROS 통신
-        self.sub = self.create_subscription(Image, '/camera/image_raw', self.image_callback, 10)
+        # [수정] QoS 설정: Best Effort (Gazebo 호환)
+        qos_profile = QoSProfile(
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=10
+        )
+        self.sub = self.create_subscription(Image, '/camera/image_raw', self.image_callback, qos_profile)
         self.mode_sub = self.create_subscription(String, '/robot/mode', self.mode_toggle_callback, 10)
         self.pub = self.create_publisher(Detection2DArray, '/detections', 10)
         self.result_pub = self.create_publisher(Image, '/yolo_result', 10)
@@ -154,6 +165,12 @@ class SmartYoloDetector(Node):
             if not self.is_active:
                 self.get_logger().info(">>> 추적 모드 활성화 (Inference ON)")
                 self.is_active = True
+                # 이미 등록된 주인이 있다면 바로 TRACK 모드로 복귀
+                if self.owner_global_id is not None:
+                    self.mode = "TRACK"
+                    self.get_logger().info(f">>> 기존 주인(ID:{self.owner_global_id}) 추적 재개")
+                else:
+                    self.mode = "REGISTER"
         else:
             if self.is_active:
                 self.get_logger().info(">>> 추적 모드 비활성화 (Inference OFF)")
