@@ -29,25 +29,15 @@
           <h2>주차 위치 입력</h2>
           <v-btn icon="mdi-close" variant="text" @click="closeParkingModal"></v-btn>
         </div>
-        
+
         <div class="modal-body">
           <div class="field">
-            <input
-              ref="parkingInput"
-              v-model="parkingSpot"
-              type="text"
-              placeholder="차량 번호 뒷 4자리 입력"
-              @focus="showParkingKeyboard = true"
-            />
-            
+            <input ref="parkingInput" v-model="parkingSpot" type="text" placeholder="차량 번호 뒷 4자리 입력"
+              @focus="showParkingKeyboard = true" />
+
             <!-- 검색 결과 리스트 -->
             <div v-if="searchResults.length > 0" class="search-results">
-              <div 
-                v-for="car in searchResults" 
-                :key="car.park_info_id" 
-                class="search-item"
-                @click="selectCar(car)"
-              >
+              <div v-for="car in searchResults" :key="car.park_info_id" class="search-item" @click="selectCar(car)">
                 <span class="car-num">{{ car.car_number }}</span>
                 <span class="loc-code">{{ car.location ? car.location.location_code : '위치 정보 없음' }}</span>
               </div>
@@ -60,20 +50,10 @@
       </div>
     </div>
 
-    <virtual-keyboard
-      :isActive="showParkingKeyboard"
-      @input="handleParkingKeyboardInput"
-      @done="showParkingKeyboard = false"
-      @close="showParkingKeyboard = false"
-    />
+    <virtual-keyboard :isActive="showParkingKeyboard" @input="handleParkingKeyboardInput"
+      @done="showParkingKeyboard = false" @close="showParkingKeyboard = false" />
 
-    <v-snackbar
-      v-model="snackbar.show"
-      location="top"
-      :timeout="3000"
-      flat
-      class="kiosk-toast"
-    >
+    <v-snackbar v-model="snackbar.show" location="top" :timeout="3000" flat class="kiosk-toast">
       <div class="toast-content">
         <v-icon icon="mdi-alert-circle-outline" class="mr-2" size="small"></v-icon>
         {{ snackbar.text }}
@@ -155,7 +135,7 @@ const goThanks = async () => {
   try {
     if (!navStore.mapLoaded) await navStore.initMap();
 
-    // [수정] 카트보관함(STOR-001) 명시적 조회
+    // 카트보관함(STOR-001) 명시적 조회
     const storageLocation = await getLocationByCode('STOR-001');
 
     if (storageLocation) {
@@ -164,7 +144,7 @@ const goThanks = async () => {
         rosManager.sendDestination(payload);
         navStore.setCurrentLocation(storageLocation.location_code);
       } else {
-         console.error("반납 경로 생성 실패");
+        console.error("반납 경로 생성 실패");
       }
     } else {
       console.warn('카트보관함 위치 정보를 찾을 수 없습니다.');
@@ -172,7 +152,7 @@ const goThanks = async () => {
   } catch (error) {
     console.error(error);
   }
-  
+
   userStore.logout();
   router.push('/thanks');
 }
@@ -183,13 +163,13 @@ const goGuide = async () => {
     snackbar.show = true;
     return;
   }
-  
+
   if (!navStore.mapLoaded) await navStore.initMap();
 
   // [수정] 주차장 경로 생성 및 전송
   const targetCode = selectedLocation.value.location_code;
   const payload = navStore.getNavigationPayload(navStore.currentLocationCode, targetCode);
-  
+
   if (payload) {
     rosManager.sendDestination(payload);
     navStore.setCurrentLocation(targetCode);
@@ -199,8 +179,8 @@ const goGuide = async () => {
 
   router.push({
     name: 'guide',
-    query: { 
-      from: 'finish', 
+    query: {
+      from: 'finish',
       name: `내 차 (${parkingSpot.value})`,
       code: targetCode,
       x: selectedLocation.value.pos_x,
@@ -211,7 +191,6 @@ const goGuide = async () => {
 </script>
 
 <style scoped>
-/* 기존 스타일 유지 */
 .finish-page {
   width: 100vw;
   height: 100vh;
@@ -224,9 +203,22 @@ const goGuide = async () => {
   overflow: hidden;
 }
 
-.hero { text-align: center; margin-bottom: 4vh; }
-.hero h1 { font-size: 6vh; margin: 0; color: #14532d; }
-.hero p { font-size: 3vh; color: #666; margin-top: 1vh; }
+.hero {
+  text-align: center;
+  margin-bottom: 4vh;
+}
+
+.hero h1 {
+  font-size: 6vh;
+  margin: 0;
+  color: #14532d;
+}
+
+.hero p {
+  font-size: 3vh;
+  color: #666;
+  margin-top: 1vh;
+}
 
 .choice-grid {
   flex: 1;
@@ -245,13 +237,21 @@ const goGuide = async () => {
   justify-content: center;
   gap: 2vh;
   border: none;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
   transition: transform 0.2s;
 }
 
-.choice-card.return .icon-circle { background: #166534; }
-.choice-card.return .choice-title { color: #14532d; }
-.choice-card.return .choice-desc { color: #888; }
+.choice-card.return .icon-circle {
+  background: #166534;
+}
+
+.choice-card.return .choice-title {
+  color: #14532d;
+}
+
+.choice-card.return .choice-desc {
+  color: #888;
+}
 
 .choice-card.park {
   background: #14532d;
@@ -281,12 +281,23 @@ const goGuide = async () => {
   place-items: center;
 }
 
-.choice-title { font-size: 4vh; font-weight: 700; color: #14532d; }
-.choice-desc { font-size: 2vh; color: #888; }
+.choice-title {
+  font-size: 4vh;
+  font-weight: 700;
+  color: #14532d;
+}
+
+.choice-desc {
+  font-size: 2vh;
+  color: #888;
+}
 
 .modal-overlay {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   background: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
@@ -299,11 +310,11 @@ const goGuide = async () => {
   background: #fff;
   border-radius: 24px;
   padding: 4vh;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
   transition: transform 0.3s ease;
   display: flex;
   flex-direction: column;
-  max-height: 80vh; /* 리스트가 길어질 경우 대비 */
+  max-height: 80vh;
 }
 
 .parking-modal.keyboard-up {
@@ -317,7 +328,10 @@ const goGuide = async () => {
   margin-bottom: 3vh;
 }
 
-.modal-header h2 { font-size: 3.5vh; margin: 0; }
+.modal-header h2 {
+  font-size: 3.5vh;
+  margin: 0;
+}
 
 .modal-body {
   display: flex;
@@ -325,7 +339,9 @@ const goGuide = async () => {
   gap: 2vh;
 }
 
-.field { position: relative; }
+.field {
+  position: relative;
+}
 
 .field input {
   width: 100%;
@@ -337,7 +353,6 @@ const goGuide = async () => {
   text-align: center;
 }
 
-/* 검색 결과 리스트 스타일 */
 .search-results {
   background: #fff;
   border: 1px solid #ddd;
@@ -345,7 +360,7 @@ const goGuide = async () => {
   max-height: 25vh;
   overflow-y: auto;
   margin-top: 1vh;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .search-item {
@@ -357,11 +372,24 @@ const goGuide = async () => {
   cursor: pointer;
 }
 
-.search-item:last-child { border-bottom: none; }
-.search-item:active { background-color: #f5f5f5; }
+.search-item:last-child {
+  border-bottom: none;
+}
 
-.car-num { font-size: 3vh; font-weight: 700; color: #14532d; }
-.loc-code { font-size: 2.5vh; color: #666; }
+.search-item:active {
+  background-color: #f5f5f5;
+}
+
+.car-num {
+  font-size: 3vh;
+  font-weight: 700;
+  color: #14532d;
+}
+
+.loc-code {
+  font-size: 2.5vh;
+  color: #666;
+}
 
 .primary-btn {
   height: 9vh;
@@ -376,24 +404,23 @@ const goGuide = async () => {
 
 
 .kiosk-toast :deep(.v-snackbar__wrapper) {
-  background-color: #323232 !important;
-  min-width: 45vw !important;
-  height: 7vh !important;
-  border-radius: 12px !important;
-  top: 2vh !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  background-color: #323232;
+  min-width: 45vw;
+  height: 7vh;
+  border-radius: 12px;
+  top: 2vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-bottom: 3px solid var(--toast-accent, #ff5252);
 }
 
 .kiosk-toast :deep(.v-snackbar__content) {
-  font-size: 2.5vh !important;
-  font-family: var(--kiosk-font) !important;
-  color: #ffffff !important;
-  white-space: nowrap !important;
+  font-size: 2.5vh;
+  font-family: var(--kiosk-font);
+  color: #ffffff;
+  white-space: nowrap;
   display: flex;
   align-items: center;
 }
-
 </style>

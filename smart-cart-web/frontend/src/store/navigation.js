@@ -7,13 +7,21 @@ export const useNavigationStore = defineStore('navigation', {
   state: () => ({
     graph: new Graph(),
     mapLoaded: false,
-    currentLocationCode: 'STOR-001' // 초기 위치 (카트보관함: -5, 5)
+    currentLocationCode: 'STOR-001', // 초기 위치 (카트보관함)
+    robotCurrentX: null,
+    robotCurrentY: null
   }),
 
   actions: {
-    // 현재 위치 업데이트
+    // 현재 위치 업데이트 (수동 혹은 로직상)
     setCurrentLocation(code) {
       this.currentLocationCode = code;
+    },
+
+    // 로봇 실시간 좌표 업데이트
+    updateRobotLocation({ x, y }) {
+      this.robotCurrentX = x;
+      this.robotCurrentY = y;
     },
 
     // 맵 데이터 초기화
@@ -29,7 +37,18 @@ export const useNavigationStore = defineStore('navigation', {
 
     // Jetson 전송용 경로 데이터 생성 (최단 경로 기반)
     getNavigationPayload(startCode, endCode) {
-      const pathCodes = this.graph.findPath(startCode, endCode);
+      let actualStartCode = startCode;
+
+      // 로봇의 현재 좌표가 있다면, 가장 가까운 노드를 시작점으로 변경
+      if (this.robotCurrentX !== null && this.robotCurrentY !== null) {
+        const nearest = this.graph.findNearestNode(this.robotCurrentX, this.robotCurrentY);
+        if (nearest) {
+          actualStartCode = nearest;
+          console.log(`Dynamic Start Point Adjusted: ${nearest} (Based on Robot Pos: ${this.robotCurrentX.toFixed(2)}, ${this.robotCurrentY.toFixed(2)})`);
+        }
+      }
+
+      const pathCodes = this.graph.findPath(actualStartCode, endCode);
       if (!pathCodes) return null;
 
       const waypoints = pathCodes.map((code, index) => {

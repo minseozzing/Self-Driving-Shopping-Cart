@@ -14,7 +14,7 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
 
-    //인터셉터 내부에서 store 호출
+    // 인터셉터 내부에서 store 호출
     const userStore = useUserStore();
 
     // 스토어에 있는 token 바로 가져다 씀.

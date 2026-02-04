@@ -8,6 +8,7 @@ import PaymentView from '../views/PaymentView.vue'
 import LoginView from '../views/LoginView.vue'
 import ThanksView from '../views/ThanksView.vue'
 import FollowView from '../views/FollowView.vue'
+import RegisterYoloView from '../views/RegisterYoloView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -16,6 +17,11 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: HomeView
+    },
+    {
+      path: '/register-yolo',
+      name: 'register-yolo',
+      component: RegisterYoloView
     },
     {
       path: '/login',

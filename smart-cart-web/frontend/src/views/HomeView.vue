@@ -13,7 +13,8 @@
         <span class="icon-circle" aria-hidden="true">
           <svg viewBox="0 0 24 24" focusable="false">
             <circle cx="12" cy="8" r="3.4" />
-            <path d="M5.5 19.5c1.6-3.2 4.3-4.8 6.5-4.8s4.9 1.6 6.5 4.8" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M5.5 19.5c1.6-3.2 4.3-4.8 6.5-4.8s4.9 1.6 6.5 4.8" fill="none" stroke="currentColor"
+              stroke-width="2" />
           </svg>
         </span>
         <span class="choice-label">회원</span>
@@ -42,7 +43,7 @@ const router = useRouter()
 
 const goProductsWithSound = () => {
   playSound('audio/start.wav')
-  router.push('/products')
+  router.push('/register-yolo')
 }
 </script>
 
@@ -56,7 +57,7 @@ const goProductsWithSound = () => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7vh; /* 로고가 커진 만큼 간격 약간 조정 */
+  gap: 7vh;
   background: #ffffff;
   font-family: var(--kiosk-font);
   color: var(--kiosk-green-900);
@@ -71,32 +72,28 @@ const goProductsWithSound = () => {
   align-items: center;
 }
 
-/* 새로운 로고 스타일 */
 .main-logo {
-  margin: 0; /* h1 기본 마진 제거 */
-  font-size: 9vw; /* 전체적으로 시원시원한 크기 */
-  font-weight: 700; /* 두께감 있게 */
-  color: var(--kiosk-green-800); /* 가든 그린 */
-  letter-spacing: -0.02em; /* 자간을 살짝 좁혀 단단한 느낌 */
+  margin: 0;
+  font-size: 9vw;
+  font-weight: 700;
+  color: var(--kiosk-green-800);
+  letter-spacing: -0.02em;
   line-height: 1.1;
-  /* 텍스트에 미세한 그림자를 주어 입체감 추가 (선택사항) */
   text-shadow: 2px 2px 4px rgba(46, 125, 50, 0.15);
 }
 
-/* 첫 글자 강조 포인트 */
 .logo-accent {
-  font-size: 10.5vw; /* 다른 글자보다 살짝만 크게 */
-  color: var(--kiosk-green-900); /* 약간 더 진한 초록색으로 포인트 */
+  font-size: 10.5vw;
+  color: var(--kiosk-green-900);
 }
 
 .tagline {
   margin-top: 2.5vh;
   font-size: 3.2vw;
-  color: var(--kiosk-muted); /* 태그라인 색상을 살짝 연하게 하여 로고 집중도 향상 */
+  color: var(--kiosk-muted);
   font-weight: 500;
 }
 
-/* --- 아래는 기존 카드 디자인 유지 --- */
 .choice-grid {
   width: 90vw;
   display: grid;
@@ -116,7 +113,7 @@ const goProductsWithSound = () => {
   text-decoration: none;
   box-shadow: 0 18px 40px rgba(20, 83, 45, 0.12);
   border: 3px solid var(--kiosk-border);
-  transition: transform 0.2s; /* 클릭 효과 추가 */
+  transition: transform 0.2s;
 }
 
 .choice-card:active {
