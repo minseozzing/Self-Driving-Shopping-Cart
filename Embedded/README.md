@@ -39,6 +39,11 @@ chmod +x start_sim.sh start_controller.sh stop_sim.sh
 sudo apt update && sudo apt install dos2unix -y
 dos2unix *.sh
 ```
+# 1. 맵 서버 설정(Configure) 상태로 변경
+ros2 lifecycle set /map_server configure
+
+# 2. 맵 서버 활성화(Activate) 상태로 변경
+ros2 lifecycle set /map_server activate
 
 2. **가제보 환경 실행 (터미널 1):**
 ```bash

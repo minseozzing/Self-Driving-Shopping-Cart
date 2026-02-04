@@ -13,6 +13,12 @@ from launch.substitutions import Command, LaunchConfiguration
 def generate_launch_description():
     current_dir = os.path.dirname(os.path.realpath(__file__))
 
+    # --- [설정] 시작 위치 및 각도 변수화 (여기만 바꾸면 다 적용되도록) ---
+    init_x = '1.4'
+    init_y = '1.46'
+    init_z = '0.01'
+    init_yaw = '-1.57'  # y- 방향 (약 -90도)
+
     # 모델명 설정
     turtlebot_model = os.environ.get('TURTLEBOT3_MODEL', 'waffle_pi')
     print(f"!!! [simulation_launch] Using Model: {turtlebot_model} !!!")
@@ -23,8 +29,8 @@ def generate_launch_description():
     turtlebot3_gazebo_dir = get_package_share_directory('turtlebot3_gazebo')
     turtlebot3_desc_dir = get_package_share_directory('turtlebot3_description')
 
-    map_file = os.path.join(current_dir, 'test', 'test_map.yaml')
-    world_file = os.path.join(current_dir, 'test', 'test_map.world')
+    map_file = os.path.join(current_dir, 'worlds', 'mart.yaml')
+    world_file = os.path.join(current_dir, 'worlds', 'mart.world')
 
     # RViz 설정 파일 경로 (Nav2 기본 설정 사용, 필요하면 경로 수정)
     rviz_config_dir = os.path.join(nav2_bringup_dir, 'rviz', 'nav2_default_view.rviz')
@@ -68,7 +74,8 @@ def generate_launch_description():
         arguments=[
             '-entity', f'turtlebot3_{turtlebot_model}',
             '-file', sdf_path,
-            '-x', '-5.0', '-y', '5.0', '-z', '0.01'
+            '-x', init_x, '-y', init_y, '-z', init_z,
+            '-Y', init_yaw  # [중요] -Y 옵션이 Yaw(회전)입니다. 대문자 Y 주의!
         ],
         output='screen'
     )
@@ -83,9 +90,9 @@ def generate_launch_description():
             'use_sim_time:=True',
             'autostart:=True',
             f'params_file:={os.path.join(nav2_bringup_dir, "params", "nav2_params.yaml")}',
-            'initial_pose_x:=-5.0',
-            'initial_pose_y:=5.0',
-            'initial_pose_yaw:=0.0'
+            f'initial_pose_x:={init_x}',
+            f'initial_pose_y:={init_y}',
+            f'initial_pose_yaw:={init_yaw}'
         ],
         output='screen'
     )

@@ -72,36 +72,67 @@ controller_server:
       yaw_goal_tolerance: 0.25
       stateful: True
     
-    # DWB 컨트롤러 설정 (여기가 핵심!)
+    # DWB 컨트롤러 설정 (수정됨: 제자리 회전 & 좁은 길 최적화)
     FollowPath:
       plugin: "dwb_core::DWBLocalPlanner"
       debug_trajectory_details: True
+      
+      # [속도 설정] 제자리 회전을 위해 min 속도는 0 유지
       min_vel_x: 0.0
       min_vel_y: 0.0
-      max_vel_x: 0.26
+      max_vel_x: 0.22      # 좁은 길 안전을 위해 약간 감속 (0.26 -> 0.22)
       max_vel_y: 0.0
-      max_vel_theta: 0.5
+      max_vel_theta: 1.5   # [수정] 0.5 -> 1.5 (답답하지 않게 회전 속도 올림)
+      
       min_speed_xy: 0.0
-      max_speed_xy: 0.26
+      max_speed_xy: 0.22
       min_speed_theta: 0.0
+      
+      # [가속도 설정] 여기가 핵심! (Pivot Turn을 만드는 부분)
       acc_lim_x: 2.5
       acc_lim_y: 0.0
-      acc_lim_theta: 0.5
+      acc_lim_theta: 3.2   # [수정] 0.5 -> 3.2 (회전 가속도를 높여야 제자리에서 바로 돔)
       dec_lim_x: 2.5
       dec_lim_y: 0.0
-      dec_lim_theta: 0.5
+      dec_lim_theta: 3.2   # [수정] 멈출 때도 밀리지 않고 딱 멈춤
+      
+      # [경로 샘플링]
       vx_samples: 20
       vy_samples: 5
-      vtheta_samples: 20
-      sim_time: 1.7
+      vtheta_samples: 40   # [수정] 20 -> 40 (회전 경로를 더 다양하게 탐색)
+      
+      sim_time: 1.5        # [수정] 1.7 -> 1.5 (좁은 곳에서는 너무 멀리 예측하면 벽 때문에 못 움직임)
       linear_granularity: 0.05
       angular_granularity: 0.025
-      transform_tolerance: 1.5
-      xy_goal_tolerance: 0.15
-      yaw_goal_tolerance: 0.15  # 도착 판정 정밀하게
-      trans_stopped_velocity: 0.25
+      
+      transform_tolerance: 0.2 # 1.5 -> 0.2 (TF 딜레이 허용치를 줄여서 반응성 향상)
+      xy_goal_tolerance: 0.10  # [수정] 목표 지점에 더 정확히 주차
+      yaw_goal_tolerance: 0.1
+      
+      trans_stopped_velocity: 0.1
       short_circuit_trajectory_evaluation: True
       stateful: True
+      
+      # [평가 기준(Critics) 정의]
+      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
+      
+      # 장애물 회피 설정
+      BaseObstacle.scale: 0.01 # 좁은 길을 가야 하므로 장애물 공포심을 낮게 유지
+      
+      # 경로 추종성 강화 (타원 주행 방지)
+      PathAlign.scale: 32.0
+      PathAlign.forward_point_distance: 0.1
+      
+      GoalAlign.scale: 24.0
+      GoalAlign.forward_point_distance: 0.1
+      
+      PathDist.scale: 32.0
+      GoalDist.scale: 24.0
+      
+      # 목표 방향 회전 설정
+      RotateToGoal.scale: 32.0
+      RotateToGoal.slowing_factor: 5.0
+      RotateToGoal.lookahead_time: -1.0
       
       # [에러 원인 해결] 평가 기준(Critics) 정의
       critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
@@ -132,8 +163,8 @@ local_costmap:
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 10.0  # [튜닝] 좁은 길 통과를 위해 값을 높임 (장애물 영향 범위 축소)
-        inflation_radius: 0.30     # [튜닝] 로봇 반지름(0.22)보다 약간 크게 설정하여 좁은 틈 허용
+        cost_scaling_factor: 40.0  # [튜닝] 좁은 길 통과를 위해 값을 높임 (장애물 영향 범위 축소)
+        inflation_radius: 0.50     # [튜닝] 로봇 반지름(0.22)보다 약간 크게 설정하여 좁은 틈 허용
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -183,6 +214,13 @@ global_costmap:
         map_subscribe_transient_local: True
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 10.0
+        cost_scaling_factor: 20
         inflation_radius: 0.30  # [튜닝] 글로벌 경로도 좁은 곳을 통과하도록 설정
     transform_tolerance: 1.5
+
+lifecycle_manager:
+  ros__parameters:
+    use_sim_time: True
+    autostart: True
+    node_names: ['map_server', 'amcl', 'controller_server', 'bt_navigator', 'waypoint_follower']
+    bond_timeout: 15.0

@@ -9,6 +9,7 @@ import subprocess
 import os
 import signal
 import sys
+import json
 
 # =============================================================================
 # [1] 추적 주행 관리자 (Subprocess Manager)
@@ -77,6 +78,10 @@ class RobotController(Node):
         self.create_subscription(String, '/robot/mode', self.mode_callback, 10)
         self.create_subscription(String, '/robot/set_init_pose', self.init_callback, 10) # init_pose_callback -> init_callback 변경
 
+        # [NEW] 위치 정보 발행 설정
+        self.current_pose_pub = self.create_publisher(String, '/robot/current_pose', 10)
+        self.create_subscription(PoseWithCovarianceStamped, '/amcl_pose', self.pose_callback, 10)
+
         self.goal_handle = None # waypoint_navigator.py와 동일
 
     # -------------------------------------------------------------------------
@@ -140,6 +145,20 @@ class RobotController(Node):
             self.get_logger().info(f"초기 위치 수신: ({data['x']}, {data['y']})")
         except Exception as e:
             self.get_logger().error(f"초기화 데이터 오류: {e}")
+
+    # -------------------------------------------------------------------------
+    # [Callback] 로봇 현재 위치 수신 (AMCL) - pose_callback [NEW]
+    # -------------------------------------------------------------------------
+    def pose_callback(self, msg):
+        try:
+            x = msg.pose.pose.position.x
+            y = msg.pose.pose.position.y
+            # 프론트엔드 전송용 JSON 문자열 생성
+            pose_data = json.dumps({'x': x, 'y': y})
+            self.current_pose_pub.publish(String(data=pose_data))
+        except Exception as e:
+            # 빈번하게 호출되므로 에러 로그는 생략하거나 디버그 레벨로 처리
+            pass
 
     # -------------------------------------------------------------------------
     # [Nav2] 액션 전송 - send_waypoints (waypoint_navigator.py 로직 100% 반영)

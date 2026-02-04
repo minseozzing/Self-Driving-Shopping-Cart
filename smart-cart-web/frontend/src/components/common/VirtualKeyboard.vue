@@ -8,35 +8,35 @@
       </div>
 
       <div class="keyboard-row">
-        <button v-for="key in currentLayout[0]" :key="key" @mousedown.prevent="inputKey(getDisplayKey(key))" class="key-btn">
+        <button v-for="key in currentLayout[0]" :key="key" @mousedown.prevent="inputKey(getDisplayKey(key))"
+          class="key-btn">
           {{ getDisplayKey(key) }}
         </button>
       </div>
 
       <div class="keyboard-row">
-        <button v-for="key in currentLayout[1]" :key="key" @mousedown.prevent="inputKey(getDisplayKey(key))" class="key-btn">
+        <button v-for="key in currentLayout[1]" :key="key" @mousedown.prevent="inputKey(getDisplayKey(key))"
+          class="key-btn">
           {{ getDisplayKey(key) }}
         </button>
       </div>
 
       <div class="keyboard-row">
-        <button 
-          @mousedown.prevent="toggleShift" 
-          class="key-btn special-key shift" 
-          :class="{ active: isShift }"
-        >
+        <button @mousedown.prevent="toggleShift" class="key-btn special-key shift" :class="{ active: isShift }">
           <svg viewBox="0 0 24 24" width="22" height="22" :fill="isShift ? '#202124' : '#5f6368'">
-            <path d="M12 4.5l-9 9h6V19h6v-5.5h6l-9-9z"/>
+            <path d="M12 4.5l-9 9h6V19h6v-5.5h6l-9-9z" />
           </svg>
         </button>
-        
-        <button v-for="key in currentLayout[2]" :key="key" @mousedown.prevent="inputKey(getDisplayKey(key))" class="key-btn">
+
+        <button v-for="key in currentLayout[2]" :key="key" @mousedown.prevent="inputKey(getDisplayKey(key))"
+          class="key-btn">
           {{ getDisplayKey(key) }}
         </button>
 
         <button @mousedown.prevent="backspace" class="key-btn special-key backspace">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="#5f6368">
-            <path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/>
+            <path
+              d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z" />
           </svg>
         </button>
       </div>
@@ -53,7 +53,7 @@
           <div class="space-bar-line"></div>
         </button>
         <button @mousedown.prevent="inputKey('.')" class="key-btn"> . </button>
-        
+
         <button @mousedown.prevent="done" class="key-btn done-btn">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="#5f6368">
             <path d="M16.01 11H4v2h12.01v3L20 12l-3.99-4v3z" />
@@ -135,13 +135,16 @@ const closeKeyboard = () => emit('close');
 <style scoped>
 .android-keyboard-overlay {
   position: fixed;
-  bottom: 0; left: 0; right: 0; top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  top: 0;
   background: transparent;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   z-index: 9999;
-  pointer-events: auto; /* 여백 클릭 감지 가능하도록 수정 */
+  pointer-events: auto;
 }
 
 .android-keyboard {
@@ -152,7 +155,7 @@ const closeKeyboard = () => emit('close');
   flex-direction: column;
   gap: 8px;
   border-radius: 12px 12px 0 0;
-  box-shadow: 0 -3px 15px rgba(0,0,0,0.1);
+  box-shadow: 0 -3px 15px rgba(0, 0, 0, 0.1);
   pointer-events: auto;
   font-family: var(--kiosk-font);
 }
@@ -175,7 +178,7 @@ const closeKeyboard = () => emit('close');
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
   cursor: pointer;
   user-select: none;
 }
@@ -184,12 +187,14 @@ const closeKeyboard = () => emit('close');
   background: #e8eaed;
 }
 
-.special-key, .done-btn {
-  background: #dadce0; /* 지우기 버튼과 동일한 색상 */
+.special-key,
+.done-btn {
+  background: #dadce0;
   flex: 1.4;
 }
 
-.backspace, .shift {
+.backspace,
+.shift {
   flex: 1.5;
 }
 
@@ -205,7 +210,8 @@ const closeKeyboard = () => emit('close');
   margin-top: 18px;
 }
 
-.mode-change, .lang-change {
+.mode-change,
+.lang-change {
   font-size: 1.8vh;
   color: #5f6368;
 }
