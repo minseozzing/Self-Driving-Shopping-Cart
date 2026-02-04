@@ -18,9 +18,9 @@
       </link>
     </model>
 
-    <include><name>s_tl</name><uri>model://blue_shelf</uri><pose>-0.77 0.83 0 0 0 1.5708</pose></include>
-    <include><name>s_tr</name><uri>model://blue_shelf</uri><pose>0.28 0.83 0 0 0 1.5708</pose></include>
-    <include><name>s_bl</name><uri>model://blue_shelf</uri><pose>-0.77 -0.77 0 0 0 1.5708</pose></include>
-    <include><name>s_br</name><uri>model://blue_shelf</uri><pose>0.28 -0.77 0 0 0 1.5708</pose></include>
+    <include><name>s_tl</name><uri>models://blue_shelf</uri><pose>-0.77 0.83 0 0 0 1.5708</pose></include>
+    <include><name>s_tr</name><uri>models://blue_shelf</uri><pose>0.28 0.83 0 0 0 1.5708</pose></include>
+    <include><name>s_bl</name><uri>models://blue_shelf</uri><pose>-0.77 -0.77 0 0 0 1.5708</pose></include>
+    <include><name>s_br</name><uri>models://blue_shelf</uri><pose>0.28 -0.77 0 0 0 1.5708</pose></include>
   </world>
 </sdf>
