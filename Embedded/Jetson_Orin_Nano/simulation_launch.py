@@ -7,7 +7,7 @@ from launch_xml.launch_description_sources import XMLLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch.event_handlers import OnProcessExit
-from launch.conditions import IfCondition 
+from launch.conditions import IfCondition
 from launch.substitutions import Command, LaunchConfiguration
 
 def generate_launch_description():
@@ -25,7 +25,7 @@ def generate_launch_description():
 
     map_file = os.path.join(current_dir, 'test', 'test_map.yaml')
     world_file = os.path.join(current_dir, 'test', 'test_map.world')
-    
+
     # RViz 설정 파일 경로 (Nav2 기본 설정 사용, 필요하면 경로 수정)
     rviz_config_dir = os.path.join(nav2_bringup_dir, 'rviz', 'nav2_default_view.rviz')
 
@@ -56,7 +56,7 @@ def generate_launch_description():
         name='robot_state_publisher',
         output='screen',
         parameters=[{
-            'use_sim_time': True, 
+            'use_sim_time': True,
             'robot_description': robot_desc
         }]
     )
@@ -89,7 +89,7 @@ def generate_launch_description():
         ],
         output='screen'
     )
-    
+
     # 7. RViz 실행 노드 (추가됨!) - xterm 분리
     rviz_cmd = Node(
         condition=IfCondition(use_rviz),
@@ -99,7 +99,7 @@ def generate_launch_description():
         arguments=['-d', rviz_config_dir],
         parameters=[{'use_sim_time': True}],
         output='screen',
-        prefix='xterm -T RViz -e' # 터미널 분리
+        # prefix='xterm -T RViz -e' # 터미널 분리
     )
 
     # 8. Rosbridge
@@ -119,13 +119,13 @@ def generate_launch_description():
     )
 
     # --- [핵심] 실행 순서 제어 (Event Handlers) ---
-    
-    # 전략: 
+
+    # 전략:
     # 1. Gazebo, RobotStatePublisher, Rosbridge는 바로 실행
     # 2. 로봇 스폰(spawn_entity)은 Gazebo 실행과 동시에 시작되지만 내부적으로 서비스 대기함
     # 3. **[중요]** Nav2(bringup_cmd)는 'spawn_entity'가 끝난(Exit) 후에 실행 -> TF 트리 완성 후 Nav2 켜짐
     # 4. RViz는 Nav2가 켜진 후에 실행 (또는 Nav2와 같이)
-    
+
     bringup_timer = RegisterEventHandler(
         event_handler=OnProcessExit(
             target_action=spawn_turtlebot_cmd,
