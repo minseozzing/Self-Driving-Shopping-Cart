@@ -21,6 +21,22 @@ export class Graph {
     });
   }
 
+  // [NEW] 가장 가까운 노드 찾기
+  findNearestNode(x, y) {
+    let nearestCode = null;
+    let minDistance = Infinity;
+
+    Object.entries(this.nodes).forEach(([code, node]) => {
+      const dist = calcDistance(x, y, node.x, node.y);
+      if (dist < minDistance) {
+        minDistance = dist;
+        nearestCode = code;
+      }
+    });
+
+    return nearestCode;
+  }
+
   // 최단 경로 탐색
   findPath(startCode, endCode) {
     const distances = {};
