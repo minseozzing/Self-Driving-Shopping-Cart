@@ -25,7 +25,7 @@ echo "--- 2. 추종 타겟 (small_human) 소환 ---"
 ros2 run gazebo_ros spawn_entity.py \
     -file ${current_dir}/models/small_human.sdf \
     -entity small_human \
-    -x 0.0 -y 5.0 -z 0.0 &
+    -x 1.4 -y 0.4 -z 0.0 &
 
 echo "------------------------------------------------"
 echo "시뮬레이션 준비 완료! 새로운 터미널에서 아래를 실행하세요."
