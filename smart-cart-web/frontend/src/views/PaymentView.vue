@@ -31,13 +31,8 @@
             <!-- 쿠폰 리스트 -->
             <div class="coupon-scroll-wrapper">
               <div v-if="coupons.length > 0" class="coupon-grid">
-                <div
-                  v-for="coupon in coupons"
-                  :key="coupon.coupon_id"
-                  class="coupon-item"
-                  :class="{ selected: isSelected(coupon) }"
-                  @click="selectCoupon(coupon)"
-                >
+                <div v-for="coupon in coupons" :key="coupon.coupon_id" class="coupon-item"
+                  :class="{ selected: isSelected(coupon) }" @click="selectCoupon(coupon)">
                   <div class="coupon-radio">
                     <div class="radio-circle" :class="{ selected: isSelected(coupon) }"></div>
                   </div>
@@ -66,11 +61,12 @@
               <div class="payment-description">할부 및 일시불 결제</div>
             </div>
 
-            <div class="payment-button" :class="{ active: paymentMethod === 'mobile' }" @click="paymentMethod = 'mobile'">
+            <div class="payment-button" :class="{ active: paymentMethod === 'mobile' }"
+              @click="paymentMethod = 'mobile'">
               <div class="payment-icon-wrapper">
-                <v-img :src="iconMobile" alt="Mobile Pay" class="payment-icon"></v-img>
+                <v-img :src="iconMobile" alt="Easy Pay" class="payment-icon"></v-img>
               </div>
-              <div class="payment-name">모바일 페이</div>
+              <div class="payment-name">간편결제</div>
               <div class="payment-description">카카오페이 / 토스페이</div>
             </div>
 
@@ -80,28 +76,6 @@
               </div>
               <div class="payment-name">포인트 결제</div>
               <div class="payment-description">멤버십 포인트 사용</div>
-            </div>
-          </div>
-
-          <!-- 모바일 페이 세부 선택 (카카오/토스) -->
-          <div v-if="paymentMethod === 'mobile'" class="sub-payment-section">
-            <div class="separator-line"></div>
-            <div class="sub-payment-methods">
-              <!-- 카카오페이 -->
-              <div class="sub-payment-button" :class="{ active: mobilePayMethod === 'kakao' }" @click="mobilePayMethod = 'kakao'">
-                <div class="sub-payment-icon-wrapper">
-                  <img :src="iconKakao" alt="Kakao Pay" class="sub-payment-icon" />
-                </div>
-                <div class="sub-payment-name">카카오페이</div>
-              </div>
-
-              <!-- 토스페이 -->
-              <div class="sub-payment-button" :class="{ active: mobilePayMethod === 'toss' }" @click="mobilePayMethod = 'toss'">
-                <div class="sub-payment-icon-wrapper">
-                  <img :src="iconToss" alt="Toss Pay" class="sub-payment-icon toss-icon" />
-                </div>
-                <div class="sub-payment-name">토스페이</div>
-              </div>
             </div>
           </div>
 
@@ -154,16 +128,41 @@
             </div>
           </v-card-text>
           <v-card-actions class="justify-center gap-4">
-            <v-btn variant="text" color="grey-darken-1" @click="cancelPayment" class="px-6" style="font-size: 1.2rem;">취소</v-btn>
-            <v-btn variant="flat" color="#166534" @click="processPayment" class="px-8 mono-confirm-btn" style="font-size: 1.2rem; height: 50px;">결제하기</v-btn>
+            <v-btn variant="text" color="grey-darken-1" @click="cancelPayment" class="px-6"
+              style="font-size: 1.2rem;">취소</v-btn>
+            <v-btn variant="flat" color="#166534" @click="processPayment" class="px-8 mono-confirm-btn"
+              style="font-size: 1.2rem; height: 50px;">결제하기</v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+
+      <!-- 간편결제 모달 (Payment Widget) -->
+      <v-dialog v-model="widgetDialog" max-width="550" max-height="600" persistent>
+        <v-card class="widget-modal-card">
+          <v-card-title class="widget-modal-header">
+            <span>간편결제</span>
+            <v-btn icon="mdi-close" variant="text" size="small" @click="closeWidgetDialog"></v-btn>
+          </v-card-title>
+
+          <v-card-text class="widget-modal-content">
+            <!-- 위젯이 렌더링될 영역 -->
+            <div id="payment-widget" class="widget-container"></div>
+          </v-card-text>
+
+          <v-card-actions class="widget-modal-actions">
+            <v-btn variant="outlined" color="grey" @click="closeWidgetDialog" class="flex-1">취소</v-btn>
+            <v-btn variant="flat" color="#166534" @click="handleWidgetPayment" :loading="isLoading"
+              class="flex-1">결제하기</v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>
 
       <!-- Toast Message -->
-      <v-snackbar v-model="snackbar.show" location="top" :timeout="3000" flat class="kiosk-toast" :style="snackbar.color === 'error' ? '--toast-accent: #ff5252' : '--toast-accent: #4caf50'">
+      <v-snackbar v-model="snackbar.show" location="top" :timeout="3000" flat class="kiosk-toast"
+        :style="snackbar.color === 'error' ? '--toast-accent: #ff5252' : '--toast-accent: #4caf50'">
         <div class="toast-content">
-          <v-icon :icon="snackbar.color === 'error' ? 'mdi-alert-circle-outline' : 'mdi-check-circle-outline'" class="mr-2" size="small"></v-icon>
+          <v-icon :icon="snackbar.color === 'error' ? 'mdi-alert-circle-outline' : 'mdi-check-circle-outline'"
+            class="mr-2" size="small"></v-icon>
           {{ snackbar.text }}
         </div>
       </v-snackbar>
@@ -173,7 +172,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed, reactive } from 'vue';
+import { ref, onMounted, reactive, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useCartStore } from '@/store/cart';
 import { useUserStore } from '@/store/user';
@@ -188,20 +187,19 @@ import iconMobile from '@/assets/mobile_payment.png';
 import iconPoint from '@/assets/point_payment.png';
 import iconArrowBack from '@/assets/arrow_back.png';
 import iconFinish from '@/assets/finish.png';
-import iconKakao from '@/assets/MobilePay_Kakao.png';
-import iconToss from '@/assets/MobilePay_Toss.png';
 
 const router = useRouter();
 const route = useRoute();
 const cartStore = useCartStore();
 const userStore = useUserStore();
-const { requestTossPayment } = useTossPayment();
+const { isLoading, requestTossPayment, initWidget, requestWidgetPayment, updateAmount } = useTossPayment();
 
 // State
 const paymentMethod = ref('card');
-const mobilePayMethod = ref('kakao'); 
 const coupons = ref([]);
-const confirmDialog = ref(false); 
+const confirmDialog = ref(false);
+const widgetDialog = ref(false);  // 간편결제 모달
+const widgetInitialized = ref(false);  // 위젯 초기화 상태
 const snackbar = reactive({ show: false, text: '', color: 'success' });
 
 // Methods
@@ -231,6 +229,11 @@ const selectCoupon = (coupon) => {
   } else {
     cartStore.applyCoupon(coupon);
   }
+
+  // 위젯이 초기화되어 있으면 금액 업데이트
+  if (widgetInitialized.value) {
+    updateAmount(cartStore.finalPrice);
+  }
 };
 
 const isSelected = (coupon) => {
@@ -248,7 +251,7 @@ const handleSuccess = () => {
   snackbar.show = true;
 
   cartStore.clearCart();
-  
+
   setTimeout(() => {
     router.push('/finish');
   }, 1500);
@@ -260,31 +263,84 @@ const handleFail = (msg) => {
   snackbar.show = true;
 };
 
-// [Refactoring] 결제 프로세스
+// 간편결제 모달 열기
+const openWidgetDialog = async () => {
+  widgetDialog.value = true;
+
+  // 위젯 초기화 (한 번만)
+  if (!widgetInitialized.value) {
+    try {
+      await initWidget('#payment-widget', cartStore.finalPrice);
+      widgetInitialized.value = true;
+    } catch (error) {
+      console.error('위젯 초기화 실패:', error);
+      handleFail('간편결제를 불러오는 중 오류가 발생했습니다.');
+      widgetDialog.value = false;
+    }
+  } else {
+    // 이미 초기화되어 있으면 금액만 업데이트
+    updateAmount(cartStore.finalPrice);
+  }
+};
+
+// 간편결제 모달 닫기
+const closeWidgetDialog = () => {
+  widgetDialog.value = false;
+};
+
+// 위젯으로 결제 요청
+const handleWidgetPayment = async () => {
+  try {
+    await requestWidgetPayment({
+      amount: cartStore.finalPrice,
+      orderName: '카터가든 상품 결제'
+    });
+  } catch (error) {
+    console.error('결제 처리 에러:', error);
+
+    if (error.message && error.message.includes('취소')) {
+      snackbar.text = '결제가 취소되었습니다.';
+      snackbar.color = 'error';
+      snackbar.show = true;
+    } else {
+      handleFail(error.message || '결제 요청 중 오류가 발생했습니다.');
+    }
+  }
+};
+
+// 결제 프로세스
 const processPayment = async () => {
   confirmDialog.value = false;
 
   try {
     // 1. 포인트 결제인 경우
     if (paymentMethod.value === 'point') {
-      handleSuccess(); 
+      handleSuccess();
       return;
     }
 
-    // 2. Toss 결제 (카드, 모바일페이)
-    await requestTossPayment({
-      paymentMethod: paymentMethod.value,
-      mobilePayMethod: mobilePayMethod.value,
-      amount: cartStore.finalPrice,
-      orderName: '카터가든 상품 결제'
-    });
+    // 2. 간편결제 - 모달 열기
+    if (paymentMethod.value === 'mobile') {
+      openWidgetDialog();
+      return;
+    }
+
+    // 3. 신용카드 결제
+    if (paymentMethod.value === 'card') {
+      await requestTossPayment({
+        paymentMethod: paymentMethod.value,
+        mobilePayMethod: null,
+        amount: cartStore.finalPrice,
+        orderName: '카터가든 상품 결제'
+      });
+    }
 
   } catch (error) {
     handleFail('결제 시스템을 불러오는 중 오류가 발생했습니다.');
   }
 };
 
-// [Callback Check] URL 쿼리 파라미터 확인
+// URL 쿼리 파라미터 확인
 onMounted(() => {
   fetchCoupons();
 
@@ -292,17 +348,21 @@ onMounted(() => {
 
   if (code) {
     handleFail(message);
-    router.replace({ query: null }); 
+    router.replace({ query: null });
   }
 });
 </script>
 
 <style scoped>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 .payment-page {
-  width: 100%; height: 100vh;
-  display: flex; flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
   background: #f9fafb;
   font-family: var(--kiosk-font);
   overflow: hidden;
@@ -313,131 +373,432 @@ onMounted(() => {
   background-color: #ffffff;
   height: 10.67vh;
   padding: 0 1.56vw;
-  display: flex; align-items: center;
+  display: flex;
+  align-items: center;
   border-bottom: 1px solid #e5e7eb;
 }
 
-.header-container { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-.store-name { font-size: 2.1vw; font-weight: 700; color: #166534; }
-.header-actions { display: flex; align-items: center; gap: 1.95vw; }
-.cart-info { display: flex; align-items: center; gap: 0.78vw; cursor: pointer; }
-.cart-icon-img { width: 3.52vw !important; height: 7.33vh !important; }
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
 
-.main-section { flex: 1; padding: 2.0vh 1.56vw; overflow-y: auto; }
+.store-name {
+  font-size: 2.1vw;
+  font-weight: 700;
+  color: #166534;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.95vw;
+}
+
+.cart-info {
+  display: flex;
+  align-items: center;
+  gap: 0.78vw;
+  cursor: pointer;
+}
+
+.cart-icon-img {
+  width: 3.52vw;
+  height: 7.33vh;
+}
+
+.main-section {
+  flex: 1;
+  padding: 2.0vh 1.56vw;
+  overflow-y: auto;
+}
 
 .coupon-section {
-  background-color: #ffffff; padding: 2.7vh 2.34vw;
-  border-radius: 1.17vw; margin-bottom: 2.2vh;
+  background-color: #ffffff;
+  padding: 2.7vh 2.34vw;
+  border-radius: 1.17vw;
+  margin-bottom: 2.2vh;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2vh; }
-.section-title { display: flex; align-items: center; gap: 0.78vw; }
-.title-icon { width: 2.34vw !important; height: 3vh !important; }
-.title-text { font-size: 1.8vw; font-weight: 700; color: #14532d; }
-.section-description { font-size: 1.3vw; color: #64748b; }
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2vh;
+}
 
-.coupon-scroll-wrapper { max-height: 40vh; overflow-y: auto; padding-right: 0.39vw; }
-.coupon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2vw; }
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.78vw;
+}
+
+.title-icon {
+  width: 2.34vw;
+  height: 3vh;
+}
+
+.title-text {
+  font-size: 1.8vw;
+  font-weight: 700;
+  color: #14532d;
+}
+
+.section-description {
+  font-size: 1.3vw;
+  color: #64748b;
+}
+
+.coupon-scroll-wrapper {
+  max-height: 40vh;
+  overflow-y: auto;
+  padding-right: 0.39vw;
+}
+
+.coupon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.2vw;
+}
+
 .coupon-item {
-  display: flex; align-items: center; padding: 2.5vh 1.56vw;
-  border: 2px solid #e5e7eb; border-radius: 0.78vw;
-  cursor: pointer; transition: all 0.2s; background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  padding: 2.5vh 1.56vw;
+  border: 2px solid #e5e7eb;
+  border-radius: 0.78vw;
+  cursor: pointer;
+  transition: all 0.2s;
+  background-color: #ffffff;
 }
-.coupon-item.selected { border-color: #166534; background-color: #ecfdf3; }
-.coupon-radio { margin-right: 1.17vw; }
-.radio-circle { width: 1.5vw; aspect-ratio: 1/1; border: 2px solid #d1d5db; border-radius: 50%; position: relative; }
-.radio-circle.selected { border-color: #166534; background-color: #166534; }
+
+.coupon-item.selected {
+  border-color: #166534;
+  background-color: #ecfdf3;
+}
+
+.coupon-radio {
+  margin-right: 1.17vw;
+}
+
+.radio-circle {
+  width: 1.5vw;
+  aspect-ratio: 1/1;
+  border: 2px solid #d1d5db;
+  border-radius: 50%;
+  position: relative;
+}
+
+.radio-circle.selected {
+  border-color: #166534;
+  background-color: #166534;
+}
+
 .radio-circle.selected::after {
-  content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  width: 0.6vw; aspect-ratio: 1/1; background-color: #ffffff; border-radius: 50%;
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 0.6vw;
+  aspect-ratio: 1/1;
+  background-color: #ffffff;
+  border-radius: 50%;
 }
-.coupon-content { flex: 1; }
-.coupon-name { font-size: 1.37vw; font-weight: 600; color: #166534; }
-.coupon-condition { font-size: 1.17vw; color: #6b7280; }
-.coupon-discount { font-size: 1.56vw; font-weight: 700; color: #166534; margin-left: 1.17vw; }
 
-.payment-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2vw; }
+.coupon-content {
+  flex: 1;
+}
+
+.coupon-name {
+  font-size: 1.37vw;
+  font-weight: 600;
+  color: #166534;
+}
+
+.coupon-condition {
+  font-size: 1.17vw;
+  color: #6b7280;
+}
+
+.coupon-discount {
+  font-size: 1.56vw;
+  font-weight: 700;
+  color: #166534;
+  margin-left: 1.17vw;
+}
+
+.no-coupon-message {
+  text-align: center;
+  padding: 3vh 0;
+  color: #9ca3af;
+  font-size: 1.3vw;
+}
+
+.payment-methods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2vw;
+}
+
 .payment-button {
-  display: flex; flex-direction: column; align-items: center;
-  padding: 2.5vh 1.56vw; background-color: #ffffff;
-  border: 2px solid #e5e7eb; border-radius: 1.17vw;
-  cursor: pointer; transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.5vh 1.56vw;
+  background-color: #ffffff;
+  border: 2px solid #e5e7eb;
+  border-radius: 1.17vw;
+  cursor: pointer;
+  transition: all 0.2s;
 }
-.payment-button.active { border-color: #166534; background-color: #ecfdf3; }
-.payment-icon-wrapper {
-  width: 7.5vw; aspect-ratio: 1/1; background-color: #f3f4f6;
-  border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.2vh;
-}
-.payment-icon { width: 2.73vw !important; height: 4.67vh !important; }
-.payment-name { font-size: 1.6vw; font-weight: 600; color: #166534; margin-bottom: 0.4vh; }
-.payment-description { font-size: 1.17vw; color: #6b7280; }
 
-/* Sub Payment Section */
-.sub-payment-section { margin-top: 2.5vh; }
-.separator-line { width: 100%; height: 1px; background-color: #e5e7eb; margin-bottom: 2.5vh; }
-.sub-payment-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vw; }
-.sub-payment-button {
-  display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 1vw;
-  padding: 0.5vh 1vw; background-color: #ffffff;
-  border: 2px solid #e5e7eb; border-radius: 1.17vw; cursor: pointer;
+.payment-button.active {
+  border-color: #166534;
+  background-color: #ecfdf3;
 }
-.sub-payment-button.active { border-color: #166534; background-color: #ecfdf3; }
-.sub-payment-icon-wrapper { width: 7vw; height: 7vw; display: flex; align-items: center; justify-content: center; }
-.sub-payment-icon { width: 5vw; height: 5vw; object-fit: contain; }
-.sub-payment-icon.toss-icon { width: 6.5vw; height: 6.5vw; }
-.sub-payment-name { font-size: 1.6vw; font-weight: 600; color: #333; }
+
+.payment-icon-wrapper {
+  width: 7.5vw;
+  aspect-ratio: 1/1;
+  background-color: #f3f4f6;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.2vh;
+}
+
+.payment-icon {
+  width: 2.73vw;
+  height: 4.67vh;
+}
+
+.payment-name {
+  font-size: 1.6vw;
+  font-weight: 600;
+  color: #166534;
+  margin-bottom: 0.4vh;
+}
+
+.payment-description {
+  font-size: 1.17vw;
+  color: #6b7280;
+}
 
 .total-amount-section {
-  background-color: #ffffff; border-top: 1px solid #e5e7eb;
-  padding: 1.2vh 1.56vw; display: flex; align-items: center;
+  background-color: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  padding: 1.2vh 1.56vw;
+  display: flex;
+  align-items: center;
 }
-.final-row { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-.total-label { font-size: 1.37vw; font-weight: 600; color: #374151; }
-.total-price { display: flex; align-items: baseline; gap: 0.78vw; }
-.original-price-strikethrough { color: #9ca3af; font-size: 1.56vw; text-decoration: line-through; }
-.price-number { font-size: 2.73vw; font-weight: 700; color: #166534; }
-.price-unit { font-size: 1.56vw; font-weight: 500; color: #166534; }
 
-.footer-section { background-color: #ffffff; border-top: 1px solid #166534; padding: 2.67vh 1.56vw; flex-shrink: 0; }
-.footer-container { display: flex; gap: 1.56vw; justify-content: center; }
+.final-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.total-label {
+  font-size: 1.37vw;
+  font-weight: 600;
+  color: #374151;
+}
+
+.total-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.78vw;
+}
+
+.original-price-strikethrough {
+  color: #9ca3af;
+  font-size: 1.56vw;
+  text-decoration: line-through;
+}
+
+.price-number {
+  font-size: 2.73vw;
+  font-weight: 700;
+  color: #166534;
+}
+
+.price-unit {
+  font-size: 1.56vw;
+  font-weight: 500;
+  color: #166534;
+}
+
+.footer-section {
+  background-color: #ffffff;
+  border-top: 1px solid #166534;
+  padding: 2.67vh 1.56vw;
+  flex-shrink: 0;
+}
+
+.footer-container {
+  display: flex;
+  gap: 1.56vw;
+  justify-content: center;
+}
+
 .footer-btn-back {
-  all: unset; align-items: center; border: 1px solid #166534 !important; border-radius: 16px !important;
-  box-sizing: border-box; display: flex; gap: 0.78vw; justify-content: center; padding: 2.67vh 0px !important;
-  min-height: 10.67vh; width: 47.75vw; cursor: pointer; background-color: white !important; text-transform: none !important; color: #14532d !important;
+  all: unset;
+  align-items: center;
+  border: 1px solid #166534;
+  border-radius: 16px;
+  box-sizing: border-box;
+  display: flex;
+  gap: 0.78vw;
+  justify-content: center;
+  padding: 2.67vh 0px;
+  min-height: 10.67vh;
+  width: 47.75vw;
+  cursor: pointer;
+  background-color: white;
+  text-transform: none;
+  color: #14532d;
 }
+
 .footer-btn-cancel {
-  all: unset; align-items: center; background-color: #166534 !important; border-radius: 16px !important;
-  box-sizing: border-box; display: flex; gap: 0.78vw; justify-content: center; padding: 2.67vh 0px !important;
-  min-height: 10.67vh; width: 47.56vw; cursor: pointer; text-transform: none !important; color: #ffffff !important;
+  all: unset;
+  align-items: center;
+  background-color: #166534;
+  border-radius: 16px;
+  box-sizing: border-box;
+  display: flex;
+  gap: 0.78vw;
+  justify-content: center;
+  padding: 2.67vh 0px;
+  min-height: 10.67vh;
+  width: 47.56vw;
+  cursor: pointer;
+  text-transform: none;
+  color: #ffffff;
 }
-.footer-icon { display: block; }
-.footer-icon-follow { width: 2.34vw !important; height: 4vh !important; }
-.footer-icon-list { width: 2.34vw !important; height: 4vh !important; filter: brightness(0) invert(1); }
-.footer-text { font-size: 2.34vw; font-weight: 700; line-height: 5.33vh; }
-.footer-btn-back .footer-text { color: #14532d !important; }
-.footer-btn-cancel .footer-text { color: #ffffff !important; }
 
-.mono-dialog { background-color: #fff; color: #166534; border: 1px solid #e5e7eb; }
-.mono-tag-box { background-color: #f5f5f5; border: 1px dashed #166534; padding: 16px; border-radius: 12px; }
-.mono-highlight { color: #166534; font-size: 1.5rem; }
-.mono-confirm-btn { color: #fff; background-color: #166534 !important; border-radius: 12px !important; }
+.footer-icon {
+  display: block;
+}
 
-/* Toast Style */
+.footer-icon-follow {
+  width: 2.34vw;
+  height: 4vh;
+}
+
+.footer-icon-list {
+  width: 2.34vw;
+  height: 4vh;
+  filter: brightness(0) invert(1);
+}
+
+.footer-text {
+  font-size: 2.34vw;
+  font-weight: 700;
+  line-height: 5.33vh;
+}
+
+.footer-btn-back .footer-text {
+  color: #14532d;
+}
+
+.footer-btn-cancel .footer-text {
+  color: #ffffff;
+}
+
+.mono-dialog {
+  background-color: #fff;
+  color: #166534;
+  border: 1px solid #e5e7eb;
+}
+
+.mono-tag-box {
+  background-color: #f5f5f5;
+  border: 1px dashed #166534;
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.mono-highlight {
+  color: #166534;
+  font-size: 1.5rem;
+}
+
+.mono-confirm-btn {
+  color: #fff;
+  background-color: #166534;
+  border-radius: 12px;
+}
+
+.widget-modal-card {
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.widget-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #166534;
+}
+
+.widget-modal-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  max-height: 450px;
+}
+
+.widget-container {
+  width: 100%;
+  min-height: 400px;
+}
+
+.widget-container :deep(iframe) {
+  max-width: 100%;
+  border: none;
+}
+
+.widget-modal-actions {
+  padding: 16px;
+  border-top: 1px solid #e5e7eb;
+  gap: 12px;
+}
+
+.widget-modal-actions .v-btn {
+  height: 48px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
 .kiosk-toast :deep(.v-snackbar__wrapper) {
-  background-color: #323232 !important;
-  min-width: 45vw !important;
-  height: 7vh !important;
-  border-radius: 12px !important;
-  top: 2vh !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  background-color: #323232;
+  min-width: 45vw;
+  height: 7vh;
+  border-radius: 12px;
+  top: 2vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-bottom: 3px solid var(--toast-accent, #4caf50);
 }
+
 .kiosk-toast :deep(.v-snackbar__content) {
-  font-size: 2.5vh !important; font-family: var(--kiosk-font) !important;
-  color: #ffffff !important; white-space: nowrap !important;
-  display: flex; align-items: center;
+  font-size: 2.5vh;
+  font-family: var(--kiosk-font);
+  color: #ffffff;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
 }
 </style>

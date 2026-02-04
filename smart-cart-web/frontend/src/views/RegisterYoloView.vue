@@ -1,7 +1,7 @@
 <template>
   <v-app class="kiosk-app">
     <div class="d-flex flex-column fill-height bg-grey-lighten-5">
-      
+
       <!-- Title for Registration -->
       <div class="d-flex justify-center pt-6 pb-2">
         <h2 class="text-h4 font-weight-bold" style="color: #166534">사용자 등록</h2>
@@ -11,15 +11,10 @@
 
         <v-card
           class="camera-frame rounded-xl elevation-3 d-flex align-center justify-center camera-frame-bg overflow-hidden"
-          style="width: 100%; height: 100%; max-height: 75vh;"
-        >
+          style="width: 100%; height: 100%; max-height: 75vh;">
           <!-- Live Camera Feed -->
-          <img
-            v-if="isConnected"
-            :src="videoUrl"
-            alt="Robot Camera Feed"
-            style="width: 100%; height: 100%; object-fit: contain;"
-          />
+          <img v-if="isConnected" :src="videoUrl" alt="Robot Camera Feed"
+            style="width: 100%; height: 100%; object-fit: contain;" />
 
           <!-- Fallback if not connected -->
           <div v-if="!isConnected" class="position-absolute text-white text-center">
@@ -33,11 +28,7 @@
       <footer class="footer-section">
         <div class="footer-container">
 
-          <v-btn
-            class="footer-btn-list"
-            :ripple="false"
-            @click="finishRegistration"
-          >
+          <v-btn class="footer-btn-list" :ripple="false" @click="finishRegistration">
             <div class="footer-btn-content">
               <div class="footer-text-list">등록 완료 및 쇼핑 시작</div>
             </div>
@@ -74,7 +65,7 @@ onMounted(() => {
 
 const checkConnection = () => {
   let attempts = 0;
-  const interval = setInterval(() =>{
+  const interval = setInterval(() => {
     attempts++;
     if (rosManager.isConnected) {
       isConnected.value = true;
@@ -140,17 +131,18 @@ const finishRegistration = () => {
 /* 등록 완료 버튼 스타일 (FollowView의 녹색 버튼 스타일 재사용) */
 .footer-btn-list {
   align-items: center;
-  background-color: #166534 !important;
-  border-radius: 16px !important;
+  background-color: #166534;
+  border-radius: 16px;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
-  padding: 2.67vh 0px !important;
+  padding: 2.67vh 0px;
   min-height: 10.67vh;
   position: relative;
-  width: 90vw; /* 버튼 하나만 있으므로 꽉 차게 */
+  width: 90vw;
+  /* 버튼 하나만 있으므로 꽉 차게 */
   cursor: pointer;
-  text-transform: none !important;
+  text-transform: none;
 }
 
 .footer-text-list {
