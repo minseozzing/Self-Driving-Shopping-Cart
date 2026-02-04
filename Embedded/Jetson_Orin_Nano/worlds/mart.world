@@ -1,0 +1,26 @@
+<?xml version='1.0' ?>
+<sdf version='1.7'>
+  <world name='default'>
+    <include><uri>model://sun</uri></include>
+    <include><uri>model://ground_plane</uri></include>
+
+    <model name='real_structures'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='l'><pose>-1.725 0 1.25 0 0 0</pose><geometry><box><size>0.15 4.17 2.5</size></box></geometry></collision>
+        <visual name='v_l'><pose>-1.725 0 1.25 0 0 0</pose><geometry><box><size>0.15 4.17 2.5</size></box></geometry></visual>
+        <collision name='t'><pose>0 2.085 1.25 0 0 0</pose><geometry><box><size>3.6 0.15 2.5</size></box></geometry></collision>
+        <visual name='v_t'><pose>0 2.085 1.25 0 0 0</pose><geometry><box><size>3.6 0.15 2.5</size></box></geometry></visual>
+        <collision name='b'><pose>0 -2.085 1.25 0 0 0</pose><geometry><box><size>3.6 0.15 2.5</size></box></geometry></collision>
+        <visual name='v_b'><pose>0 -2.085 1.25 0 0 0</pose><geometry><box><size>3.6 0.15 2.5</size></box></geometry></visual>
+        <collision name='r_t'><pose>1.725 1.46 1.25 0 0 0</pose><geometry><box><size>0.15 1.1 2.5</size></box></geometry></collision>
+        <visual name='v_rt'><pose>1.725 1.46 1.25 0 0 0</pose><geometry><box><size>0.15 1.1 2.5</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <include><name>s_tl</name><uri>model://blue_shelf</uri><pose>-0.77 0.83 0 0 0 1.5708</pose></include>
+    <include><name>s_tr</name><uri>model://blue_shelf</uri><pose>0.28 0.83 0 0 0 1.5708</pose></include>
+    <include><name>s_bl</name><uri>model://blue_shelf</uri><pose>-0.77 -0.77 0 0 0 1.5708</pose></include>
+    <include><name>s_br</name><uri>model://blue_shelf</uri><pose>0.28 -0.77 0 0 0 1.5708</pose></include>
+  </world>
+</sdf>

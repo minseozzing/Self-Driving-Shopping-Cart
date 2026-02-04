@@ -186,3 +186,10 @@ global_costmap:
         cost_scaling_factor: 10.0
         inflation_radius: 0.30  # [튜닝] 글로벌 경로도 좁은 곳을 통과하도록 설정
     transform_tolerance: 1.5
+
+lifecycle_manager:
+  ros__parameters:
+    use_sim_time: True
+    autostart: True
+    node_names: ['map_server', 'amcl', 'controller_server', 'bt_navigator', 'waypoint_follower']
+    bond_timeout: 15.0

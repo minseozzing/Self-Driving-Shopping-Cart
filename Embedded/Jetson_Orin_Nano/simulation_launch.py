@@ -23,8 +23,8 @@ def generate_launch_description():
     turtlebot3_gazebo_dir = get_package_share_directory('turtlebot3_gazebo')
     turtlebot3_desc_dir = get_package_share_directory('turtlebot3_description')
 
-    map_file = os.path.join(current_dir, 'test', 'test_map.yaml')
-    world_file = os.path.join(current_dir, 'test', 'test_map.world')
+    map_file = os.path.join(current_dir, 'worlds', 'mart.yaml')
+    world_file = os.path.join(current_dir, 'worlds', 'mart.world')
 
     # RViz 설정 파일 경로 (Nav2 기본 설정 사용, 필요하면 경로 수정)
     rviz_config_dir = os.path.join(nav2_bringup_dir, 'rviz', 'nav2_default_view.rviz')
