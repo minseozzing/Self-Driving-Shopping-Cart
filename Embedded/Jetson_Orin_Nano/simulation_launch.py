@@ -68,7 +68,7 @@ def generate_launch_description():
         arguments=[
             '-entity', f'turtlebot3_{turtlebot_model}',
             '-file', sdf_path,
-            '-x', '-5.0', '-y', '5.0', '-z', '0.01'
+            '-x', '1.4', '-y', '1.46', '-z', '0.01'
         ],
         output='screen'
     )
@@ -83,8 +83,8 @@ def generate_launch_description():
             'use_sim_time:=True',
             'autostart:=True',
             f'params_file:={os.path.join(nav2_bringup_dir, "params", "nav2_params.yaml")}',
-            'initial_pose_x:=-5.0',
-            'initial_pose_y:=5.0',
+            'initial_pose_x:=1.4',
+            'initial_pose_y:=1.46',
             'initial_pose_yaw:=0.0'
         ],
         output='screen'
