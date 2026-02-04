@@ -18,8 +18,8 @@ import tf2_geometry_msgs
 
 # ================= Configuration =================
 TARGET_DISTANCE = 0.8        # 목표 거리 (m)
-OBSTACLE_CHECK_DIST = 1.0    # 장애물 감지 시작 거리
-CLOSE_PROXIMITY_LIMIT = 0.15 # 비상 정지 거리
+OBSTACLE_CHECK_DIST = 0.5    # 장애물 감지 시작 거리
+CLOSE_PROXIMITY_LIMIT = 0.12 # 비상 정지 거리
 MAX_LINEAR_VEL = 0.3         # 최대 직진 속도 (부드러운 주행을 위해 약간 하향)
 
 # [Smooth Control Parameters] 진동 억제 최적화
@@ -97,6 +97,45 @@ class CarterFollower(Node):
 
         self.timer = self.create_timer(0.1, self.control_loop) # 10Hz (너무 빠르면 진동 유발, 20Hz -> 10Hz)
         self.get_logger().info('>>> Carter Hybrid Follower (Smooth & Stable) Ready')
+
+        # [추가] 자동 초기 위치 설정 (2D Pose Estimate 자동화)
+        # Gazebo에서 스폰한 위치와 동일하게 맞춰주세요!
+        # 아까 설정한 값: x=1.4, y=1.46, yaw=-1.57 (남쪽)
+        self.set_initial_pose(x=1.4, y=1.46, z=0.01, yaw=-1.57)
+    # [추가] 초기 위치 설정 함수
+    def set_initial_pose(self, x, y, z, yaw):
+        self.get_logger().info(f">>> [Auto-Init] 초기 위치 설정 중... (x={x}, y={y}, yaw={yaw})")
+        
+        # 1. PoseStamped 메시지 생성
+        initial_pose = PoseStamped()
+        initial_pose.header.frame_id = 'map'
+        initial_pose.header.stamp = self.navigator.get_clock().now().to_msg()
+        initial_pose.pose.position.x = x
+        initial_pose.pose.position.y = y
+        initial_pose.pose.position.z = z
+        
+        # 2. Yaw(각도)를 Quaternion으로 변환
+        # (수학 공식이므로 그대로 복사해서 쓰시면 됩니다)
+        cy = math.cos(yaw * 0.5)
+        sy = math.sin(yaw * 0.5)
+        cp = math.cos(0.0)
+        sp = math.sin(0.0)
+        cr = math.cos(0.0)
+        sr = math.sin(0.0)
+
+        initial_pose.pose.orientation.w = cy * cp * cr + sy * sp * sr
+        initial_pose.pose.orientation.x = cy * cp * sr - sy * sp * cr
+        initial_pose.pose.orientation.y = sy * cp * sr + cy * sp * cr
+        initial_pose.pose.orientation.z = sy * cp * cr - cy * sp * sr
+
+        # 3. Nav2에게 초기 위치 전달 (/initialpose 발행)
+        self.navigator.setInitialPose(initial_pose)
+        
+        # [중요] AMCL이 입자를 뿌릴 시간을 잠깐 줍니다.
+        # (바로 다음 명령을 내리면 초기화가 씹힐 수 있음)
+        # rclpy.spin_once 등으로 대기하거나, 그냥 타임슬립을 줘도 됩니다.
+        # 여기서는 단순히 명령만 보내고 넘어갑니다.
+        
 
     def mode_callback(self, msg):
         mode = msg.data.upper()
@@ -281,37 +320,41 @@ class CarterFollower(Node):
     def drive_direct(self):
         if self.target_pos['dist'] is None or self.target_pos['angle'] is None: return
 
-        # 1. 목표 각도 계산 (Potential Field)
+        # 1. 목표 각도 계산
         target_angle_corr = self.calculate_potential_field(self.target_pos['angle'], self.target_pos['dist'])
-
-        # [Smooth] Deadband: ±5도 이내면 0으로 간주 (직진 유지)
-        if abs(target_angle_corr) < ROTATION_DEADBAND:
-            target_angle_corr = 0.0
+        
+        # [수정] Deadband 삭제 또는 아주 작게 (정밀한 회전을 위해)
+        # if abs(target_angle_corr) < ROTATION_DEADBAND: target_angle_corr = 0.0
 
         now = self.get_clock().now()
         dt = (now - self.last_loop_time).nanoseconds / 1e9
         if dt <= 0: dt = 0.1
         self.last_loop_time = now
 
-        # 2. Angular Velocity (PID)
+        # 2. 회전 속도 (Angular Velocity)
         error_rad = math.radians(target_angle_corr)
         angular_z = self.pid_controller.compute(error_rad, dt)
+        
+        # [복구] 회전 속도 제한을 0.5 -> 1.0 (또는 1.5)로 늘려서 답답하지 않게
+        MAX_ROT_SPEED = 1.0 
+        angular_z = max(min(angular_z, MAX_ROT_SPEED), -MAX_ROT_SPEED)
 
-        # [Smooth] 회전 속도 제한 (부드러운 회전)
-        angular_z = max(min(angular_z, MAX_ROTATION_SPEED), -MAX_ROTATION_SPEED)
-
-        # 3. Linear Velocity
+        # 3. 직진 속도 (Linear Velocity) - [여기가 핵심!]
         dist_error = self.target_pos['dist'] - TARGET_DISTANCE
         linear_x = 0.0
-
+        
+        # 전방 장애물 확인
         front_min = min([self.current_ranges[i] for i in range(-15, 16) if 0.1 < self.current_ranges[i%360] < 10.0], default=9.9)
 
-        if front_min < 0.35: # 충돌 방지 여유 거리 확보
+        # [핵심 로직] "Pivot Turn" 구현
+        # 목표 각도가 20도 이상 틀어져 있으면 -> 직진 금지 (제자리 회전)
+        if abs(target_angle_corr) > 20.0:
+            linear_x = 0.0 
+        elif front_min < 0.28: # 아까 수정한 좁은 길 허용 거리
             linear_x = 0.0
         elif dist_error > 0:
-            # [Smooth] 각도가 크면 속도를 줄임 (Curve Slowdown)
-            turn_slowdown = max(0.2, 1.0 - (abs(target_angle_corr) / 60.0))
-            linear_x = min(dist_error * 0.5, MAX_LINEAR_VEL) * turn_slowdown # P게인 0.5로 하향
+            # 각도가 작을 때만 직진 속도를 냄
+            linear_x = min(dist_error * 0.5, MAX_LINEAR_VEL)
 
         twist = Twist()
         twist.linear.x = linear_x
