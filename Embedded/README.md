@@ -34,6 +34,12 @@ cd Jetson_Orin_Nano
 chmod +x start_sim.sh start_controller.sh stop_sim.sh
 ```
 
+**혹시 줄바꿈 오류 나타나면**
+```bash
+sudo apt update && sudo apt install dos2unix -y
+dos2unix *.sh
+```
+
 2. **가제보 환경 실행 (터미널 1):**
 ```bash
 ./start_sim.sh

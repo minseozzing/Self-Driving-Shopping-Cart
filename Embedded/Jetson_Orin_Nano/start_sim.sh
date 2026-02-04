@@ -1,5 +1,7 @@
 #!/bin/bash
 
+ros2 daemon start
+
 # 1. 환경 변수 설정
 export TURTLEBOT3_MODEL=waffle_pi
 export GAZEBO_MODEL_PATH=$GAZEBO_MODEL_PATH:/opt/ros/humble/share/turtlebot3_gazebo/models

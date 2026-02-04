@@ -76,7 +76,7 @@ const isPaused = ref(false);
 // 영상 스트리밍 URL
 // ==========================================
 const videoUrl = computed(() => {
-  return `http://${JETSON_IP}:${JETSON_VIDEO_PORT}/stream?topic=/image_raw&type=mjpeg&quality=50`;
+  return `http://${JETSON_IP}:${JETSON_VIDEO_PORT}/stream?topic=/yolo_result&type=mjpeg&quality=50`;
 });
 
 // ==========================================
@@ -107,7 +107,7 @@ const checkConnection = () => {
 // ==========================================
 const togglePause = () => {
   isPaused.value = !isPaused.value;
-  const command = isPaused.value ? 'STOP' : 'RESUME';
+  const command = isPaused.value ? 'STOP' : 'FOLLOW';
   rosManager.sendMode(command);
 };
 
