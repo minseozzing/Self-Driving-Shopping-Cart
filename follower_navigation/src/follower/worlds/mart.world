@@ -4,29 +4,23 @@
     <include><uri>model://sun</uri></include>
     <include><uri>model://ground_plane</uri></include>
 
-    <model name='real_walls'>
+    <model name='real_structures'>
       <static>1</static>
       <link name='link'>
-        <collision name='left'><pose>-1.725 0 1.25 0 0 0</pose><geometry><box><size>0.15 5.15 2.5</size></box></geometry></collision>
-        <visual name='v_l'><pose>-1.725 0 1.25 0 0 0</pose><geometry><box><size>0.15 5.15 2.5</size></box></geometry><material><script><name>Gazebo/Grey</name></script></material></visual>
-        
-        <collision name='top'><pose>0 2.575 1.25 0 0 0</pose><geometry><box><size>3.6 0.15 2.5</size></box></geometry></collision>
-        <visual name='v_t'><pose>0 2.575 1.25 0 0 0</pose><geometry><box><size>3.6 0.15 2.5</size></box></geometry><material><script><name>Gazebo/Grey</name></script></material></visual>
-
-        <collision name='bottom'><pose>0 -2.575 1.25 0 0 0</pose><geometry><box><size>3.6 0.15 2.5</size></box></geometry></collision>
-        <visual name='v_b'><pose>0 -2.575 1.25 0 0 0</pose><geometry><box><size>3.6 0.15 2.5</size></box></geometry><material><script><name>Gazebo/Grey</name></script></material></visual>
-
-        <collision name='right_top'><pose>1.725 1.75 1.25 0 0 0</pose><geometry><box><size>0.15 1.5 2.5</size></box></geometry></collision>
-        <visual name='v_rt'><pose>1.725 1.75 1.25 0 0 0</pose><geometry><box><size>0.15 1.5 2.5</size></box></geometry><material><script><name>Gazebo/Grey</name></script></material></visual>
+        <collision name='l'><pose>-1.725 0 1.25 0 0 0</pose><geometry><box><size>0.15 4.17 2.5</size></box></geometry></collision>
+        <visual name='v_l'><pose>-1.725 0 1.25 0 0 0</pose><geometry><box><size>0.15 4.17 2.5</size></box></geometry></visual>
+        <collision name='t'><pose>0 2.085 1.25 0 0 0</pose><geometry><box><size>3.6 0.15 2.5</size></box></geometry></collision>
+        <visual name='v_t'><pose>0 2.085 1.25 0 0 0</pose><geometry><box><size>3.6 0.15 2.5</size></box></geometry></visual>
+        <collision name='b'><pose>0 -2.085 1.25 0 0 0</pose><geometry><box><size>3.6 0.15 2.5</size></box></geometry></collision>
+        <visual name='v_b'><pose>0 -2.085 1.25 0 0 0</pose><geometry><box><size>3.6 0.15 2.5</size></box></geometry></visual>
+        <collision name='r_t'><pose>1.725 1.46 1.25 0 0 0</pose><geometry><box><size>0.15 1.1 2.5</size></box></geometry></collision>
+        <visual name='v_rt'><pose>1.725 1.46 1.25 0 0 0</pose><geometry><box><size>0.15 1.1 2.5</size></box></geometry></visual>
       </link>
     </model>
 
-    <model name='chair_top'><static>1</static><pose>0 2.265 0.235 0 0 0</pose><link name='l'><visual name='v'><geometry><box><size>3.3 0.47 0.47</size></box></geometry><material><script><name>Gazebo/Grey</name></script></material></visual></link></model>
-    <model name='chair_bottom'><static>1</static><pose>0 -2.265 0.235 0 0 0</pose><link name='l'><visual name='v'><geometry><box><size>3.3 0.47 0.47</size></box></geometry><material><script><name>Gazebo/Grey</name></script></material></visual></link></model>
-
-    <model name='s_tl'><static>1</static><pose>-0.84 0.8 0.225 0 0 1.5708</pose><link name='l'><visual name='v'><geometry><box><size>0.72 0.34 0.45</size></box></geometry><material><script><name>Gazebo/Blue</name></script></material></visual></link></model>
-    <model name='s_tr'><static>1</static><pose>0.14 0.8 0.225 0 0 1.5708</pose><link name='l'><visual name='v'><geometry><box><size>0.72 0.34 0.45</size></box></geometry><material><script><name>Gazebo/Blue</name></script></material></visual></link></model>
-    <model name='s_bl'><static>1</static><pose>-0.84 -0.8 0.225 0 0 1.5708</pose><link name='l'><visual name='v'><geometry><box><size>0.72 0.34 0.45</size></box></geometry><material><script><name>Gazebo/Blue</name></script></material></visual></link></model>
-    <model name='s_br'><static>1</static><pose>0.14 -0.8 0.225 0 0 1.5708</pose><link name='l'><visual name='v'><geometry><box><size>0.72 0.34 0.45</size></box></geometry><material><script><name>Gazebo/Blue</name></script></material></visual></link></model>
+    <include><name>s_tl</name><uri>model://blue_shelf</uri><pose>-0.77 0.83 0 0 0 1.5708</pose></include>
+    <include><name>s_tr</name><uri>model://blue_shelf</uri><pose>0.28 0.83 0 0 0 1.5708</pose></include>
+    <include><name>s_bl</name><uri>model://blue_shelf</uri><pose>-0.77 -0.77 0 0 0 1.5708</pose></include>
+    <include><name>s_br</name><uri>model://blue_shelf</uri><pose>0.28 -0.77 0 0 0 1.5708</pose></include>
   </world>
 </sdf>
