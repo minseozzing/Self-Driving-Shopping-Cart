@@ -105,7 +105,7 @@ export function useTossPayment() {
       // 렌더링 완료 대기
       await new Promise(resolve => setTimeout(resolve, 800));
 
-      console.log('✅ 위젯 렌더링 완료');
+      console.log('위젯 렌더링 완료');
 
       return paymentWidget.value;
     } catch (error) {
@@ -129,7 +129,7 @@ export function useTossPayment() {
       const currentOrigin = window.location.origin;
       const nextUrlParam = `next_url=${encodeURIComponent(currentOrigin)}`;
 
-      console.log('💳 위젯 결제 요청:', { orderId, orderName, amount });
+      console.log('위젯 결제 요청:', { orderId, orderName, amount });
 
       // 위젯을 통한 결제 요청
       await paymentWidget.value.requestPayment({
@@ -139,7 +139,7 @@ export function useTossPayment() {
         failUrl: `${API_URL}/payment/toss/fail?${nextUrlParam}`,
       });
 
-      console.log('✅ 결제 요청 완료');
+      console.log('결제 요청 완료');
 
     } catch (error) {
       console.error('결제 요청 에러:', error);

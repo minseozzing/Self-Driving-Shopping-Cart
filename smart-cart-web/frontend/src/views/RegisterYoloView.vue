@@ -85,7 +85,6 @@ const finishRegistration = () => {
 </script>
 
 <style scoped>
-/* [중요] 키오스크용 터치 설정 (FollowView와 동일) */
 .kiosk-app {
   font-family: var(--kiosk-font);
   user-select: none;
@@ -128,7 +127,6 @@ const finishRegistration = () => {
   width: 100%;
 }
 
-/* 등록 완료 버튼 스타일 (FollowView의 녹색 버튼 스타일 재사용) */
 .footer-btn-list {
   align-items: center;
   background-color: #166534;
@@ -140,7 +138,6 @@ const finishRegistration = () => {
   min-height: 10.67vh;
   position: relative;
   width: 90vw;
-  /* 버튼 하나만 있으므로 꽉 차게 */
   cursor: pointer;
   text-transform: none;
 }

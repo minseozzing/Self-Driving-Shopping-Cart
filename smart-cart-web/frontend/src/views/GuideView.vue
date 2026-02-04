@@ -147,7 +147,6 @@ const togglePause = () => {
   padding: 3.33vh;
 }
 
-/* 지도 영역이 패널 안에서 꽉 차도록 설정 */
 .map-panel {
   padding: 3.33vh;
 }
@@ -197,7 +196,6 @@ const togglePause = () => {
   margin: 1.67vh 0 0;
 }
 
-/* Footer Navigation */
 .footer-section {
   align-items: flex-start;
   background-color: #ffffff;

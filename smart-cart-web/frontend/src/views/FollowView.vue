@@ -108,17 +108,12 @@ const goToProductList = () => {
 </script>
 
 <style scoped>
-/* [중요] 키오스크용 터치 설정 */
 .kiosk-app {
   font-family: var(--kiosk-font);
   user-select: none;
-  /* 텍스트 선택 방지 */
   touch-action: manipulation;
-  /* 줌인 방지 및 터치 반응 최적화 */
   -webkit-user-drag: none;
-  /* 이미지 드래그 방지 */
   overscroll-behavior: none;
-  /* 스크롤 바운스 방지 */
 }
 
 .camera-frame {
@@ -140,12 +135,9 @@ const goToProductList = () => {
   padding: 2.67vh 1.56vw;
   width: 100%;
   flex-shrink: 0;
-
-  /* [중요] 레이어 강제 분리 및 최상단 배치 */
   position: relative;
   z-index: 9999;
   transform: translateZ(0);
-  /* GPU 가속 레이어 생성 */
 }
 
 .footer-container {
@@ -159,9 +151,7 @@ const goToProductList = () => {
   width: 100%;
 }
 
-/* 상품 목록 보기 버튼 스타일 */
 .footer-btn-follow {
-  /* all: unset; 절대 금지 */
   align-items: center;
   border: 1px solid #166534;
   border-radius: 16px;
@@ -203,9 +193,7 @@ const goToProductList = () => {
   line-height: 5.33vh;
 }
 
-/* 팔로잉 중단 버튼 스타일 */
 .footer-btn-list {
-  /* all: unset; 절대 금지 */
   align-items: center;
   background-color: #166534;
   border-radius: 16px;

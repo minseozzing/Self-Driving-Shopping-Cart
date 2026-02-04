@@ -21,7 +21,7 @@ export class Graph {
     });
   }
 
-  // [NEW] 가장 가까운 노드 찾기
+  // 가장 가까운 노드 찾기
   findNearestNode(x, y) {
     let nearestCode = null;
     let minDistance = Infinity;

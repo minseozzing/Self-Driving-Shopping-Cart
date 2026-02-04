@@ -7,7 +7,7 @@ export const useNavigationStore = defineStore('navigation', {
   state: () => ({
     graph: new Graph(),
     mapLoaded: false,
-    currentLocationCode: 'STOR-001', // 초기 위치 (카트보관함: -5, 5)
+    currentLocationCode: 'STOR-001', // 초기 위치 (카트보관함)
     robotCurrentX: null,
     robotCurrentY: null
   }),
@@ -18,7 +18,7 @@ export const useNavigationStore = defineStore('navigation', {
       this.currentLocationCode = code;
     },
 
-    // [NEW] 로봇 실시간 좌표 업데이트
+    // 로봇 실시간 좌표 업데이트
     updateRobotLocation({ x, y }) {
       this.robotCurrentX = x;
       this.robotCurrentY = y;
@@ -38,8 +38,8 @@ export const useNavigationStore = defineStore('navigation', {
     // Jetson 전송용 경로 데이터 생성 (최단 경로 기반)
     getNavigationPayload(startCode, endCode) {
       let actualStartCode = startCode;
-      
-      // [MODIFIED] 로봇의 현재 좌표가 있다면, 가장 가까운 노드를 시작점으로 변경
+
+      // 로봇의 현재 좌표가 있다면, 가장 가까운 노드를 시작점으로 변경
       if (this.robotCurrentX !== null && this.robotCurrentY !== null) {
         const nearest = this.graph.findNearestNode(this.robotCurrentX, this.robotCurrentY);
         if (nearest) {

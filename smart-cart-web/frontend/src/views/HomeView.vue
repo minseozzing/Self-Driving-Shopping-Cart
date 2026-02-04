@@ -114,7 +114,6 @@ const goProductsWithSound = () => {
   box-shadow: 0 18px 40px rgba(20, 83, 45, 0.12);
   border: 3px solid var(--kiosk-border);
   transition: transform 0.2s;
-  /* 클릭 효과 추가 */
 }
 
 .choice-card:active {

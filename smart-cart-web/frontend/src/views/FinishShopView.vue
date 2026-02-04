@@ -135,7 +135,7 @@ const goThanks = async () => {
   try {
     if (!navStore.mapLoaded) await navStore.initMap();
 
-    // [수정] 카트보관함(STOR-001) 명시적 조회
+    // 카트보관함(STOR-001) 명시적 조회
     const storageLocation = await getLocationByCode('STOR-001');
 
     if (storageLocation) {
@@ -191,7 +191,6 @@ const goGuide = async () => {
 </script>
 
 <style scoped>
-/* 기존 스타일 유지 */
 .finish-page {
   width: 100vw;
   height: 100vh;
@@ -316,7 +315,6 @@ const goGuide = async () => {
   display: flex;
   flex-direction: column;
   max-height: 80vh;
-  /* 리스트가 길어질 경우 대비 */
 }
 
 .parking-modal.keyboard-up {
@@ -355,7 +353,6 @@ const goGuide = async () => {
   text-align: center;
 }
 
-/* 검색 결과 리스트 스타일 */
 .search-results {
   background: #fff;
   border: 1px solid #ddd;
