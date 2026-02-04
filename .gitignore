@@ -5,8 +5,8 @@
 *.key
 server/I14D201T.pem
 server/ufw 포트 설정하기.txt
-.env
-.env.local
+# .env
+# .env.local
 
 # ==========================================
 # 2. ROS 2 / colcon 빌드 부산물
