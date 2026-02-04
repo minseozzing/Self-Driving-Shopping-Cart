@@ -79,9 +79,40 @@ def create_test_map():
     sw_cy = 0.0
     world_obstacles.append((sw_cx, sw_cy, sw_w, sw_h))
 
+    # (C-2) [NEW] AMCL 위치 추정용 기둥 (Feature Pillars) - Dense Mode
+    # LiDAR 인식 범위가 좁아 -10 ~ 10 구간에 집중 배치
+    # 사분면별 2~3개 추가 (DB 노드 및 시작점 -5,5 회피)
+    pillars = [
+        # 1사분면 (+x, +y)
+        (4.0, 3.0), (7.0, 6.0), (2.0, 8.0),
+        
+        # 2사분면 (-x, +y)
+        (-3.0, 3.0), (-8.0, 6.0), (-2.0, 7.0),
+        # (-5, 5)는 시작점이므로 제외
+        
+        # 3사분면 (-x, -y)
+        (-4.0, -3.0), (-7.0, -6.0), (-2.0, -8.0),
+
+        # 4사분면 (+x, -y)
+        (4.0, -3.0), (7.0, -5.0), (2.0, -7.0),
+
+        # 외곽 및 기타 구역 (기존 유지)
+        (10.0, 20.0), (-8.0, 20.0)
+    ]
+    pillar_size = 0.6 # 60cm 기둥
+
+    for px, py in pillars:
+        # 맵 데이터 업데이트 (검은색 장애물)
+        px_s, py_s = to_px(px - pillar_size/2, py - pillar_size/2)
+        px_e, py_e = to_px(px + pillar_size/2, py + pillar_size/2)
+        map_data[py_s:py_e, px_s:px_e] = 0
+        
+        # 월드 장애물 리스트 추가
+        world_obstacles.append((px, py, pillar_size, pillar_size))
+
     # (D) DB 노드 위치 보호
     nodes = [
-        (0.0, 10.0), (-6.0, 17.5), (6.0, 17.5), (-2.0, 25.0), (2.0, 25.0),
+        (0.0, 10.0), (-6.0, 10.0), (0.0, 10.0), (-6.0, 17.5), (6.0, 17.5), (-2.0, 25.0), (2.0, 25.0),
         (-5.0, 0.0), (-5.0, 5.0)
     ]
     for nx, ny in nodes:
