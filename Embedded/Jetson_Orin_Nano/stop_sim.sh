@@ -14,4 +14,6 @@ pkill -f "python3 controller.py"
 pkill -f "python3 detector_node.py"
 pkill -f "python3 follower_node.py"
 
+ros2 daemon stop
+
 echo ">>> 모든 프로세스가 정리되었습니다."

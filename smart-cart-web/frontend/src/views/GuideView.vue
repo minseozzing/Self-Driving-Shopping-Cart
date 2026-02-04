@@ -147,7 +147,6 @@ const togglePause = () => {
   padding: 3.33vh;
 }
 
-/* 지도 영역이 패널 안에서 꽉 차도록 설정 */
 .map-panel {
   padding: 3.33vh;
 }
@@ -197,7 +196,6 @@ const togglePause = () => {
   margin: 1.67vh 0 0;
 }
 
-/* Footer Navigation */
 .footer-section {
   align-items: flex-start;
   background-color: #ffffff;
@@ -224,17 +222,17 @@ const togglePause = () => {
 .footer-btn-follow {
   all: unset;
   align-items: center;
-  border: 1px solid #166534 !important;
-  border-radius: 16px !important;
+  border: 1px solid #166534;
+  border-radius: 16px;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
-  padding: 2.67vh 0px !important;
+  padding: 2.67vh 0px;
   min-height: 10.67vh;
   position: relative;
   width: 47.75vw;
   cursor: pointer;
-  text-transform: none !important;
+  text-transform: none;
 }
 
 .footer-btn-content {
@@ -252,8 +250,8 @@ const togglePause = () => {
 }
 
 .footer-icon-follow {
-  height: 4vh !important;
-  width: 2.34vw !important;
+  height: 4vh;
+  width: 2.34vw;
 }
 
 .footer-text-follow {
@@ -266,22 +264,22 @@ const togglePause = () => {
 .footer-btn-list {
   all: unset;
   align-items: center;
-  background-color: #166534 !important;
-  border-radius: 16px !important;
+  background-color: #166534;
+  border-radius: 16px;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
-  padding: 2.67vh 0px !important;
+  padding: 2.67vh 0px;
   min-height: 10.67vh;
   position: relative;
   width: 47.56vw;
   cursor: pointer;
-  text-transform: none !important;
+  text-transform: none;
 }
 
 .footer-icon-list {
-  height: 4vh !important;
-  width: 2.34vw !important;
+  height: 4vh;
+  width: 2.34vw;
   filter: brightness(0) invert(1);
 }
 

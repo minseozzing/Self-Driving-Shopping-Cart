@@ -25,13 +25,8 @@
             <div v-for="item in cartItems" :key="item.id" class="product-card">
               <div class="card-left-group">
                 <div class="product-img-box">
-                  <v-img 
-                    v-if="getImageUrl(item)" 
-                    :src="getImageUrl(item)" 
-                    class="rounded-lg"
-                    cover
-                    alt="Product Image"
-                  ></v-img>
+                  <v-img v-if="getImageUrl(item)" :src="getImageUrl(item)" class="rounded-lg" cover
+                    alt="Product Image"></v-img>
                   <span v-else style="font-size: 2rem;">📷</span>
                 </div>
                 <div class="product-info">
@@ -72,7 +67,7 @@
                 </div>
               </div>
               <div class="spacer-v"></div>
-              <v-btn class="pay-btn-white" elevation="2" @click="goToPayment">
+              <v-btn class="pay-btn-white" elevation="2" @click="goToPayment" :disabled="finalPrice <= 0">
                 <div class="btn-content">
                   <v-img :src="iconToPurchase" alt="Pay" class="btn-icon-img"></v-img>
                   <span class="text-wrapper-btn">결제하기</span>
@@ -90,7 +85,8 @@
         <v-card class="pa-6 text-center mono-dialog" style="border-radius: 24px;">
           <v-card-title class="text-h5 font-weight-bold">상품 제거</v-card-title>
           <v-card-text class="text-body-1 py-4">
-            <span class="font-weight-bold mono-highlight">"{{ getItemName(selectedItem) }}"</span> 상품을 1개 제외하시겠습니까?<br><br>
+            <span class="font-weight-bold mono-highlight">"{{ getItemName(selectedItem) }}"</span> 상품을 1개
+            제외하시겠습니까?<br><br>
             <div class="tag-notice-box mono-tag-box">
               카트의 센서에 해당 상품을 <br><strong>다시 한번 태깅(RFID)</strong> 해주세요.<br>
               태깅이 확인되면 자동으로 삭제됩니다.
@@ -102,7 +98,8 @@
         </v-card>
       </v-dialog>
 
-      <v-snackbar v-model="snackbar.show" location="top" :timeout="2500" flat class="kiosk-toast" style="--toast-accent: #4caf50">
+      <v-snackbar v-model="snackbar.show" location="top" :timeout="2500" flat class="kiosk-toast"
+        style="--toast-accent: #4caf50">
         <div class="toast-content">
           <v-icon icon="mdi-check-circle-outline" class="mr-2" size="small" color="success"></v-icon>
           {{ snackbar.text }}
@@ -194,7 +191,6 @@ const goToProducts = () => router.push('/products');
 </script>
 
 <style scoped>
-  
 * {
   box-sizing: border-box;
 }
@@ -211,7 +207,6 @@ const goToProducts = () => router.push('/products');
   font-family: var(--kiosk-font);
 }
 
-/* Header - 64px = 10.67% of 600px */
 .header-section {
   height: 10.67vh;
   padding: 0 1.56vw;
@@ -225,23 +220,23 @@ const goToProducts = () => router.push('/products');
 .header-content {
   display: flex;
   align-items: center;
-  gap: 1.56vw; /* 16px/1024px */
+  gap: 1.56vw;
   width: 100%;
 }
 
 .title-group {
   display: flex;
   align-items: center;
-  gap: 0.78vw; /* 8px/1024px */
+  gap: 0.78vw;
 }
 
 .header-icon {
-  width: 3.52vw !important; /* 36px/1024px */
-  height: 7.33vh !important; /* 44px/600px */
+  width: 3.52vw;
+  height: 7.33vh;
 }
 
 .page-title {
-  font-size: 2.15vw; /* 22px/1024px */
+  font-size: 2.15vw;
   font-weight: 700;
   color: #166534;
   margin: 0;
@@ -256,7 +251,6 @@ const goToProducts = () => router.push('/products');
   margin-right: 1.56vw;
 }
 
-/* Main Body */
 .body-section {
   flex: 1;
   display: flex;
@@ -265,10 +259,9 @@ const goToProducts = () => router.push('/products');
   padding: 0 1.56vw;
 }
 
-/* Left Column: Product List */
 .product-list-column {
   flex: 70.7;
-  padding: 0.39vw; /* 4px/1024px */
+  padding: 0.39vw;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -277,15 +270,16 @@ const goToProducts = () => router.push('/products');
 .scroll-wrapper {
   flex: 1;
   overflow-y: auto;
-  padding: 0.78vw 0.39vw; /* 상하 8px, 좌우 4px */
+  padding: 0.78vw 0.39vw;
   display: flex;
   flex-direction: column;
-  gap: 1.56vw; /* 16px/1024px */
+  gap: 1.56vw;
 }
 
 .scroll-wrapper::-webkit-scrollbar {
   width: 6px;
 }
+
 .scroll-wrapper::-webkit-scrollbar-thumb {
   background-color: #ccc;
   border-radius: 3px;
@@ -293,57 +287,59 @@ const goToProducts = () => router.push('/products');
 
 .product-card {
   background-color: #ffffff;
-  border-radius: 24px; /* 고정값 */
-  height: 17.33vh; /* 104px/600px */
-  padding: 2.34vw; /* 24px/1024px */
+  border-radius: 24px;
+  height: 17.33vh;
+  padding: 2.34vw;
   display: flex;
   align-items: center;
   justify-content: space-between;
   border: 1px solid #e5e7eb;
 }
 
-.dummy { opacity: 0.6; }
+.dummy {
+  opacity: 0.6;
+}
 
 .card-left-group {
   display: flex;
   align-items: center;
-  gap: 2.34vw; /* 24px/1024px */
+  gap: 2.34vw;
 }
 
 .product-img-box {
-  width: 7.81vw; /* 80px/1024px */
-  height: 13.33vh; /* 80px/600px */
+  width: 7.81vw;
+  height: 13.33vh;
   background-color: #e5e7eb;
-  border-radius: 8px; /* 고정값 */
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.img-placeholder-icon { 
-  font-size: 2.34vw; /* 24px/1024px */
-  color: #999; 
+.img-placeholder-icon {
+  font-size: 2.34vw;
+  color: #999;
 }
 
 .product-info {
   display: flex;
   flex-direction: column;
-  gap: 0.67vh; /* 4px/600px */
+  gap: 0.67vh;
 }
 
 .product-name {
-  font-size: 2.34vw; /* 24px/1024px */
+  font-size: 2.34vw;
   font-weight: 600;
   color: #111111;
-  line-height: 5.33vh; /* 32px/600px */
+  line-height: 5.33vh;
 }
 
 .product-price {
-  font-size: 1.73vw; /* 17.7px/1024px */
+  font-size: 1.73vw;
   font-weight: 400;
   color: #4b5563;
-  line-height: 4.67vh; /* 28px/600px */
+  line-height: 4.67vh;
 }
 
 .tag-notice-box {
@@ -363,64 +359,61 @@ const goToProducts = () => router.push('/products');
 }
 
 .mono-dialog {
-  background-color: #ffffff !important;
-  color: #166534 !important;
+  background-color: #ffffff;
+  color: #166534;
   border: 1px solid #e5e7eb;
   box-shadow: 0px 18px 40px -20px rgba(0, 0, 0, 0.35);
 }
 
 .mono-cancel-btn {
-  color: #ffffff !important;
-  background-color: #166534 !important;
-  border-radius: 12px !important;
+  color: #ffffff;
+  background-color: #166534;
+  border-radius: 12px;
 }
 
-/* 삭제 버튼 위치를 위해 card-right-group 수정 */
 .card-right-group {
   display: flex;
   align-items: center;
-  gap: 1.5vw; /* 간격 조정 */
+  gap: 1.5vw;
 }
 
-/* --- 요청하신 키오스크 스타일 스낵바 --- */
 .kiosk-toast :deep(.v-snackbar__wrapper) {
-  background-color: #323232 !important;
-  min-width: 45vw !important;
-  height: 7vh !important;
-  border-radius: 12px !important;
-  top: 2vh !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  background-color: #323232;
+  min-width: 45vw;
+  height: 7vh;
+  border-radius: 12px;
+  top: 2vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-bottom: 3px solid var(--toast-accent, #ff5252);
 }
 
 .kiosk-toast :deep(.v-snackbar__content) {
-  font-size: 2.5vh !important;
-  font-family: var(--kiosk-font) !important;
-  color: #ffffff !important;
-  white-space: nowrap !important;
+  font-size: 2.5vh;
+  font-family: var(--kiosk-font);
+  color: #ffffff;
+  white-space: nowrap;
   display: flex;
   align-items: center;
 }
 
 .qty-display {
-  font-size: 1.95vw; /* 20px/1024px */
+  font-size: 1.95vw;
   font-weight: 500;
   color: #4b5563;
-  line-height: 4.67vh; /* 28px/600px */
+  line-height: 4.67vh;
 }
 
 .item-total-display {
-  font-size: 2.16vw; /* 22.1px/1024px */
+  font-size: 2.16vw;
   font-weight: 700;
   color: #166534;
-  line-height: 5.33vh; /* 32px/600px */
-  min-width: 12.5vw; /* 128px/1024px */
+  line-height: 5.33vh;
+  min-width: 12.5vw;
   text-align: right;
 }
 
-/* Right Column: 300px = 29.3% of 1024px */
 .payment-column {
   flex: 29.3;
   background-color: #f3f4f6;
@@ -432,24 +425,24 @@ const goToProducts = () => router.push('/products');
 
 .desktop-outer-wrapper {
   display: flex;
-  width: 100%; 
+  width: 100%;
   height: 100%;
-  padding: 1.83vh 0 42vh 0; /* 11px 0 252px 0 */
+  padding: 1.83vh 0 42vh 0;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start; 
+  justify-content: flex-start;
 }
 
 .background-shadow {
   display: flex;
-  width: 25.39vw; /* 260px/1024px */
+  width: 25.39vw;
   height: auto;
-  min-height: 46.67vh; /* 280px/600px */
-  padding: 3.33vh 0.98vw 1.67vh 0.98vw; /* 20px 10px 10px 10px */
+  min-height: 46.67vh;
+  padding: 3.33vh 0.98vw 1.67vh 0.98vw;
   flex-direction: column;
   align-items: center;
-  background-color: #166534 !important;
-  border-radius: 12px !important; /* 고정값 */
+  background-color: #166534;
+  border-radius: 12px;
   box-shadow: 0px 25px 50px -12px #00000040;
   overflow: hidden;
   position: relative;
@@ -458,45 +451,45 @@ const goToProducts = () => router.push('/products');
 .summary-row {
   display: flex;
   justify-content: space-between;
-  width: 23.44vw; /* 240px/1024px */
+  width: 23.44vw;
 }
 
 .row-item-price {
-  height: 4.67vh; /* 28px/600px */
-  margin-bottom: 1.33vh; /* 8px/600px */
+  height: 4.67vh;
+  margin-bottom: 1.33vh;
 }
 
 .row-discount {
-  height: 4.67vh; /* 28px/600px */
-  margin-bottom: 2.67vh; /* 16px/600px */
+  height: 4.67vh;
+  margin-bottom: 2.67vh;
 }
 
 .text-wrapper-label {
   color: #ffffff;
-  font-size: 1.95vw; /* 20px/1024px */
+  font-size: 1.95vw;
   font-weight: 400;
-  line-height: 4.67vh; /* 28px/600px */
+  line-height: 4.67vh;
 }
 
 .text-wrapper-value {
   color: #ffffff;
-  font-size: 1.85vw; /* 18.9px/1024px */
+  font-size: 1.85vw;
   font-weight: 400;
-  line-height: 4.67vh; /* 28px/600px */
+  line-height: 4.67vh;
 }
 
 .text-wrapper-discount {
   color: #f87171;
-  font-size: 1.87vw; /* 19.1px/1024px */
+  font-size: 1.87vw;
   font-weight: 400;
-  line-height: 4.67vh; /* 28px/600px */
+  line-height: 4.67vh;
 }
 
 .horizontal-border {
-  width: 23.44vw; /* 240px/1024px */
+  width: 23.44vw;
   border-top: 1px solid #3f3f46;
-  padding-top: 2.67vh; /* 16px/600px */
-  margin-bottom: 3.33vh; /* 20px/600px */
+  padding-top: 2.67vh;
+  margin-bottom: 3.33vh;
   position: relative;
 }
 
@@ -509,9 +502,9 @@ const goToProducts = () => router.push('/products');
 
 .text-wrapper-label-sm {
   color: #ffffff;
-  font-size: 1.76vw; /* 18px/1024px */
+  font-size: 1.76vw;
   font-weight: 400;
-  line-height: 4.67vh; /* 28px/600px */
+  line-height: 4.67vh;
 }
 
 .paragraph-total {
@@ -521,79 +514,93 @@ const goToProducts = () => router.push('/products');
 
 .element-total {
   color: #ffffff;
-  font-size: 2.34vw; /* 24px/1024px */
+  font-size: 2.34vw;
   font-weight: 700;
   letter-spacing: -1.2px;
 }
 
 .text-wrapper-unit {
   color: #ffffff;
-  font-size: 1.95vw; /* 20px/1024px */
+  font-size: 1.95vw;
   font-weight: 400;
   letter-spacing: -1.2px;
-  line-height: 5.33vh; /* 32px/600px */
-  margin-left: 0.2vw; /* 2px/1024px */
+  line-height: 5.33vh;
+  margin-left: 0.2vw;
 }
 
 .spacer-v {
-  height: 1.33vh; /* 8px/600px */
+  height: 1.33vh;
 }
 
 .pay-btn-white {
   all: unset;
-  background-color: #ffffff !important;
-  border-radius: 12px !important; /* 고정값 */
-  box-shadow: 0px 8px 10px -6px #0000001a, 0px 20px 25px -5px #0000001a !important;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0px 8px 10px -6px #0000001a, 0px 20px 25px -5px #0000001a;
   box-sizing: border-box;
-  width: 23.44vw !important; /* 240px/1024px */
-  height: 10vh !important; /* 60px/600px */
-  margin-bottom: 2vh; /* 12px/600px */
+  width: 23.44vw;
+  height: 10vh;
+  margin-bottom: 2vh;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  text-transform: none !important;
+  text-transform: none;
+}
+
+.pay-btn-white:disabled {
+  background-color: #e5e7eb;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.pay-btn-white:disabled .text-wrapper-btn {
+  color: #9ca3af;
+}
+
+.pay-btn-white:disabled .btn-icon-img {
+  filter: grayscale(1);
 }
 
 .btn-content {
   display: flex;
   align-items: center;
-  gap: 1.17vw; /* 12px/1024px */
+  gap: 1.17vw;
 }
 
 .btn-icon-img {
-  width: 2.73vw !important; /* 28px/1024px */
-  height: 4.67vh !important; /* 28px/600px */
+  width: 2.73vw;
+  height: 4.67vh;
 }
 
 .text-wrapper-btn {
   color: #166534;
-  font-size: 1.95vw; /* 20px/1024px */
+  font-size: 1.95vw;
   font-weight: 900;
-  line-height: 5.33vh; /* 32px/600px */
+  line-height: 5.33vh;
 }
 
 .container-footer-notice {
-  width: 23.44vw; /* 240px/1024px */
+  width: 23.44vw;
   text-align: left;
 }
 
 .p-notice {
   color: #ffffff;
-  font-size: 1.17vw; /* 12px/1024px */
+  font-size: 1.17vw;
   font-weight: 400;
-  line-height: 3.33vh; /* 20px/600px */
+  line-height: 3.33vh;
   margin: 0;
 }
 
-/* Footer Navigation */
 .footer-section {
   align-items: flex-start;
   background-color: #ffffff;
   border-top: 1px solid #166534;
   display: flex;
   flex-direction: column;
-  padding: 2.67vh 1.56vw; /* 16px/600px & 16px/1024px */
+  padding: 2.67vh 1.56vw;
   position: relative;
   width: 100%;
   flex-shrink: 0;
@@ -604,7 +611,7 @@ const goToProducts = () => router.push('/products');
   align-self: stretch;
   display: flex;
   flex: 0 0 auto;
-  gap: 1.56vw; /* 16px/1024px */
+  gap: 1.56vw;
   justify-content: center;
   position: relative;
   width: 100%;
@@ -613,17 +620,17 @@ const goToProducts = () => router.push('/products');
 .footer-btn-follow {
   all: unset;
   align-items: center;
-  border: 1px solid #166534 !important;
-  border-radius: 16px !important; /* 고정값 */
+  border: 1px solid #166534;
+  border-radius: 16px;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
-  padding: 2.67vh 0px !important; /* 16px/600px */
-  min-height: 10.67vh; /* 64px/600px */
+  padding: 2.67vh 0px;
+  min-height: 10.67vh;
   position: relative;
-  width: 47.75vw; /* 489px/1024px */
+  width: 47.75vw;
   cursor: pointer;
-  text-transform: none !important;
+  text-transform: none;
 }
 
 .footer-btn-content {
@@ -641,47 +648,46 @@ const goToProducts = () => router.push('/products');
 }
 
 .footer-icon-follow {
-  height: 4vh !important; /* 24px/600px */
-  width: 2.34vw !important; /* 24px/1024px */
+  height: 4vh;
+  width: 2.34vw;
 }
 
 .footer-text-follow {
   color: #14532d;
-  font-size: 2.34vw; /* 24px/1024px */
+  font-size: 2.34vw;
   font-weight: 700;
-  line-height: 5.33vh; /* 32px/600px */
+  line-height: 5.33vh;
 }
 
 .footer-btn-list {
   all: unset;
   align-items: center;
-  background-color: #166534 !important;
-  border-radius: 16px !important; /* 고정값 */
+  background-color: #166534;
+  border-radius: 16px;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
-  padding: 2.67vh 0px !important; 
-  min-height: 10.67vh; /* 64px/600px */
+  padding: 2.67vh 0px;
+  min-height: 10.67vh;
   position: relative;
-  width: 47.56vw; /* 487px/1024px */
+  width: 47.56vw;
   cursor: pointer;
-  text-transform: none !important;
+  text-transform: none;
 }
 
 .footer-icon-list {
-  height: 4vh !important; /* 22.5px/600px */
-  width: 2.34vw !important; /* 22.5px/1024px */
+  height: 4vh;
+  width: 2.34vw;
   filter: brightness(0) invert(1);
 }
 
 .footer-text-list {
   color: #ffffff;
-  font-size: 2.34vw; /* 24px/1024px */
+  font-size: 2.34vw;
   font-weight: 700;
-  line-height: 5.33vh; /* 32px/600px */
+  line-height: 5.33vh;
 }
 
-/* Empty Cart UI */
 .empty-cart-container {
   flex: 1;
   display: flex;
@@ -695,7 +701,7 @@ const goToProducts = () => router.push('/products');
 .icon-circle {
   width: 8vw;
   height: 8vw;
-  background-color: #e5e7eb; /* 회색 원 */
+  background-color: #e5e7eb;
   border-radius: 50%;
   display: flex;
   align-items: center;
