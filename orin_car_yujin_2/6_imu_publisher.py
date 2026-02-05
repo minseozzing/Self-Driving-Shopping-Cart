@@ -3,6 +3,7 @@ from rclpy.node import Node
 from sensor_msgs.msg import Imu
 import smbus
 import math
+import time
 
 # --- 설정 (아까 확인한 버스 번호로 수정하세요!) ---
 I2C_BUS = 1  
@@ -30,6 +31,11 @@ class IMUPublisher(Node):
         try:
             self.bus = smbus.SMBus(I2C_BUS)
             self.init_mpu()
+            # Gyro Z bias calibration (robot must be still)
+            self.gyro_z_bias = self.calibrate_gyro_z(samples=200, delay=0.005)
+            # Low-pass filter state
+            self.gyro_z_filtered = 0.0
+            self.lpf_alpha = 0.9
             print(f"✅ IMU(MPU-6050) 노드 시작! (Bus: {I2C_BUS})")
         except Exception as e:
             print(f"🚨 센서 연결 실패! 버스 번호를 확인하세요. ({e})")
@@ -51,6 +57,15 @@ class IMUPublisher(Node):
             value = value - 65536
         return value
 
+    def calibrate_gyro_z(self, samples=200, delay=0.005):
+        total = 0
+        for _ in range(samples):
+            total += self.read_raw_data(GYRO_ZOUT_H)
+            time.sleep(delay)
+        bias = total / samples if samples > 0 else 0.0
+        print(f"✅ Gyro Z bias calibrated: {bias:.2f}")
+        return bias
+
     def timer_callback(self):
         msg = Imu()
         msg.header.stamp = self.get_clock().now().to_msg()
@@ -68,13 +83,17 @@ class IMUPublisher(Node):
         # 자이로 읽기 (단위 변환: LSB -> rad/s)
         gyro_x = self.read_raw_data(GYRO_XOUT_H)
         gyro_y = self.read_raw_data(GYRO_YOUT_H)
-        gyro_z = self.read_raw_data(GYRO_ZOUT_H)
+        gyro_z = self.read_raw_data(GYRO_ZOUT_H) - self.gyro_z_bias
+
+        # Low-pass filter to reduce noise spikes
+        self.gyro_z_filtered = (self.lpf_alpha * self.gyro_z_filtered) + ((1 - self.lpf_alpha) * gyro_z)
 
         msg.angular_velocity.x = gyro_x / 131.0 * (math.pi / 180.0)
         msg.angular_velocity.y = gyro_y / 131.0 * (math.pi / 180.0)
-        msg.angular_velocity.z = gyro_z / 131.0 * (math.pi / 180.0)
+        msg.angular_velocity.z = self.gyro_z_filtered / 131.0 * (math.pi / 180.0)
 
-        msg.orientation_covariance = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        # No valid orientation provided (use gyro integration)
+        msg.orientation_covariance = [-1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
         
         self.publisher_.publish(msg)
 

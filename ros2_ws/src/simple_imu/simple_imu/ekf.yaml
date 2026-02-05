@@ -5,15 +5,13 @@ ekf_filter_node:
         two_d_mode: true
         publish_tf: true
 
-        # 1. 맵이랑 오돔 좌표계 설정 (국룰 설정)
+        # 1. 좌표계 설정
         map_frame: map
         odom_frame: odom
         base_link_frame: base_link
         world_frame: odom
 
         # 2. 바퀴 데이터 (Odom) 설정
-        # 입력: [x, y, z, roll, pitch, yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az]
-        # 우리는 '이동 속도(vx)'와 '회전 속도(vyaw)'만 믿습니다.
         odom0: /odom
         odom0_config: [false, false, false,
                        false, false, false,
@@ -21,14 +19,21 @@ ekf_filter_node:
                        false, false, true,
                        false, false, false]
 
-        # 3. IMU 데이터 설정
-        # 우리는 '회전 속도(vyaw)'를 아주 강력하게 믿습니다.
+        # 3. IMU 데이터 설정 (수정됨)
         imu0: /imu/data
+        # 각속도(vyaw)뿐만 아니라 각도(yaw) 데이터도 필터에 포함시키도록 수정
         imu0_config: [false, false, false,
+                      false, false, true,   # <--- 6번째 항목(Yaw) true로 변경
                       false, false, false,
-                      false, false, false,
-                      false, false, true,
+                      false, false, true,   # <--- 12번째 항목(vyaw) true
                       false, false, false]
 
-        # 센서 좌표계 이름 (아까 코드에서 'imu_link'라고 적었었죠?)
+        # [중요 추가] IMU의 상대적 변화량을 계산하게 함
+        # 이 옵션이 있어야 0도에서 시작해서 회전하는 만큼 각도가 쌓입니다.
+        imu0_relative: true
+        
+        # 차동 구동 로봇의 경우 아래 옵션이 도움이 됩니다.
+        imu0_differential: false
+
+        # 센서 좌표계 이름
         imu0_frame: imu_link

@@ -53,6 +53,11 @@ class MotorDriverHat:
         self._set_motor(self.PWMA, self.AIN1, self.AIN2, speed * LEFT_FACTOR)
         self._set_motor(self.PWMB, self.BIN1, self.BIN2, speed * RIGHT_FACTOR)
 
+    def drive(self, left_speed, right_speed):
+        # 좌/우 모터를 독립 속도로 구동 (직진 보정/차동 제어용)
+        self._set_motor(self.PWMA, self.AIN1, self.AIN2, left_speed)
+        self._set_motor(self.PWMB, self.BIN1, self.BIN2, right_speed)
+
     def turn_left(self, speed):
         self._set_motor(self.PWMA, self.AIN1, self.AIN2, -speed)
         self._set_motor(self.PWMB, self.BIN1, self.BIN2, speed)
