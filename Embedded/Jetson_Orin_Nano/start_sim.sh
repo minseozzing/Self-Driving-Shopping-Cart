@@ -9,11 +9,6 @@ export GAZEBO_MODEL_PATH=$GAZEBO_MODEL_PATH:/opt/ros/humble/share/turtlebot3_gaz
 # 현재 경로 확보
 current_dir=$(pwd)
 
-echo "--- 0. 커스텀 맵 및 월드 생성 ---"
-cd ${current_dir}/test
-python3 generate_map.py
-cd ${current_dir}
-
 echo "--- 1. 시뮬레이션 통합 런치 실행 (Nav2 + Gazebo + Rosbridge) ---"
 # 기존에 잘 되던 simulation_launch.py를 사용하여 안정적으로 실행
 ros2 launch simulation_launch.py &
