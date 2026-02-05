@@ -45,8 +45,8 @@ onMounted(async () => {
     navigationStore.updateRobotLocation(data);
   });
 
-  const jetsonIP = window.location.hostname;
-  const socket = new WebSocket(`ws://${jetsonIP}:8765`);
+  const rfidServerIP = window.location.hostname;
+  const socket = new WebSocket(`ws://${rfidServerIP}:8765`);
 
   socket.onmessage = (event) => {
     const productId = event.data.trim();
