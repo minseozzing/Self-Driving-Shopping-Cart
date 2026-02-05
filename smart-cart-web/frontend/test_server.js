@@ -10,16 +10,16 @@ console.log("=== Dummy Socket Server Running on Port 5000 ===");
 console.log("Waiting for connection...");
 
 io.on("connection", (socket) => {
-  console.log(`✅ Client Connected: ${socket.id}`);
+  console.log(`Client Connected: ${socket.id}`);
 
   // update_location 이벤트 수신 시 로그 출력
   socket.on("update_location", (data) => {
-    console.log("📩 Received [update_location]:");
+    console.log("Received [update_location]:");
     console.log(JSON.stringify(data, null, 2));
     console.log("------------------------------------------------");
   });
 
   socket.on("disconnect", () => {
-    console.log(`❌ Client Disconnected: ${socket.id}`);
+    console.log(`Client Disconnected: ${socket.id}`);
   });
 });

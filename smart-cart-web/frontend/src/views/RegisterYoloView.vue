@@ -28,9 +28,9 @@
       <footer class="footer-section">
         <div class="footer-container">
 
-          <v-btn class="footer-btn-list" :ripple="false" @click="finishRegistration">
+          <v-btn class="footer-btn-list" :ripple="false" @click="finishRegistration" :disabled="!isRegisterDone">
             <div class="footer-btn-content">
-              <div class="footer-text-list">등록 완료 및 쇼핑 시작</div>
+              <div class="footer-text-list">{{ isRegisterDone ? '등록 완료 및 쇼핑 시작' : '사용자 인식 중...' }}</div>
             </div>
           </v-btn>
 
@@ -48,6 +48,7 @@ import { JETSON_IP, JETSON_VIDEO_PORT } from '../config';
 
 const router = useRouter();
 const isConnected = ref(false);
+const isRegisterDone = ref(false);
 
 // ==========================================
 // 영상 스트리밍 URL
@@ -57,10 +58,18 @@ const videoUrl = computed(() => {
 });
 
 // ==========================================
-// RosManager 연결 확인 (단순 체크)
+// RosManager 연결 확인 및 상태 구독
 // ==========================================
 onMounted(() => {
   checkConnection();
+
+  // 로봇으로부터 등록 완료 신호 수신 대기
+  rosManager.onStatus((status) => {
+    if (status === 'REGISTER_DONE') {
+      console.log('Target registration complete signal received.');
+      isRegisterDone.value = true;
+    }
+  });
 });
 
 const checkConnection = () => {
@@ -69,16 +78,18 @@ const checkConnection = () => {
     attempts++;
     if (rosManager.isConnected) {
       isConnected.value = true;
-      // 연결만 확인하고 명령은 보내지 않음 (사용자 요청 사항)
+      console.log('ROS Manager connected. Sending FOLLOW command.');
+      rosManager.sendMode('FOLLOW');
       clearInterval(interval);
     } else if (attempts > 10) {
+      console.warn('ROS Manager not connected after 5 seconds.');
       clearInterval(interval);
     }
   }, 500)
-}
+};
 
 const finishRegistration = () => {
-  // 향후 등록 완료 로직 추가 예정
+  rosManager.sendMode('STOP');
   router.push({ name: 'products' });
 };
 

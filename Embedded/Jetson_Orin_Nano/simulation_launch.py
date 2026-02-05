@@ -90,6 +90,7 @@ def generate_launch_description():
             'use_sim_time:=True',
             'autostart:=True',
             f'params_file:={os.path.join(nav2_bringup_dir, "params", "nav2_params.yaml")}',
+            # f'params_file:={os.path.join(current_dir, "config", "follower_params.yaml")}',
             f'initial_pose_x:={init_x}',
             f'initial_pose_y:={init_y}',
             f'initial_pose_yaw:={init_yaw}'

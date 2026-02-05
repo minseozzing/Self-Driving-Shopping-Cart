@@ -86,7 +86,7 @@ const checkConnection = () => {
       clearInterval(interval);
     }
   }, 500)
-}
+};
 
 // ==========================================
 // 4. 버튼 이벤트 핸들러

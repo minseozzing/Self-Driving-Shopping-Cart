@@ -100,6 +100,7 @@ class SmartYoloDetector(Node):
         self.mode_sub = self.create_subscription(String, '/robot/mode', self.mode_toggle_callback, 10)
         self.pub = self.create_publisher(Detection2DArray, '/detections', 10)
         self.result_pub = self.create_publisher(Image, '/yolo_result', 10)
+        self.status_pub = self.create_publisher(String, '/robot/status', 10)
 
         self.get_logger().info('>>> [준비 완료] Smart YOLO Detector (Memory Resident)')
 
@@ -271,6 +272,12 @@ class SmartYoloDetector(Node):
                     self.mode = "TRACK"
                     self.temp_body_embs = []
                     self.temp_face_embs = []
+                    
+                    # 프론트엔드에 등록 완료 알림 전송
+                    status_msg = String()
+                    status_msg.data = "REGISTER_DONE"
+                    self.status_pub.publish(status_msg)
+                    
                     self.get_logger().info(f">>> Registered! Gallery Size: {len(self.owner_gallery)}")
 
         # ============================================
