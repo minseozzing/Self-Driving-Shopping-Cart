@@ -306,7 +306,7 @@ class StraightFusionController(Node):
         correction = max(-self.max_correction, min(self.max_correction, correction))
 
         # 최종 속도 출력 (입력 회전량 + 보정량)
-        self.apply_motor(cmd_linear, cmd_angular + correction)
+        self.apply_motor(cmd_linear, cmd_angular - correction)
 
     # 모터 명령 적용: 선속도와 각속도를 좌/우 바퀴 출력으로 변환
     def apply_motor(self, linear, angular):

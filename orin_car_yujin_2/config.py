@@ -8,11 +8,11 @@ PCA9685_ADDRESS = 0x60           # 서보 PCA (필요시)
 MOTOR_HAT_I2C_ADDRESS = 0x40     # Motor HAT 주소
 
 # 🔴 하드웨어 안전 한계
-PWM_FREQUENCY = 50            # Motor HAT 권장 (500~2000Hz)
-MOTOR_SAFE_SPEED = 0.8           # GA25-371 최대 2A (0.7↑ 과열⚠️)
+PWM_FREQUENCY = 1000            # Motor HAT 권장 (500~2000Hz)
+MOTOR_SAFE_SPEED = 0.6           # GA25-371 최대 2A (0.7↑ 과열⚠️)
 
 # 🟢 튜닝 자유 (테스트하며 변경)
-SPEED_NORMAL = 1.0               # 기본 속도
+SPEED_NORMAL = 0.3               # 기본 속도
 TURN_THRESHOLD = 40              # 회전 민감도 (px)
 CONFIDENCE_THRESHOLD = 0.5       # YOLO 인식 민감도
 

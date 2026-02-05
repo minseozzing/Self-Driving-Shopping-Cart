@@ -33,18 +33,3 @@ IMU_TOPIC="/imu/data"
 ODOM_TOPIC="/odom"
 SCAN_TOPIC="/scan"
 ```
-
-## 자율주행(Nav2) 사용 시
-`run_straight_stack.sh`는 **수동/매핑용(키보드 제어)**입니다.  
-자율주행에서는 `ros2_ws`의 Nav2 보정 노드를 사용하세요.
-
-권장 흐름:
-1. Nav2 출력: `/cmd_vel_raw`
-2. 보정 노드 입력: `/cmd_vel_raw`
-3. 보정 노드 출력: `/cmd_vel`
-4. 베이스는 `/cmd_vel`을 구독
-
-보정 노드 실행:
-```bash
-ros2 launch straight_drive_controller straight_drive_nav2_launch.py
-```

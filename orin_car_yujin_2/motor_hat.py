@@ -42,11 +42,6 @@ class MotorDriverHat:
             in2_pin.duty_cycle = 0
             pwm_pin.duty_cycle = 0
 
-    def drive(self, left_speed, right_speed):
-        # 양쪽 모터를 독립 속도로 구동 (직진 보정용)
-        self._set_motor(self.PWMA, self.AIN1, self.AIN2, left_speed)
-        self._set_motor(self.PWMB, self.BIN1, self.BIN2, right_speed)
-
     def straight(self, speed):
         # 🔧 [보정 구역] 왼쪽으로 휘면 -> 오른쪽 속도를 줄이세요!
         # 1.0은 100% 속도, 0.95는 95% 속도입니다.

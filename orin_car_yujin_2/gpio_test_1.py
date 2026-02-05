@@ -2,7 +2,7 @@ import Jetson.GPIO as GPIO
 import time
 
 # 핀 번호 (BOARD 모드 기준 29번)
-PIN = 7
+PIN = 13
 
 def main():
     GPIO.setmode(GPIO.BOARD)
@@ -19,7 +19,7 @@ def main():
             if current_val != last_val:
                 print(f"신호 변경! -> {current_val}")
                 last_val = current_val
-            time.sleep(0.01) # 0.01초마다 확인
+            # time.sleep(0.01) # 0.01초마다 확인
     except KeyboardInterrupt:
         GPIO.cleanup()
 
