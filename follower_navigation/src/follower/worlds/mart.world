@@ -12,6 +12,12 @@
       </link>
     </model>
 
+<<<<<<< HEAD
+    <include><name>s_tl</name><uri>models://blue_shelf</uri><pose>-0.77 0.83 0 0 0 1.5708</pose></include>
+    <include><name>s_tr</name><uri>models://blue_shelf</uri><pose>0.28 0.83 0 0 0 1.5708</pose></include>
+    <include><name>s_bl</name><uri>models://blue_shelf</uri><pose>-0.77 -0.77 0 0 0 1.5708</pose></include>
+    <include><name>s_br</name><uri>models://blue_shelf</uri><pose>0.28 -0.77 0 0 0 1.5708</pose></include>
+=======
     <model name='wall_north'>
       <static>1</static>
       <pose>0 2.085 0.5 0 0 0</pose> <link name='link'>
@@ -101,5 +107,6 @@
       <background>0.7 0.7 0.7 1</background>
       <shadows>1</shadows>
     </scene>
+>>>>>>> 160d30744c90434d86a591d44c100329cdf87698
   </world>
 </sdf>
