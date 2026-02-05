@@ -19,21 +19,28 @@ onMounted(async () => {
   }
   cartStore.loadAllProducts();
 
-  // [추가] 앱 시작 시 카트보관함 위치를 로봇의 초기 위치로 설정
-  try {
-    const locations = await fetchLocationByCategory('카트보관함');
-    if (Array.isArray(locations) && locations.length > 0) {
-      const storage = locations[0];
-      // ROS 연결 대기 후 전송 (약간의 딜레이 필요할 수 있음)
-      setTimeout(() => {
-        rosManager.sendInitialPose(storage.pos_x, storage.pos_y);
-      }, 1000); 
+  // sessionStorage를 체크하여 새로고침 시에는 다시 쏘지 않도록 함
+  const isInitialized = sessionStorage.getItem('robot_initialized');
+  if (!isInitialized) {
+    try {
+      const locations = await fetchLocationByCategory('카트보관함');
+      if (Array.isArray(locations) && locations.length > 0) {
+        const storage = locations[0];
+        // ROS 연결 대기 후 전송 (약간의 딜레이 필요할 수 있음)
+        setTimeout(() => {
+          rosManager.sendInitialPose(storage.pos_x, storage.pos_y);
+          sessionStorage.setItem('robot_initialized', 'true');
+          console.log('초기 위치 설정 완료 (최초 1회)');
+        }, 1000);
+      }
+    } catch (error) {
+      console.warn('초기 위치 설정 실패:', error);
     }
-  } catch (error) {
-    console.warn('초기 위치 설정 실패:', error);
-  }
+  } else {
+    console.log('이미 초기 위치가 설정되어 있어 전송을 건너뜁니다.');
+  };
 
-  // [NEW] 로봇 위치 실시간 업데이트 구독
+  // 로봇 위치 실시간 업데이트 구독
   rosManager.onPoseUpdate((data) => {
     navigationStore.updateRobotLocation(data);
   });
