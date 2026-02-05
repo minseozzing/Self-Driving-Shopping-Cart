@@ -151,6 +151,17 @@ const finishRegistration = () => {
   width: 90vw;
   cursor: pointer;
   text-transform: none;
+  transition: background-color 0.3s ease;
+}
+
+.footer-btn-list.v-btn--disabled {
+  background-color: #E0E0E0 !important;
+  color: #9E9E9E !important;
+  box-shadow: none !important;
+}
+
+.footer-btn-list.v-btn--disabled .footer-text-list {
+  color: #9E9E9E !important;
 }
 
 .footer-text-list {
