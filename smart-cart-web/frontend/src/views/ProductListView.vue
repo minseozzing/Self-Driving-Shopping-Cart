@@ -256,8 +256,8 @@ onMounted(() => {
   gap: 1.56vw;
 }
 
-.brand-title {
-  margin-left: 3vw;
+.brand-title{
+  margin-left: 2.6vw;
   font-family: 'Cafe24 Ssurround', 'Black Han Sans', var(--kiosk-font), sans-serif;
   font-size: 4.3vh;
   font-weight: 700;

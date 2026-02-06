@@ -92,7 +92,6 @@ INSERT INTO products (category_id, location_id, product_name, price, image_url, 
 (5, 17, 'AAA 건전지', 2000, '/디지털/AAA 건전지.webp', '리모컨용 건전지'),
 (5, 17, 'C타입 충전 케이블', 4500, '/디지털/C타입 충전 케이블.webp', '고속 충전 지원'),
 (5, 17, '삼성 이어폰', 15000, '/디지털/삼성 이어폰.webp', '맑은 음질'),
-(5, 17, '아이폰 충전 케이블', 8000, '/디지털/아이폰 충전 케이블.webp', '라이트닝 8핀'),
 (5, 17, '휴대용 선풍기', 12000, '/디지털/휴대용 선풍기.webp', '여름 필수품');
 
 -- [5] 쿠폰
@@ -121,6 +120,16 @@ INSERT INTO park_info (location_id, car_number, entry_time) VALUES
 ((SELECT location_id FROM locations WHERE location_code='PARK-008'), '88하 1004', DATE_SUB(NOW(), INTERVAL 210 MINUTE)),
 ((SELECT location_id FROM locations WHERE location_code='PARK-009'), '52가 3355', DATE_SUB(NOW(), INTERVAL 5 MINUTE)),
 ((SELECT location_id FROM locations WHERE location_code='PARK-010'), '01우 0101', DATE_SUB(NOW(), INTERVAL 10 MINUTE));
+
+
+-- 1. 식품 (category_id: 1, location_id: 13)
+INSERT INTO products (category_id, location_id, product_name, price, image_url, description) VALUES
+(1, 13, '광천 파래김 16봉', 5500, '/식품/광천 파래김 16봉.webp', '바삭하고 고소한 밥도둑'),
+(1, 13, '현미녹차 50티백', 4000, '/식품/현미녹차 50티백.webp', '구수한 풍미의 깔끔한 차');
+
+-- 2. 생활용품 (category_id: 2, location_id: 14)
+INSERT INTO products (category_id, location_id, product_name, price, image_url, description) VALUES
+(2, 14, '일회용 나무젓가락 50입', 2500, '/생활용품/일회용 나무젓가락 50입.webp', '캠핑 및 배달용 필수 아이템');
 
 -- 최종 확인
 SELECT product_id, category_name, product_name, image_url, location_code 

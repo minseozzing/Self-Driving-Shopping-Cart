@@ -1021,3 +1021,101 @@ LiDAR 에러 해결 과정에서 로그만 보고 소프트웨어 설정만 바�
 - MPU6050 IMU 센서를 활용한 방향 제어 구현 시작
 - 배선 정리 및 최종 조립
 - 주행 테스트 및 성능 확인
+
+# 2026-02-05 TIL : ROS2 Launch 파일 디버깅 및 Jetson 환경 구성
+
+## 오늘 한 일
+
+### 1. simulation_launch.py 실행 순서 문제 해결
+- Robot State Publisher와 spawn entity 프로세스 간 타이밍 이슈 수정
+- Nav2 bringup 실행 방식을 xterm에서 IncludeLaunchDescription으로 변경
+- 이벤트 핸들러 로직 개선으로 Nav2와 RViz 동시 실행 문제 해결
+- 디버그 로깅 추가 및 타이밍 제어 안정화
+
+### 2. detector_node.py 웹 비디오 스트리밍 디버깅
+- 웹페이지에서 "connecting..." 상태로 멈추는 문제 분석
+- Rosbridge 연결, 토픽 발행, Web Video Server 설정 확인 필요성 파악
+- 비활성 상태에서도 비디오 발행하도록 코드 개선
+- 디버깅 로그 및 에러 핸들링 강화
+
+### 3. Jetson Orin Nano 환경 구성 문제 해결
+- SSH 터미널에서 detector_node.py 직접 실행 시도
+- NumPy 2.2.6과 cv_bridge 호환성 문제 발견 (cv_bridge는 NumPy 1.x용으로 컴파일됨)
+- PyTorch 미설치 상태 확인
+- Jetson 전용 PyTorch 설치 방법 및 NumPy 다운그레이드 솔루션 정리
+
+## 배운 점
+
+### ROS2 Launch 파일 실행 순서 관리
+- Launch 파일에서 노드들의 실행 순서가 중요하며, 특히 Gazebo 같은 시뮬레이터는 완전히 로딩될 때까지 기다려야 함
+- `ExecuteProcess`보다 `IncludeLaunchDescription`이 Nav2 같은 복잡한 시스템 실행에 더 안정적
+- 이벤트 핸들러를 사용한 순차 실행 로직 구현 방법
+
+### Jetson 환경의 특수성
+- Jetson 보드는 일반 PC와 달리 NVIDIA가 제공하는 전용 PyTorch 빌드를 사용해야 함
+- ARM 아키텍처 특성상 pip로 일반 PyTorch를 설치할 수 없음
+- NumPy 버전 호환성이 ROS2 패키지(특히 cv_bridge)와 충돌할 수 있음
+
+### 의존성 관리의 중요성
+- 패키지 간 버전 호환성 문제는 사전에 확인하고 관리해야 함
+- NumPy 2.x는 많은 기존 라이브러리와 호환되지 않아 1.x 버전 유지 필요
+- `numpy<2.0` 같은 버전 제약 조건을 requirements.txt에 명시하는 습관 필요
+
+## 어려웠던 점 & 해결
+
+### 문제 1: Launch 파일에서 Nav2가 제대로 실행되지 않음
+**원인**: xterm을 통한 ExecuteProcess 방식이 이벤트 핸들러와 제대로 연동되지 않음
+
+**해결**:
+```python
+# Before: ExecuteProcess with xterm
+ExecuteProcess(cmd=['xterm', '-e', 'ros2 launch nav2_bringup ...'])
+
+# After: IncludeLaunchDescription
+IncludeLaunchDescription(
+    PythonLaunchDescriptionSource([nav2_bringup_dir, '/launch/bringup_launch.py']),
+    launch_arguments={...}.items()
+)
+```
+
+### 문제 2: detector_node.py 실행 시 NumPy 버전 충돌
+**원인**: NumPy 2.2.6이 설치되어 있었으나 cv_bridge는 NumPy 1.x용으로 컴파일됨
+
+**해결**:
+```bash
+# NumPy 다운그레이드
+pip3 install "numpy<2.0" --break-system-packages
+
+# 또는 특정 버전 설치
+pip3 install numpy==1.26.4 --break-system-packages
+```
+
+### 문제 3: PyTorch가 설치되지 않음
+**원인**: Jetson은 ARM 아키텍처로 일반 pip 패키지 사용 불가
+
+**해결**:
+```bash
+# NVIDIA 공식 PyTorch wheel 다운로드 및 설치
+wget https://developer.download.nvidia.com/compute/redist/jp/v512/pytorch/torch-2.3.0-cp310-cp310-linux_aarch64.whl
+pip3 install torch-2.3.0-cp310-cp310-linux_aarch64.whl
+
+# ultralytics 설치
+pip3 install ultralytics --break-system-packages
+```
+
+## 느낀점
+
+- 오늘은 시뮬레이션 환경과 실제 하드웨어 환경의 차이를 체감한 하루였다. Launch 파일의 실행 순서 문제는 시뮬레이션에서는 간과하기 쉽지만, 복잡한 시스템에서는 매우 중요하다는 것을 배웠다.
+
+- 특히 Jetson 환경에서의 패키지 관리가 일반 Ubuntu PC와 다르다는 점이 인상 깊었다. ARM 아키텍처 특성과 NVIDIA의 전용 빌드 사용 필요성, NumPy 버전 호환성 등 실제 임베디드 환경에서는 고려할 사항이 훨씬 많다.
+
+- 에러 메시지를 꼼꼼히 읽고 근본 원인을 파악하는 습관이 중요하다. "ModuleNotFoundError"나 "numpy.dtype size changed" 같은 메시지는 단순해 보이지만, 환경에 따라 해결 방법이 완전히 다를 수 있다.
+
+## 내일 할 일
+
+- NumPy 다운그레이드 및 Jetson 전용 PyTorch 설치 실행
+- detector_node.py 재실행하여 YOLO 모델 로딩 확인
+- 웹 비디오 스트리밍 정상 동작 여부 테스트
+- Rosbridge 및 Web Video Server 연결 상태 점검
+- 수정된 simulation_launch.py로 Gazebo 시뮬레이션 전체 플로우 테스트
+- 시뮬레이션과 실제 하드웨어 간 동작 차이점 문서화
