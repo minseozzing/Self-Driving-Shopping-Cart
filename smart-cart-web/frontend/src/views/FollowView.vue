@@ -13,7 +13,7 @@
           <div v-if="!isConnected" class="position-absolute text-white text-center">
             <v-icon size="64" class="mb-2">mdi-wifi-off</v-icon>
             <div class="text-h5">연결 중...</div>
-            <div class="text-subtitle-1 mt-2">IP: {{ jetsonIp }} (유선)</div>
+            <div class="text-subtitle-1 mt-2">IP: {{ JETSON_IP }} (유선)</div>
           </div>
         </v-card>
       </div>

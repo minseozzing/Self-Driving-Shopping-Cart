@@ -15,8 +15,9 @@ import json
 # [1] 추적 주행 관리자 (Subprocess Manager)
 # =============================================================================
 class FollowerManager:
-    def __init__(self, logger):
+    def __init__(self, logger, use_sim_time=True):
         self.logger = logger
+        self.use_sim_time = use_sim_time
         self.detector_process = None
         self.follower_process = None
         self.base_path = os.path.dirname(os.path.abspath(__file__))
@@ -26,9 +27,10 @@ class FollowerManager:
         if self.is_running():
             return
 
-        self.logger.info(">>> Loading Follower System into Memory (One-time load)...")
-        ros_args = ['--ros-args', '-p', 'use_sim_time:=true']
-        
+        self.logger.info(f">>> Loading Follower System into Memory (use_sim_time={self.use_sim_time})...")
+        sim_time_str = "true" if self.use_sim_time else "false"
+        ros_args = ['--ros-args', '-p', f'use_sim_time:={sim_time_str}']
+
         det_script = os.path.join(self.base_path, 'detector_node.py')
         self.detector_process = subprocess.Popen([sys.executable, det_script] + ros_args, cwd=self.base_path)
 
@@ -54,25 +56,25 @@ class FollowerManager:
 class RobotController(Node):
     def __init__(self):
         super().__init__('robot_master_controller')
-        
+
         # 시뮬레이션 시간 설정 (waypoint_navigator.py와 동일)
         try:
             self.declare_parameter('use_sim_time', True)
         except:
             pass
-        
+
         self.get_logger().info(">>> Robot Master Controller Started")
         
         # 1. 매니저 초기화 및 노드 즉시 로드
-        self.follower_manager = FollowerManager(self.get_logger())
+        use_sim_time_param = self.get_parameter('use_sim_time').get_parameter_value().bool_value
+        self.follower_manager = FollowerManager(self.get_logger(), use_sim_time=use_sim_time_param)
         self.follower_manager.start_once() 
         self.current_mode = "IDLE"
-        
         # 2. Nav2 설정 (waypoint_navigator.py와 동일)
         self.init_pose_pub = self.create_publisher(PoseWithCovarianceStamped, '/initialpose', 10)
         self.status_pub = self.create_publisher(String, '/robot/status', 10)
         self.nav_client = ActionClient(self, NavigateThroughPoses, 'navigate_through_poses')
-        
+
         # 3. 통신 설정
         self.create_subscription(String, '/robot/destination', self.goal_callback, 10) # destination_callback -> goal_callback 변경
         self.create_subscription(String, '/robot/mode', self.mode_callback, 10)
@@ -115,7 +117,7 @@ class RobotController(Node):
                 return
 
             waypoints = payload.get('waypoints', [])
-            
+
             print("\n" + "="*50)
             print(f" [Vue 명령 수신] 총 {len(waypoints)}개의 경유지")
             for i, wp in enumerate(waypoints):
@@ -123,7 +125,7 @@ class RobotController(Node):
             print("="*50 + "\n")
 
             self.send_waypoints(waypoints) # send_nav_goal -> send_waypoints 변경
-            
+
         except Exception as e:
             self.get_logger().error(f"명령 데이터 해석 실패: {e}")
 
@@ -138,11 +140,18 @@ class RobotController(Node):
             p.header.stamp = self.get_clock().now().to_msg()
             p.pose.pose.position.x = float(data['x'])
             p.pose.pose.position.y = float(data['y'])
-            p.pose.pose.orientation.w = 1.0 
-            p.pose.covariance = [0.1] * 36
+            p.pose.pose.orientation.z = -0.707
+            p.pose.pose.orientation.w = 0.707
             
+            # [개선] Rviz 표준 공분산 값 적용 (x:0.25, y:0.25, yaw:0.06)
+            cov = [0.0] * 36
+            cov[0] = 0.25   # x
+            cov[7] = 0.25   # y
+            cov[35] = 0.06  # yaw
+            p.pose.covariance = cov
+
             self.init_pose_pub.publish(p)
-            self.get_logger().info(f"초기 위치 수신: ({data['x']}, {data['y']})")
+            self.get_logger().info(f"초기 위치 전송 완료 (AMCL 초기화): ({data['x']}, {data['y']})")
         except Exception as e:
             self.get_logger().error(f"초기화 데이터 오류: {e}")
 
@@ -171,18 +180,18 @@ class RobotController(Node):
 
         self.get_logger().info(f"[DEBUG] Constructing Goal with {len(waypoints)} waypoints") # [DEBUG] 목표 생성 확인
         goal_msg = NavigateThroughPoses.Goal()
-        
+
         # waypoint_navigator.py와 동일하게 루프 내에서 시간 생성 (Nav2 요구사항일 수 있음)
         for wp in waypoints:
             pose = PoseStamped()
             pose.header.frame_id = 'map'
             pose.header.stamp = self.get_clock().now().to_msg()
-            
+
             pose.pose.position.x = float(wp['x'])
             pose.pose.position.y = float(wp['y'])
             pose.pose.orientation.z = float(wp['z'])
             pose.pose.orientation.w = float(wp['w'])
-            
+
             goal_msg.poses.append(pose)
 
         self.get_logger().info(f"{len(waypoints)}개의 지점 경유 시작")
@@ -218,7 +227,7 @@ class RobotController(Node):
 def main(args=None):
     rclpy.init(args=args)
     node = RobotController()
-    
+
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:
