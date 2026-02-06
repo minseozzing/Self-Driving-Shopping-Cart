@@ -6,14 +6,9 @@
 
         <v-card
           class="camera-frame rounded-xl elevation-3 d-flex align-center justify-center camera-frame-bg overflow-hidden"
-          style="width: 100%; height: 100%; max-height: 80vh;"
-        >
-          <img
-            v-if="isConnected"
-            :src="videoUrl"
-            alt="Robot Camera Feed"
-            style="width: 100%; height: 100%; object-fit: contain;"
-          />
+          style="width: 100%; height: 100%; max-height: 80vh;">
+          <img v-if="isConnected" :src="videoUrl" alt="Robot Camera Feed"
+            style="width: 100%; height: 100%; object-fit: contain;" />
 
           <div v-if="!isConnected" class="position-absolute text-white text-center">
             <v-icon size="64" class="mb-2">mdi-wifi-off</v-icon>
@@ -26,12 +21,7 @@
       <footer class="footer-section">
         <div class="footer-container">
 
-          <v-btn
-            class="footer-btn-follow"
-            variant="outlined"
-            :ripple="false"
-            @click="goToProductList"
-          >
+          <v-btn class="footer-btn-follow" variant="outlined" :ripple="false" @click="goToProductList">
             <div class="footer-btn-content">
               <div class="footer-icon-wrapper">
                 <v-img :src="iconToList" alt="List" class="footer-icon-follow"></v-img>
@@ -40,11 +30,7 @@
             </div>
           </v-btn>
 
-          <v-btn
-            class="footer-btn-list"
-            :ripple="false"
-            @pointerup.stop="togglePause"
-          >
+          <v-btn class="footer-btn-list" :ripple="false" @pointerup.stop="togglePause">
             <div class="footer-btn-content">
               <v-img :src="btnIconSrc" alt="pause/play icon" class="footer-icon-list"></v-img>
               <div class="footer-text-list">{{ pauseLabel }}</div>
@@ -76,7 +62,7 @@ const isPaused = ref(false);
 // 영상 스트리밍 URL
 // ==========================================
 const videoUrl = computed(() => {
-  return `http://${JETSON_IP}:${JETSON_VIDEO_PORT}/stream?topic=/image_raw&type=mjpeg&quality=50`;
+  return `http://${JETSON_IP}:${JETSON_VIDEO_PORT}/stream?topic=/yolo_result&type=mjpeg&quality=50`;
 });
 
 // ==========================================
@@ -88,7 +74,7 @@ onMounted(() => {
 
 const checkConnection = () => {
   let attempts = 0;
-  const interval = setInterval(() =>{
+  const interval = setInterval(() => {
     attempts++;
     if (rosManager.isConnected) {
       isConnected.value = true;
@@ -100,14 +86,14 @@ const checkConnection = () => {
       clearInterval(interval);
     }
   }, 500)
-}
+};
 
 // ==========================================
 // 4. 버튼 이벤트 핸들러
 // ==========================================
 const togglePause = () => {
   isPaused.value = !isPaused.value;
-  const command = isPaused.value ? 'STOP' : 'RESUME';
+  const command = isPaused.value ? 'STOP' : 'FOLLOW';
   rosManager.sendMode(command);
 };
 
@@ -122,13 +108,12 @@ const goToProductList = () => {
 </script>
 
 <style scoped>
-/* [중요] 키오스크용 터치 설정 */
 .kiosk-app {
   font-family: var(--kiosk-font);
-  user-select: none; /* 텍스트 선택 방지 */
-  touch-action: manipulation; /* 줌인 방지 및 터치 반응 최적화 */
-  -webkit-user-drag: none; /* 이미지 드래그 방지 */
-  overscroll-behavior: none; /* 스크롤 바운스 방지 */
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-user-drag: none;
+  overscroll-behavior: none;
 }
 
 .camera-frame {
@@ -150,11 +135,9 @@ const goToProductList = () => {
   padding: 2.67vh 1.56vw;
   width: 100%;
   flex-shrink: 0;
-
-  /* [중요] 레이어 강제 분리 및 최상단 배치 */
   position: relative;
   z-index: 9999;
-  transform: translateZ(0); /* GPU 가속 레이어 생성 */
+  transform: translateZ(0);
 }
 
 .footer-container {
@@ -168,21 +151,19 @@ const goToProductList = () => {
   width: 100%;
 }
 
-/* 상품 목록 보기 버튼 스타일 */
 .footer-btn-follow {
-  /* all: unset; 절대 금지 */
   align-items: center;
-  border: 1px solid #166534 !important;
-  border-radius: 16px !important;
+  border: 1px solid #166534;
+  border-radius: 16px;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
-  padding: 2.67vh 0px !important;
+  padding: 2.67vh 0px;
   min-height: 10.67vh;
   position: relative;
   width: 47.75vw;
   cursor: pointer;
-  text-transform: none !important;
+  text-transform: none;
 }
 
 .footer-btn-content {
@@ -200,8 +181,8 @@ const goToProductList = () => {
 }
 
 .footer-icon-follow {
-  height: 4vh !important;
-  width: 2.34vw !important;
+  height: 4vh;
+  width: 2.34vw;
   color: #14532d;
 }
 
@@ -212,26 +193,24 @@ const goToProductList = () => {
   line-height: 5.33vh;
 }
 
-/* 팔로잉 중단 버튼 스타일 */
 .footer-btn-list {
-  /* all: unset; 절대 금지 */
   align-items: center;
-  background-color: #166534 !important;
-  border-radius: 16px !important;
+  background-color: #166534;
+  border-radius: 16px;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
-  padding: 2.67vh 0px !important;
+  padding: 2.67vh 0px;
   min-height: 10.67vh;
   position: relative;
   width: 47.56vw;
   cursor: pointer;
-  text-transform: none !important;
+  text-transform: none;
 }
 
 .footer-icon-list {
-  height: 4vh !important;
-  width: 2.34vw !important;
+  height: 4vh;
+  width: 2.34vw;
   filter: brightness(0) invert(1);
 }
 

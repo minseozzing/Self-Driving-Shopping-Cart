@@ -580,3 +580,148 @@ Nav2(자율주행)가 좋긴 한데, 계속 켜두면 로봇이 너무 신중해
 5. YOLO 노드 켜기
 6. 팔로워 노드 켜기
 
+
+# TIL: ROS 2 자율주행 추종 로봇 개발 (Troubleshooting & Optimization)
+
+**날짜:** 2026년 1월 29일  
+**주제:** YOLO + LiDAR 기반 하이브리드 추종 로봇 제어 및 Nav2 최적화  
+**환경:** ROS 2 Humble, Ubuntu 22.04, Python 3.10
+
+---
+
+## 🚀 1. 주요 트러블 슈팅 (Troubleshooting)
+
+### ① Nav2 `controller_server` 크래시 해결
+- **현상:** `MapsToPose` 액션 서버가 실행되지 않고 `Waiting for service...` 무한 대기. `ros2 node list` 확인 시 `controller_server`가 보이지 않음.
+- **원인:** `nav2_params.yaml`에 정의된 `DWBLocalPlanner` 플러그인이 시스템에 설치되지 않아 노드가 시작 즉시 종료됨.
+- **해결:** DWB 컨트롤러 패키지 설치.
+  ```bash
+  sudo apt install ros-humble-nav2-dwb-controller
+
+# TIL (Today I Learned) - 2026.01.30
+
+## 📝 오늘 완료한 작업: 하이브리드 추종 로봇 최적화
+
+### 1. 제어 안정화 (Anti-Oscillation)
+- **PID 튜닝:** 주행 시 좌우 요동을 잡기 위해 `I(적분)` 항을 제거하여 오버슈트를 방지하고, `P` 계수를 낮춤 (`0.012`).
+- **입력 지연 개선:** `ANGLE_SMOOTHING_ALPHA`를 `0.6`으로 높여 조향 반응 속도를 개선, "뒷북" 제어로 인한 진동을 해결함.
+- **불감대 설정:** `6.0도` 이내의 미세 오차는 무시하여 잔진동을 제거함.
+
+### 2. 스마트 복구 모드 (Recovery & Search)
+- **하이브리드 추적:** YOLO(시각)를 놓쳐도 Lidar 클러스터링을 통해 `Blind Tracking`을 수행하도록 로직 강화.
+- **SLAM 기반 복구:** 대상을 완전히 놓치면 마지막 위치보다 1.0m 더 깊은 곳을 목표로 Nav2 경로를 생성하여 코너 주행(Peek around corner) 구현.
+- **탐색 및 랑데부:** 목적지 도착 후 20초간 저속 회전 탐색을 수행하고, 실패 시 제자리 대기(`WAITING`)하여 사용자와의 재회를 유도함.
+
+### 3. Nav2 및 주행 안전성 강화
+- **Planner Server 활성화:** `ComputePathToPose` 에러 해결을 위해 `my_nav2_params.yaml`에 `planner_server` 설정 추가.
+- **하이브리드 주행:** Nav2로 경로(`Path`)만 생성하고, 실제 주행은 `Potential Field` 회피 로직을 적용한 직접 제어 방식으로 구현하여 좁은 기둥 사이 충돌 방지.
+- **긴급 정지:** 전방 장애물 감지 거리를 `0.45m`로 확대하여 돌발 상황 대응력 강화.
+
+### 4. 시행착오 및 해결
+- **문제:** Nav2 주행 중 코너 안쪽 기둥에 부딪힘.
+- **원인:** `lookahead_dist`가 너무 길어 코너를 가로지르려 함.
+- **해결:** Lookahead 거리를 `0.4m`로 단축하여 생성된 곡선 경로에 밀착 주행하도록 수정.
+
+---
+**Next Step:** 수정된 맵(Keepout Zone 적용) 테스트 및 기둥 밀집 지역 실전 주행 확인.
+
+
+# TIL (Today I Learned) - 2026.02.02
+
+## 1. 작업 범위 (Scope)
+- **Software**: ROS2 Humble, Gazebo Simulator, SLAM Toolbox, Navigation2 (Nav2), RViz2
+- **Hardware**: NVIDIA Jetson Orin Nano, JGA25-371 DC Motor (w/ Encoder), Waveshare Motor Driver HAT
+- **Task**: 가제보 시뮬레이션 맵핑(Mapping) 성공 및 실물 모터 엔코더 배선 점검
+
+## 2. 한 일 (Work Done)
+
+### 🛠️ ROS2 시뮬레이션 & 맵핑 트러블슈팅
+- **RViz 'No map received' 에러 해결**
+  - 원인: `robot_state_publisher` 노드가 실행되지 않아 TF(로봇 관절 좌표) 정보가 없었음.
+  - 해결: `robot_state_publisher`를 실행하고, RViz의 Map QoS 설정을 `Transient Local`로 변경.
+- **Time Sync(시간 동기화) 에러 해결**
+  - 원인: 시뮬레이터는 가상 시간을 쓰는데, 노드들이 현실 시간을 써서 타임스탬프 불일치 발생.
+  - 해결: 모든 실행 명령어(SLAM, State Publisher 등)에 `use_sim_time:=True` 옵션 추가.
+- **맵 저장 및 Nav2 경로 에러 수정**
+  - `map_saver_cli`를 이용해 `.pgm`(이미지), `.yaml`(설정) 파일 저장 성공.
+  - Nav2 실행 시 `.yaml` 파일만 있고 `.pgm` 파일이 없어 발생한 로딩 에러 해결 (파일 경로 통일).
+
+### 🔌 하드웨어(Jetson & Motor) 배선 디버깅
+- **엔코더 전원 연결 및 쇼트(Short) 진단**
+  - 왼쪽 모터 엔코더는 정상 작동(3.3V) 확인.
+  - 오른쪽 모터 엔코더 연결 시 전체 전압이 0V로 떨어지는 현상 발견.
+  - **진단 결과**: 오른쪽 모터의 VCC(3.3V)와 GND 라인이 내부적으로 합선(Short)된 상태임을 확인. (Jetson 보드 보호를 위해 연결 해제)
+
+## 3. 배운 점 (Lessons Learned)
+
+### 🤖 ROS2
+- **`robot_state_publisher`의 중요성**: 단순히 로봇 모델(Spawn)만 불러오는 것으로는 부족하며, 로봇의 TF를 송출해주는 State Publisher가 켜져 있어야 SLAM과 내비게이션이 작동한다.
+- **Simulation Time**: 가제보 환경에서는 무조건 `use_sim_time:=True`를 습관화해야 한다.
+- **Nav2 Map Server**: 맵을 불러올 때는 `.yaml` 파일 안에 적힌 이미지 경로(`.pgm`)에 실제 파일이 존재해야 한다. (같은 폴더에 두는 것이 정신 건강에 이롭다.)
+
+### ⚡ 하드웨어 & 전자회로
+- **쇼트(Short) vs 단선(Open)의 차이**
+  - **쇼트**: (+)와 (-)가 직접 닿아 전류가 폭주하고 전압이 0이 되는 위험한 상태.
+  - **단선**: 선이 끊어져 전기가 안 통하는 상태.
+- **Jetson GPIO 주의사항**: Jetson의 GPIO는 **3.3V Tolerance**이므로, 5V를 인가하면 보드가 손상될 수 있다. 엔코더 전원은 반드시 3.3V 핀(Pin 1, 17)을 사용해야 한다.
+- **공통 접지(Common Ground)**: 서로 다른 전원(모터용 12V, 제어용 3.3V)을 쓰더라도 통신을 위해 GND는 하나로 묶어야 한다.
+
+
+# 2026-02-03 TIL: ROS2 시뮬레이션 트러블슈팅 및 환경 설정
+
+## 1. ROS2 & Gazebo Simulation
+
+### 🛑 Launch File 실행 순서 동기화 (Sync Issue)
+**문제:** Launch 파일에서 Gazebo 실행, 로봇 Spawn, Nav2 실행이 비동기적으로 동시에 시작되어, TF 트리가 완성되기 전에 Nav2가 켜지는 바람에 초기화 에러 발생.
+**해결:** `RegisterEventHandler`와 `OnProcessExit`를 사용하여 실행 순서를 강제함.
+- Gazebo 실행 & 로봇 Spawn 시작
+- **Spawn 프로세스가 종료(성공)되면** → Nav2 & RViz 실행
+- `TimerAction`을 추가하여 TF 안정화 시간(3~5초) 확보 후 Nav2 실행
+
+### 📍 Nav2 초기 위치 자동 설정 (AMCL)
+**문제:** Gazebo에서는 로봇을 `(-5.0, 5.0)`에 소환했으나, Nav2(AMCL)는 `(0, 0)`으로 인식하여 RViz에서 매번 `2D Pose Estimate`를 수동으로 찍어야 함.
+**해결:** `bringup_launch.py` 호출 시 `initial_pose` 파라미터 전달.
+
+
+# 2026-02-04 TIL: ROS2 Nav2 파라미터 튜닝 및 실전 테스트
+
+## 1. 🎯 Nav2 파라미터 튜닝 (Costmap & DWA)
+
+### 1.1 로컬 Costmap (Local Costmap) - 좁은 길 통과
+**목표:** 좁은 통로(문, 복도)를 로봇이 부드럽게 통과하도록 설정.
+
+* **`inflation_radius`**: `0.50` (기존 0.30 → 0.50으로 확장)
+    * **의미:** 로봇 주변 50cm까지를 '위험 구역'으로 인식.
+    * **효과:** 로봇이 벽에 더 바짝 붙어서 지나가도, 50cm 이내의 작은 장애물은 '통과 가능'으로 판단하여 경로를 유지함.
+* **`cost_scaling_factor`**: `40.0` (기존 25.0 → 40.0으로 상향)
+    * **의미:** 장애물 회피 강도.
+    * **효과:** 같은 거리의 장애물이라도 더 강하게 밀어내어, 로봇이 장애물을 피해 더 넓은 공간으로 우회하도록 유도.
+
+### 1.2 글로벌 Costmap (Global Costmap) - 전역 경로 계획
+**목표:** 전체 맵 상에서 최적의 경로를 찾되, 너무 꼬불꼬불하지 않게 설정.
+
+* **`inflation_radius`**: `0.10` (기존 0.30 → 0.10으로 축소)
+    * **의미:** 전역 맵에서는 좁은 길을 피하는 것이 좋음. 10cm 정도의 여유만 두고 경로를 그림.
+* **`cost_scaling_factor`**: `70.0` (기존 20.0 → 70.0으로 대폭 상향)
+    * **의미:** 전역 경로 탐색 시 장애물을 **매우 강하게** 회피.
+    * **효과:** 좁은 통로를 억지로 지나가려 하지 않고, 막혔다면 즉시 우회하여 먼 길이라도 돌아가는 경로를 선택함. (좁은 길에서 멈추는 현상 방지)
+
+## 2. 🛠️ 실전 테스트 결과
+
+### 1. 좁은 통로(문) 통과 테스트
+* **결과:** **성공!** 🚪
+* **상황:** 좁은 문을 통과할 때, 기존에는 벽에 닿으면 멈추거나 덜덜 떨었으나, 튜닝 후에는 50cm의 여유를 두고 부드럽게 통과함.
+
+### 2. 장애물 회피 테스트
+* **결과:** **성공!** 🔄
+* **상황:** 좁은 복도에서 장애물을 만나자, 좁은 길로 진입하려다 멈추는 대신 즉시 우회하여 넓은 공간으로 돌아가는 경로를 선택함.
+
+### 3. ⚠️ 여전히 남은 문제 (Remaining Issue)
+* **문제:** 로봇이 **'문지방'**을 장애물로 인식하여 통과하지 못함.
+* **원인:**
+    * **Costmap:** 문지방을 '장애물(Obstacle)'로 인식.
+    * **Inflation:** 문지방 주변을 '위험 구역'으로 인식.
+    * **DWA:** 좁은 통로(문)를 '통과 불가능'으로 판단.
+* **해결 방안:**
+    * **Map Editing:** `map_server`가 인식하는 맵(PGM)에서 문지방 영역을 **흰색(비장애물)**으로 칠해야 함.
+    * **Costmap Tuning:** `inflation_radius`를 더 늘리거나, `cost_scaling_factor`를 낮추는 방법도 있으나, 맵 수정이 근본적인 해결책.

@@ -7,6 +7,9 @@ class RosManager {
     this.isConnected = false;
     this.destinationTopic = null;
     this.modeTopic = null;
+    this.poseTopic = null;
+    this.poseCallback = null;
+    this.statusListeners = []; // 여러 리스너를 저장할 배열
 
     // 싱글톤 인스턴스 초기화
     this.connect();
@@ -69,18 +72,40 @@ class RosManager {
       name: '/robot/status',
       messageType: 'std_msgs/String'
     });
-    
+
     // 메시지 수신 시 콜백 실행
     this.statusTopic.subscribe((message) => {
-      if (this.statusCallback) {
-        this.statusCallback(message.data);
+      console.log(`[ROS Status] Received: ${message.data}`);
+      this.statusListeners.forEach(callback => callback(message.data));
+    });
+
+    // [NEW] 현재 위치 수신용 토픽
+    this.poseTopic = new ROSLIB.Topic({
+      ros: this.ros,
+      name: '/robot/current_pose',
+      messageType: 'std_msgs/String'
+    });
+
+    this.poseTopic.subscribe((message) => {
+      if (this.poseCallback) {
+        try {
+          const data = JSON.parse(message.data);
+          this.poseCallback(data);
+        } catch (e) {
+          console.error('Failed to parse pose:', e);
+        }
       }
     });
   }
 
   // 상태 변경 감지 콜백 등록
   onStatus(callback) {
-    this.statusCallback = callback;
+    this.statusListeners.push(callback);
+  }
+
+  // [NEW] 위치 업데이트 콜백 등록
+  onPoseUpdate(callback) {
+    this.poseCallback = callback;
   }
 
   // 목적지 전송 함수

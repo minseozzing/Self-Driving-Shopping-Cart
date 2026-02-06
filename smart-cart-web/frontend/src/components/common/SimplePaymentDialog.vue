@@ -1,10 +1,6 @@
 <template>
-  <v-dialog 
-    :model-value="modelValue" 
-    @update:model-value="$emit('update:modelValue', $event)"
-    max-width="500" 
-    persistent
-  >
+  <v-dialog :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" max-width="500"
+    persistent>
     <v-card class="pa-6 text-center mono-dialog" style="border-radius: 24px;">
       <v-card-title class="text-h5 font-weight-bold">결제 확인</v-card-title>
       <v-card-text class="text-body-1 py-4">
@@ -18,22 +14,11 @@
         </div>
       </v-card-text>
       <v-card-actions class="justify-center gap-4">
-        <v-btn 
-          variant="text" 
-          color="grey-darken-1" 
-          @click="$emit('cancel')" 
-          class="px-6" 
-          style="font-size: 1.2rem;"
-        >
+        <v-btn variant="text" color="grey-darken-1" @click="$emit('cancel')" class="px-6" style="font-size: 1.2rem;">
           취소
         </v-btn>
-        <v-btn 
-          variant="flat" 
-          color="#166534" 
-          @click="$emit('confirm')" 
-          class="px-8 mono-confirm-btn" 
-          style="font-size: 1.2rem; height: 50px;"
-        >
+        <v-btn variant="flat" color="#166534" @click="$emit('confirm')" class="px-8 mono-confirm-btn"
+          style="font-size: 1.2rem; height: 50px;">
           결제하기
         </v-btn>
       </v-card-actions>
@@ -59,10 +44,9 @@ const formatPrice = (price) => price.toLocaleString();
 </script>
 
 <style scoped>
-/* Dialog Styles */
 .mono-dialog {
-  background-color: #ffffff !important;
-  color: #166534 !important;
+  background-color: #ffffff;
+  color: #166534;
   border: 1px solid #e5e7eb;
   box-shadow: 0px 18px 40px -20px rgba(0, 0, 0, 0.35);
 }
@@ -82,9 +66,9 @@ const formatPrice = (price) => price.toLocaleString();
 }
 
 .mono-confirm-btn {
-  color: #ffffff !important;
-  background-color: #166534 !important;
-  border-radius: 12px !important;
+  color: #ffffff;
+  background-color: #166534;
+  border-radius: 12px;
 }
 
 .gap-4 {

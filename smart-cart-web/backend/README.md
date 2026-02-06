@@ -133,9 +133,9 @@ EXIT;             -- 나가기
 
 ```bash
 # 비밀번호 입력 불필요 (자동 로그인)
-mysql < /home/ubuntu/server-app/smart-cart-web/backend/smartcartDB/0.1/Smart_Cart_DB.sql
-mysql < /home/ubuntu/server-app/smart-cart-web/backend/smartcartDB/0.1/Smart_Cart_DataSample.sql
-
+mysql < /home/ubuntu/server-app/smart-cart-web/backend/smartcartDB/0.2/Smart_Cart_DB.sql
+mysql < /home/ubuntu/server-app/smart-cart-web/backend/smartcartDB/0.2/Smart_Cart_DataSample.sql
+mysql < /home/ubuntu/server-app/smart-cart-web/backend/smartcartDB/0.2/Smart_Cart_Graph_DataSample.sql
 ```
 
 > **주의:** SQL 파일 내부에 `USE SMART_CART;`가 포함되어 있어 자동으로 해당 DB에 적용됩니다.
@@ -181,7 +181,7 @@ pip install -r requirements.txt
 **옵션 1: 터미널 켜놓은 상태로 실행 (로그 바로 확인)**
 
 ```bash
-python run.py
+python3 run.py
 # 끄려면 Ctrl + C
 
 ```
@@ -190,13 +190,13 @@ python run.py
 
 ```bash
 # 1. 기존에 돌고 있는 서버 죽이기
-pkill -f 'python run.py'
+pkill -f 'python3 run.py'
 
 # 2. 백그라운드 실행 (로그는 flask.log에 저장)
-nohup python run.py > flask.log 2>&1 &
+nohup python3 run.py > flask.log 2>&1 &
 
 # 3. 잘 실행됐는지 확인
-ps -ef | grep python
+ps -ef | grep python3
 
 ```
 
@@ -229,7 +229,7 @@ tail -f -n 50 flask.log
 | **SSH 접속** | `ssh -i "I14D201T.pem" ubuntu@i14d201.p.ssafy.io` |
 | **폴더 이동** | `cd /home/ubuntu/server-app/smart-cart-web/backend` |
 | **가상환경 켜기** | `source venv/bin/activate` |
-| **서버 켜기(배경)** | `nohup python run.py > flask.log 2>&1 &` |
-| **서버 끄기** | `pkill -f 'python run.py'` |
+| **서버 켜기(배경)** | `nohup python3 run.py > flask.log 2>&1 &` |
+| **서버 끄기** | `pkill -f 'python3 run.py'` |
 | **DB 접속** | `mysql` (설정 완료 시 비번 불필요) |
 | **로그 보기** | `tail -f flask.log` |

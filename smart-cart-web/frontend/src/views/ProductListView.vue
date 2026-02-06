@@ -13,8 +13,8 @@
           <v-text-field ref="searchInput" v-model="searchQuery" placeholder="상품 이름을 입력하세요" variant="solo"
             bg-color="#ffffff" flat hide-details rounded="xl" class="search-input" prepend-inner-icon="mdi-magnify"
             @focus="showSearchKeyboard = true" @keyup.enter="searchProducts"></v-text-field>
-          <v-btn color="#166534" class="ml-3 text-white font-weight-bold rounded-xl search-btn"
-            elevation="0" @click="searchProducts">
+          <v-btn color="#166534" class="ml-3 text-white font-weight-bold rounded-xl search-btn" elevation="0"
+            @click="searchProducts">
             검색
           </v-btn>
         </div>
@@ -85,8 +85,9 @@
             <div style="font-size: 2.2vh;">AI 추천 중...</div>
           </div>
 
-          <v-card v-else-if="cartStore.recommendedProduct" class="rounded-xl border elevation-0 d-flex flex-column recommended-card"
-            style="border-color: #E5E7EB !important; height: auto; max-height: 48vh;">
+          <v-card v-else-if="cartStore.recommendedProduct"
+            class="rounded-xl border elevation-0 d-flex flex-column recommended-card"
+            style="border-color: #E5E7EB; height: auto; max-height: 48vh;">
             <v-img v-if="getImageUrl(cartStore.recommendedProduct)" :src="getImageUrl(cartStore.recommendedProduct)"
               height="20vh" contain class="bg-white rounded-t-xl recommended-image" transition="fade-transition">
             </v-img>
@@ -100,7 +101,8 @@
                 </div>
               </div>
               <v-btn block color="#166534" class="text-white font-weight-bold rounded-lg"
-                style="height: 6.5vh; font-size: 2.2vh;" elevation="0" @click="moveRobotToProduct(cartStore.recommendedProduct)">
+                style="height: 6.5vh; font-size: 2.2vh;" elevation="0"
+                @click="moveRobotToProduct(cartStore.recommendedProduct)">
                 담으러 가기
               </v-btn>
             </div>
@@ -136,6 +138,7 @@
 import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCartStore } from '@/store/cart';
+import { useNavigationStore } from '@/store/navigation'; // [추가]
 import { getCategories } from '@/api/productApi';
 import VirtualKeyboard from '@/components/common/VirtualKeyboard.vue';
 import iconToFollow from '@/assets/ToFollow.png';
@@ -146,6 +149,7 @@ import { applyVirtualKeyboardInput } from '@/utils/keyboardInput';
 
 const router = useRouter();
 const cartStore = useCartStore();
+const navStore = useNavigationStore(); // [추가]
 
 const searchQuery = ref('');
 const selectedCategory = ref(0);
@@ -192,20 +196,37 @@ const searchProducts = () => {
   showSearchKeyboard.value = false;
 };
 
-const moveRobotToProduct = (product) => {
-  const locationData = {
-    tag: 'PRODUCT',
-    pos_x: product.location?.pos_x || 0,
-    pos_y: product.location?.pos_y || 0,
-    location_code: product.location?.location_code || ''
-  };
-  rosManager.sendDestination(locationData);
+const moveRobotToProduct = async (product) => {
+  // Nav2 웨이포인트 경로 전송 로직
+  if (!navStore.mapLoaded) {
+    await navStore.initMap();
+  }
+
+  const targetCode = product.location?.location_code;
+  if (!targetCode) {
+    console.error("상품 위치 정보가 없습니다.");
+    return;
+  }
+
+  // 현재 위치 -> 목표 위치 경로 계산
+  const payload = navStore.getNavigationPayload(navStore.currentLocationCode, targetCode);
+
+  if (payload) {
+    console.log(`Sending Navigation Payload: ${navStore.currentLocationCode} -> ${targetCode}`);
+    rosManager.sendDestination(payload);
+
+    // 논리적 현재 위치 업데이트
+    navStore.setCurrentLocation(targetCode);
+  } else {
+    console.error("경로를 찾을 수 없습니다.");
+  }
+
   router.push({
     name: 'guide',
     query: {
       from: 'products',
       name: product.product_name,
-      code: product.location?.location_code || '',
+      code: targetCode,
       x: product.location?.pos_x || 0,
       y: product.location?.pos_y || 0
     }
@@ -230,7 +251,6 @@ onMounted(() => {
 
 
 <style scoped>
-/* 1. 헤더 영역 스타일 */
 .product-header {
   justify-content: space-between;
   gap: 1.56vw;
@@ -244,7 +264,7 @@ onMounted(() => {
   letter-spacing: -1px;
   color: var(--kiosk-green-800);
   line-height: 1;
-  text-shadow: 0 1px 0 rgba(0,0,0,0.03);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
 }
 
 
@@ -259,9 +279,9 @@ onMounted(() => {
 }
 
 .search-btn {
-  height: 6.5vh !important;
-  width: 8vw !important;
-  font-size: 2.2vh !important;
+  height: 6.5vh;
+  width: 8vw;
+  font-size: 2.2vh;
 }
 
 .cart-section {
@@ -280,36 +300,40 @@ onMounted(() => {
   color: var(--kiosk-green-800);
 }
 
-/* 2. 공통 및 본문 스타일 */
 .kiosk-app {
   font-family: var(--kiosk-font);
   user-select: none;
 }
 
 :deep(.v-text-field .v-field__input) {
-  font-size: 2.4vh !important;
-  min-height: 6.5vh !important;
+  font-size: 2.4vh;
+  min-height: 6.5vh;
   display: flex;
   align-items: center;
 }
 
 :deep(.search-input .v-field) {
   border: 2px solid var(--kiosk-green-700);
-  background-color: #ffffff !important;
+  background-color: #ffffff;
 }
 
-.hide-scrollbar::-webkit-scrollbar { display: none; }
-.hide-scrollbar { scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
 
 .category-active {
-  background-color: var(--kiosk-green-800) !important;
-  color: #ffffff !important;
-}
-.category-inactive {
-  color: var(--kiosk-muted) !important;
+  background-color: var(--kiosk-green-800);
+  color: #ffffff;
 }
 
-/* 3. 푸터 스타일 */
+.category-inactive {
+  color: var(--kiosk-muted);
+}
+
 .footer-section {
   align-items: flex-start;
   background-color: #ffffff;
@@ -336,33 +360,33 @@ onMounted(() => {
 .footer-btn-follow {
   all: unset;
   align-items: center;
-  border: 1px solid #166534 !important;
-  border-radius: 16px !important;
+  border: 1px solid #166534;
+  border-radius: 16px;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
-  padding: 2.67vh 0px !important;
+  padding: 2.67vh 0px;
   min-height: 10.67vh;
   position: relative;
   width: 47.75vw;
   cursor: pointer;
-  text-transform: none !important;
+  text-transform: none;
 }
 
 .footer-btn-list {
   all: unset;
   align-items: center;
-  background-color: #166534 !important;
-  border-radius: 16px !important;
+  background-color: #166534;
+  border-radius: 16px;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
-  padding: 2.67vh 0px !important;
+  padding: 2.67vh 0px;
   min-height: 10.67vh;
   position: relative;
   width: 47.56vw;
   cursor: pointer;
-  text-transform: none !important;
+  text-transform: none;
 }
 
 .footer-btn-content {
@@ -372,8 +396,8 @@ onMounted(() => {
 }
 
 .footer-icon-follow {
-  height: 4vh !important;
-  width: 2.34vw !important;
+  height: 4vh;
+  width: 2.34vw;
 }
 
 .footer-text-follow {
@@ -384,8 +408,8 @@ onMounted(() => {
 }
 
 .footer-icon-list {
-  height: 4vh !important;
-  width: 2.34vw !important;
+  height: 4vh;
+  width: 2.34vw;
   filter: brightness(0) invert(1);
 }
 

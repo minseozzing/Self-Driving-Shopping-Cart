@@ -31,13 +31,8 @@
             <!-- 쿠폰 리스트 -->
             <div class="coupon-scroll-wrapper">
               <div v-if="coupons.length > 0" class="coupon-grid">
-                <div
-                  v-for="coupon in coupons"
-                  :key="coupon.coupon_id"
-                  class="coupon-item"
-                  :class="{ selected: isSelected(coupon) }"
-                  @click="selectCoupon(coupon)"
-                >
+                <div v-for="coupon in coupons" :key="coupon.coupon_id" class="coupon-item"
+                  :class="{ selected: isSelected(coupon) }" @click="selectCoupon(coupon)">
                   <div class="coupon-radio">
                     <div class="radio-circle" :class="{ selected: isSelected(coupon) }"></div>
                   </div>
@@ -66,12 +61,13 @@
               <div class="payment-description">할부 및 일시불 결제</div>
             </div>
 
-            <div class="payment-button" :class="{ active: paymentMethod === 'mobile' }" @click="paymentMethod = 'mobile'">
+            <div class="payment-button" :class="{ active: paymentMethod === 'mobile' }"
+              @click="paymentMethod = 'mobile'">
               <div class="payment-icon-wrapper">
-                <v-img :src="iconMobile" alt="Mobile Pay" class="payment-icon"></v-img>
+                <v-img :src="iconMobile" alt="Easy Pay" class="payment-icon"></v-img>
               </div>
-              <div class="payment-name">모바일 페이</div>
-              <div class="payment-description">카카오페이 / 네이버페이</div>
+              <div class="payment-name">간편결제</div>
+              <div class="payment-description">카카오페이 / 토스페이</div>
             </div>
 
             <div class="payment-button" :class="{ active: paymentMethod === 'point' }" @click="paymentMethod = 'point'">
@@ -82,6 +78,7 @@
               <div class="payment-description">멤버십 포인트 사용</div>
             </div>
           </div>
+
         </div>
       </main>
 
@@ -131,23 +128,56 @@
             </div>
           </v-card-text>
           <v-card-actions class="justify-center gap-4">
-            <v-btn variant="text" color="grey-darken-1" @click="cancelPayment" class="px-6" style="font-size: 1.2rem;">취소</v-btn>
-            <v-btn variant="flat" color="#166534" @click="processPayment" class="px-8 mono-confirm-btn" style="font-size: 1.2rem; height: 50px;">결제하기</v-btn>
+            <v-btn variant="text" color="grey-darken-1" @click="cancelPayment" class="px-6"
+              style="font-size: 1.2rem;">취소</v-btn>
+            <v-btn variant="flat" color="#166534" @click="processPayment" class="px-8 mono-confirm-btn"
+              style="font-size: 1.2rem; height: 50px;">결제하기</v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>
+
+      <!-- 간편결제 모달 (Payment Widget) -->
+      <v-dialog v-model="widgetDialog" max-width="550" max-height="600" persistent>
+        <v-card class="widget-modal-card">
+          <v-card-title class="widget-modal-header">
+            <span>간편결제</span>
+            <v-btn icon="mdi-close" variant="text" size="small" @click="closeWidgetDialog"></v-btn>
+          </v-card-title>
+
+          <v-card-text class="widget-modal-content">
+            <!-- 위젯이 렌더링될 영역 -->
+            <div id="payment-widget" class="widget-container"></div>
+          </v-card-text>
+
+          <v-card-actions class="widget-modal-actions">
+            <v-btn variant="outlined" color="grey" @click="closeWidgetDialog" class="flex-1">취소</v-btn>
+            <v-btn variant="flat" color="#166534" @click="handleWidgetPayment" :loading="isLoading"
+              class="flex-1">결제하기</v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+
+      <!-- Toast Message -->
+      <v-snackbar v-model="snackbar.show" location="top" :timeout="3000" flat class="kiosk-toast"
+        :style="snackbar.color === 'error' ? '--toast-accent: #ff5252' : '--toast-accent: #4caf50'">
+        <div class="toast-content">
+          <v-icon :icon="snackbar.color === 'error' ? 'mdi-alert-circle-outline' : 'mdi-check-circle-outline'"
+            class="mr-2" size="small"></v-icon>
+          {{ snackbar.text }}
+        </div>
+      </v-snackbar>
 
     </div>
   </v-app>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, onMounted, reactive, watch } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import { useCartStore } from '@/store/cart';
 import { useUserStore } from '@/store/user';
 import { getUserCoupons } from '@/api/couponApi';
-import SimplePaymentDialog from '@/components/common/SimplePaymentDialog.vue';
+import { useTossPayment } from '@/composables/useTossPayment';
 
 // Icon Imports
 import iconCart from '@/assets/Cart.png';
@@ -159,13 +189,18 @@ import iconArrowBack from '@/assets/arrow_back.png';
 import iconFinish from '@/assets/finish.png';
 
 const router = useRouter();
+const route = useRoute();
 const cartStore = useCartStore();
 const userStore = useUserStore();
+const { isLoading, requestTossPayment, initWidget, requestWidgetPayment, updateAmount } = useTossPayment();
 
 // State
 const paymentMethod = ref('card');
 const coupons = ref([]);
-const confirmDialog = ref(false); // 결제 확인 다이얼로그 상태
+const confirmDialog = ref(false);
+const widgetDialog = ref(false);  // 간편결제 모달
+const widgetInitialized = ref(false);  // 위젯 초기화 상태
+const snackbar = reactive({ show: false, text: '', color: 'success' });
 
 // Methods
 const formatPrice = (price) => price.toLocaleString();
@@ -178,29 +213,26 @@ const formatDate = (dateStr) => {
 
 const fetchCoupons = async () => {
   const userId = userStore.userInfo?.user_id;
-
-  if (!userId) {
-    coupons.value = [];
-    return;
-  }
+  if (!userId) return;
 
   try {
     const data = await getUserCoupons(userId);
-    // 사용하지 않은 쿠폰만 필터링
     coupons.value = (data.coupons || []).filter(c => !c.is_used);
   } catch (error) {
     console.error('Failed to fetch coupons:', error);
-    coupons.value = [];
   }
 };
 
 const selectCoupon = (coupon) => {
   if (isSelected(coupon)) {
-    // 이미 선택된 쿠폰을 다시 누르면 선택 해제
     cartStore.clearCoupon();
   } else {
-    // 다른 쿠폰을 누르면 해당 쿠폰 적용 (중복 선택 불가, 자동 교체)
     cartStore.applyCoupon(coupon);
+  }
+
+  // 위젯이 초기화되어 있으면 금액 업데이트
+  if (widgetInitialized.value) {
+    updateAmount(cartStore.finalPrice);
   }
 };
 
@@ -208,40 +240,120 @@ const isSelected = (coupon) => {
   return cartStore.selectedCoupon && cartStore.selectedCoupon.coupon_id === coupon.coupon_id;
 };
 
-const goBack = () => {
-  router.go(-1);
-};
+const goBack = () => router.go(-1);
+const finishShopping = () => confirmDialog.value = true;
+const cancelPayment = () => confirmDialog.value = false;
+const goToCart = () => router.push('/cart');
 
-// 다이얼로그 오픈
-const finishShopping = () => {
-  confirmDialog.value = true;
-};
+const handleSuccess = () => {
+  snackbar.text = '결제가 성공적으로 완료되었습니다!';
+  snackbar.color = 'success';
+  snackbar.show = true;
 
-// 결제 진행 및 장바구니 비우기
-const processPayment = () => {
-  // 1. 장바구니 비우기
   cartStore.clearCart();
-  // 2. 다이얼로그 닫기
+
+  setTimeout(() => {
+    router.push('/finish');
+  }, 1500);
+};
+
+const handleFail = (msg) => {
+  snackbar.text = `결제 실패: ${msg}`;
+  snackbar.color = 'error';
+  snackbar.show = true;
+};
+
+// 간편결제 모달 열기
+const openWidgetDialog = async () => {
+  widgetDialog.value = true;
+
+  // 위젯 초기화 (한 번만)
+  if (!widgetInitialized.value) {
+    try {
+      await initWidget('#payment-widget', cartStore.finalPrice);
+      widgetInitialized.value = true;
+    } catch (error) {
+      console.error('위젯 초기화 실패:', error);
+      handleFail('간편결제를 불러오는 중 오류가 발생했습니다.');
+      widgetDialog.value = false;
+    }
+  } else {
+    // 이미 초기화되어 있으면 금액만 업데이트
+    updateAmount(cartStore.finalPrice);
+  }
+};
+
+// 간편결제 모달 닫기
+const closeWidgetDialog = () => {
+  widgetDialog.value = false;
+};
+
+// 위젯으로 결제 요청
+const handleWidgetPayment = async () => {
+  try {
+    await requestWidgetPayment({
+      amount: cartStore.finalPrice,
+      orderName: '카터가든 상품 결제'
+    });
+  } catch (error) {
+    console.error('결제 처리 에러:', error);
+
+    if (error.message && error.message.includes('취소')) {
+      snackbar.text = '결제가 취소되었습니다.';
+      snackbar.color = 'error';
+      snackbar.show = true;
+    } else {
+      handleFail(error.message || '결제 요청 중 오류가 발생했습니다.');
+    }
+  }
+};
+
+// 결제 프로세스
+const processPayment = async () => {
   confirmDialog.value = false;
-  // 3. 완료 페이지로 이동
-  router.push('/finish');
+
+  try {
+    // 1. 포인트 결제인 경우
+    if (paymentMethod.value === 'point') {
+      handleSuccess();
+      return;
+    }
+
+    // 2. 간편결제 - 모달 열기
+    if (paymentMethod.value === 'mobile') {
+      openWidgetDialog();
+      return;
+    }
+
+    // 3. 신용카드 결제
+    if (paymentMethod.value === 'card') {
+      await requestTossPayment({
+        paymentMethod: paymentMethod.value,
+        mobilePayMethod: null,
+        amount: cartStore.finalPrice,
+        orderName: '카터가든 상품 결제'
+      });
+    }
+
+  } catch (error) {
+    handleFail('결제 시스템을 불러오는 중 오류가 발생했습니다.');
+  }
 };
 
-const cancelPayment = () => {
-  confirmDialog.value = false;
-};
-
-const goToCart = () => {
-  router.push('/cart');
-};
-
+// URL 쿼리 파라미터 확인
 onMounted(() => {
   fetchCoupons();
+
+  const { code, message } = route.query;
+
+  if (code) {
+    handleFail(message);
+    router.replace({ query: null });
+  }
 });
 </script>
 
 <style scoped>
-/* Reset & Base */
 * {
   box-sizing: border-box;
 }
@@ -251,22 +363,19 @@ onMounted(() => {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(0deg, #f9fafb 0%, #f9fafb 100%);
+  background: #f9fafb;
   font-family: var(--kiosk-font);
   overflow: hidden;
-  margin: 0 auto;
   border: 1px solid #ddd;
 }
 
-/* Header */
 .header-section {
   background-color: #ffffff;
-  height: 10.67vh; /* CartView와 동일하게 맞춤 */
+  height: 10.67vh;
   padding: 0 1.56vw;
   display: flex;
   align-items: center;
   border-bottom: 1px solid #e5e7eb;
-  flex-shrink: 0;
 }
 
 .header-container {
@@ -277,11 +386,9 @@ onMounted(() => {
 }
 
 .store-name {
-  font-family: 'Cafe24 Ssurround', 'Black Han Sans', var(--kiosk-font), sans-serif;
   font-size: 2.1vw;
   font-weight: 700;
   color: #166534;
-  letter-spacing: -0.04em;
 }
 
 .header-actions {
@@ -298,23 +405,21 @@ onMounted(() => {
 }
 
 .cart-icon-img {
-  width: 3.52vw !important;
-  height: 7.33vh !important;
+  width: 3.52vw;
+  height: 7.33vh;
 }
 
-/* Main Section */
 .main-section {
   flex: 1;
   padding: 2.0vh 1.56vw;
   overflow-y: auto;
 }
 
-/* Coupon Section */
 .coupon-section {
   background-color: #ffffff;
-  padding: 2.7vh 2.34vw; /* 2.9vh -> 2.7vh */
+  padding: 2.7vh 2.34vw;
   border-radius: 1.17vw;
-  margin-bottom: 2.2vh; /* 2.4vh -> 2.2vh */
+  margin-bottom: 2.2vh;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
@@ -323,48 +428,40 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 2vh;
-  width: 100%;
 }
 
 .section-title {
   display: flex;
   align-items: center;
   gap: 0.78vw;
-  flex-shrink: 0;
 }
 
 .title-icon {
-  width: 2.34vw !important;
-  height: 3vh !important;
-  flex-shrink: 0;
+  width: 2.34vw;
+  height: 3vh;
 }
 
 .title-text {
   font-size: 1.8vw;
   font-weight: 700;
   color: #14532d;
-  line-height: 3.5vh;
-  white-space: nowrap;
 }
 
 .section-description {
   font-size: 1.3vw;
-  font-weight: 300;
   color: #64748b;
-  line-height: 2.5vh;
-  padding-left: 0;
 }
 
 .coupon-scroll-wrapper {
-  max-height: 40vh; /* 240px/600px */
+  max-height: 40vh;
   overflow-y: auto;
-  padding-right: 0.39vw; /* 4px/1024px */
+  padding-right: 0.39vw;
 }
 
 .coupon-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.2vw; /* 1.4vw -> 1.2vw */
+  gap: 1.2vw;
 }
 
 .coupon-item {
@@ -378,10 +475,6 @@ onMounted(() => {
   background-color: #ffffff;
 }
 
-.coupon-item:hover {
-  background-color: #f9fafb;
-}
-
 .coupon-item.selected {
   border-color: #166534;
   background-color: #ecfdf3;
@@ -389,16 +482,14 @@ onMounted(() => {
 
 .coupon-radio {
   margin-right: 1.17vw;
-  flex-shrink: 0;
 }
 
 .radio-circle {
   width: 1.5vw;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1/1;
   border: 2px solid #d1d5db;
   border-radius: 50%;
   position: relative;
-  transition: all 0.2s;
 }
 
 .radio-circle.selected {
@@ -413,7 +504,7 @@ onMounted(() => {
   left: 50%;
   transform: translate(-50%, -50%);
   width: 0.6vw;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1/1;
   background-color: #ffffff;
   border-radius: 50%;
 }
@@ -426,7 +517,6 @@ onMounted(() => {
   font-size: 1.37vw;
   font-weight: 600;
   color: #166534;
-  margin-bottom: 0.67vh;
 }
 
 .coupon-condition {
@@ -435,36 +525,30 @@ onMounted(() => {
 }
 
 .coupon-discount {
-  font-size: 1.56vw; /* 16px/1024px */
+  font-size: 1.56vw;
   font-weight: 700;
-  color: #166534; /* 기본 검은색 */
-  margin-left: 1.17vw; /* 12px/1024px */
-  flex-shrink: 0;
-}
-
-.coupon-item.selected .coupon-discount {
   color: #166534;
+  margin-left: 1.17vw;
 }
 
 .no-coupon-message {
   text-align: center;
-  padding: 4vh;
-  color: #6b7280;
-  font-size: 1.5vw;
+  padding: 3vh 0;
+  color: #9ca3af;
+  font-size: 1.3vw;
 }
 
-/* Payment Methods */
 .payment-methods {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.2vw; /* 1.4vw -> 1.2vw */
+  gap: 1.2vw;
 }
 
 .payment-button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 2.5vh 1.56vw; /* 1.5vh -> 2.5vh */
+  padding: 2.5vh 1.56vw;
   background-color: #ffffff;
   border: 2px solid #e5e7eb;
   border-radius: 1.17vw;
@@ -472,20 +556,14 @@ onMounted(() => {
   transition: all 0.2s;
 }
 
-.payment-button:hover {
-  background-color: #f9fafb;
-  border-color: #d1d5db;
-}
-
 .payment-button.active {
   border-color: #166534;
   background-color: #ecfdf3;
 }
 
-
 .payment-icon-wrapper {
   width: 7.5vw;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1/1;
   background-color: #f3f4f6;
   border-radius: 50%;
   display: flex;
@@ -495,8 +573,8 @@ onMounted(() => {
 }
 
 .payment-icon {
-  width: 2.73vw !important;
-  height: 4.67vh !important;
+  width: 2.73vw;
+  height: 4.67vh;
 }
 
 .payment-name {
@@ -504,24 +582,19 @@ onMounted(() => {
   font-weight: 600;
   color: #166534;
   margin-bottom: 0.4vh;
-  text-align: center;
 }
 
 .payment-description {
   font-size: 1.17vw;
   color: #6b7280;
-  text-align: center;
 }
 
-/* Total Amount Section */
 .total-amount-section {
   background-color: #ffffff;
   border-top: 1px solid #e5e7eb;
   padding: 1.2vh 1.56vw;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-shrink: 0;
 }
 
 .final-row {
@@ -532,7 +605,7 @@ onMounted(() => {
 }
 
 .total-label {
-  font-size: 1.37vw; /* 14px/1024px */
+  font-size: 1.37vw;
   font-weight: 600;
   color: #374151;
 }
@@ -540,84 +613,73 @@ onMounted(() => {
 .total-price {
   display: flex;
   align-items: baseline;
-  gap: 0.78vw; /* 8px/1024px */
+  gap: 0.78vw;
 }
 
 .original-price-strikethrough {
   color: #9ca3af;
   font-size: 1.56vw;
   text-decoration: line-through;
-  margin-right: 0.39vw;
 }
 
 .price-number {
-  font-size: 2.73vw; /* 28px/1024px */
+  font-size: 2.73vw;
   font-weight: 700;
   color: #166534;
 }
 
 .price-unit {
-  font-size: 1.56vw; /* 16px/1024px */
+  font-size: 1.56vw;
   font-weight: 500;
   color: #166534;
 }
 
-/* Footer Section */
 .footer-section {
   background-color: #ffffff;
   border-top: 1px solid #166534;
-  display: flex;
-  flex-direction: column;
   padding: 2.67vh 1.56vw;
-  position: relative;
-  width: 100%;
   flex-shrink: 0;
 }
 
 .footer-container {
-  align-items: flex-start;
-  align-self: stretch;
   display: flex;
-  flex: 0 0 auto;
   gap: 1.56vw;
   justify-content: center;
-  position: relative;
-  width: 100%;
 }
 
 .footer-btn-back {
   all: unset;
   align-items: center;
-  border: 1px solid #166534 !important;
-  border-radius: 16px !important;
+  border: 1px solid #166534;
+  border-radius: 16px;
   box-sizing: border-box;
   display: flex;
   gap: 0.78vw;
   justify-content: center;
-  padding: 2.67vh 0px !important;
+  padding: 2.67vh 0px;
   min-height: 10.67vh;
   width: 47.75vw;
   cursor: pointer;
-  background-color: white !important;
-  text-transform: none !important;
-  min-height: 10.67vh;
+  background-color: white;
+  text-transform: none;
+  color: #14532d;
 }
 
 .footer-btn-cancel {
   all: unset;
   align-items: center;
-  background-color: #166534 !important;
-  border-radius: 16px !important;
+  background-color: #166534;
+  border-radius: 16px;
   box-sizing: border-box;
   display: flex;
   gap: 0.78vw;
   justify-content: center;
-  padding: 2.67vh 0px !important;
+  padding: 2.67vh 0px;
   min-height: 10.67vh;
   width: 47.56vw;
   cursor: pointer;
-  text-transform: none !important;
-  min-height: 10.67vh;
+  text-transform: none;
+  color: #ffffff;
 }
 
 .footer-icon {
@@ -625,13 +687,13 @@ onMounted(() => {
 }
 
 .footer-icon-follow {
-  width: 2.34vw !important;
-  height: 4vh !important;
+  width: 2.34vw;
+  height: 4vh;
 }
 
 .footer-icon-list {
-  width: 2.34vw !important;
-  height: 4vh !important;
+  width: 2.34vw;
+  height: 4vh;
   filter: brightness(0) invert(1);
 }
 
@@ -649,21 +711,17 @@ onMounted(() => {
   color: #ffffff;
 }
 
-/* Dialog Styles */
 .mono-dialog {
-  background-color: #ffffff !important;
-  color: #166534 !important;
+  background-color: #fff;
+  color: #166534;
   border: 1px solid #e5e7eb;
-  box-shadow: 0px 18px 40px -20px rgba(0, 0, 0, 0.35);
 }
 
 .mono-tag-box {
   background-color: #f5f5f5;
   border: 1px dashed #166534;
-  color: #166534;
   padding: 16px;
   border-radius: 12px;
-  line-height: 1.6;
 }
 
 .mono-highlight {
@@ -672,12 +730,75 @@ onMounted(() => {
 }
 
 .mono-confirm-btn {
-  color: #ffffff !important;
-  background-color: #166534 !important;
-  border-radius: 12px !important;
+  color: #fff;
+  background-color: #166534;
+  border-radius: 12px;
 }
 
-.gap-4 {
-  gap: 16px;
+.widget-modal-card {
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.widget-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #166534;
+}
+
+.widget-modal-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  max-height: 450px;
+}
+
+.widget-container {
+  width: 100%;
+  min-height: 400px;
+}
+
+.widget-container :deep(iframe) {
+  max-width: 100%;
+  border: none;
+}
+
+.widget-modal-actions {
+  padding: 16px;
+  border-top: 1px solid #e5e7eb;
+  gap: 12px;
+}
+
+.widget-modal-actions .v-btn {
+  height: 48px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.kiosk-toast :deep(.v-snackbar__wrapper) {
+  background-color: #323232;
+  min-width: 45vw;
+  height: 7vh;
+  border-radius: 12px;
+  top: 2vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 3px solid var(--toast-accent, #4caf50);
+}
+
+.kiosk-toast :deep(.v-snackbar__content) {
+  font-size: 2.5vh;
+  font-family: var(--kiosk-font);
+  color: #ffffff;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
 }
 </style>
