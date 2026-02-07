@@ -1,0 +1,60 @@
+﻿{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "1. ?ㅻ━ (Odom)",
+            "type": "shell",
+            "command": "source /opt/ros/humble/setup.bash && source /home/d201/S14P11D201/jetson/ros2_ws/install/setup.bash && python3 /home/d201/S14P11D201/jetson/jetson_vehicle_control/5_odom_publisher.py",
+            "presentation": { "group": "robot", "reveal": "always", "panel": "new" }
+        },
+        {
+            "label": "2. ??(LiDAR)",
+            "type": "shell",
+            "command": "source /opt/ros/humble/setup.bash && source /home/d201/S14P11D201/jetson/ros2_ws/install/setup.bash && ros2 launch ydlidar_ros2_driver ydlidar_launch.py",
+            "presentation": { "group": "robot", "reveal": "always", "panel": "new" }
+        },
+        {
+            "label": "3. ??(IMU+EKF)",
+            "type": "shell",
+            "command": "source /opt/ros/humble/setup.bash && source /home/d201/S14P11D201/jetson/ros2_ws/install/setup.bash && ros2 launch simple_imu imu_ekf_launch.py",
+            "presentation": { "group": "robot", "reveal": "always", "panel": "new" }
+        },
+        {
+            "label": "4. 愿??(TF)",
+            "type": "shell",
+            "command": "source /opt/ros/humble/setup.bash && source /home/d201/S14P11D201/jetson/ros2_ws/install/setup.bash && ros2 run tf2_ros static_transform_publisher 0.1 0 0.2 0 0 0 base_link laser_frame",
+            "presentation": { "group": "robot", "reveal": "always", "panel": "new" }
+        },
+        {
+            "label": "5. ?섎㉧吏 ?섎뱶?⑥뼱 (Camera + URDF + Footprint)",
+            "type": "shell",
+            "command": "source /opt/ros/humble/setup.bash && cd ~/S14P11D201/jetson/orin_nano_runtime && ros2 launch ./robot_hardware.launch.py",
+            "presentation": { "group": "robot_ext", "reveal": "always", "panel": "new" }
+        },
+        {
+            "label": "6. ?ㅻ퉬寃뚯씠??(Nav2 + Web + Map)",
+            "type": "shell",
+            "command": "source /opt/ros/humble/setup.bash && cd ~/S14P11D201/jetson/orin_nano_runtime && ros2 launch ./robot_nav.launch.py",
+            "presentation": { "group": "robot_ext", "reveal": "always", "panel": "new" }
+        },
+        {
+            "label": "7. ?좏뵆由ъ??댁뀡 (My Code)",
+            "type": "shell",
+            "command": "source /opt/ros/humble/setup.bash && cd ~/S14P11D201/jetson/orin_nano_runtime && ros2 launch ./robot_app.launch.py",
+            "presentation": { "group": "robot_ext", "reveal": "always", "panel": "new" }
+        },
+        {
+            "label": "?? [鍮뚮뱶 ?꾩슜] Docker ?ㅽ뻾 ??(1 ~ 5)",
+            "dependsOn": ["1. ?ㅻ━ (Odom)", "2. ??(LiDAR)", "3. ??(IMU+EKF)", "4. 愿??(TF)", "5. ?섎㉧吏 ?섎뱶?⑥뼱 (Camera + URDF + Footprint)"],
+            "problemMatcher": [],
+            "group": { "kind": "build", "isDefault": true }
+        },
+        {
+            "label": "?슓 [鍮뚮뱶 ?꾩슜] Docker ?ㅽ뻾 ??(6 ~ 7)",
+            "dependsOn": ["6. ?ㅻ퉬寃뚯씠??(Nav2 + Web + Map)", "7. ?좏뵆由ъ??댁뀡 (My Code)"],
+            "problemMatcher": [],
+            "group": { "kind": "build", "isDefault": false }
+        }
+    ]
+}
+
