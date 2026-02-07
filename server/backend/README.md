@@ -133,9 +133,9 @@ EXIT;             -- 나가기
 
 ```bash
 # 비밀번호 입력 불필요 (자동 로그인)
-mysql < /home/ubuntu/server-app/server/backend/smartcartDB/0.2/Smart_Cart_DB.sql
-mysql < /home/ubuntu/server-app/server/backend/smartcartDB/0.2/Smart_Cart_DataSample.sql
-mysql < /home/ubuntu/server-app/server/backend/smartcartDB/0.2/Smart_Cart_Graph_DataSample.sql
+mysql < /home/ubuntu/server-app/server/backend/smartcartDB/0.3/Smart_Cart_DB.sql
+mysql < /home/ubuntu/server-app/server/backend/smartcartDB/0.3/Smart_Cart_DataSample.sql
+mysql < /home/ubuntu/server-app/server/backend/smartcartDB/0.3/Smart_Cart_Graph_DataSample.sql
 ```
 
 > **주의:** SQL 파일 내부에 `USE SMART_CART;`가 포함되어 있어 자동으로 해당 DB에 적용됩니다.
