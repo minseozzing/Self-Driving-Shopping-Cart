@@ -127,7 +127,7 @@ EXIT;             -- 나가기
 
 서버에 저장된 `.sql` 파일을 실행하여 테이블을 생성하거나 데이터를 넣는 방법입니다.
 
-* **파일 위치:** `/home/ubuntu/server-app/server/backend/smartcartDB/0.1/Smart_Cart_DB.sql`
+* **파일 위치:** `/home/ubuntu/server-app/server/backend/smartcartDB/0.3/Smart_Cart_DB.sql`
 
 ### 방법 A: 터미널에서 명령어 한 줄로 실행 (추천)
 

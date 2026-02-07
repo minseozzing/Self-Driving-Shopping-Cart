@@ -1,216 +1,216 @@
-﻿# ?뱥 ?듯빀 ?쒖뒪??援ъ꽦 ?꾨즺 蹂닿퀬??
+# 📋 통합 시스템 구성 완료 보고서
 
-**?묒꽦??** 2026-02-06  
-**?곹깭:** ???꾩꽦
+**작성일:** 2026-02-06  
+**상태:** ✅ 완성
 
 ---
 
-## ?렞 ?붿껌 ?ы빆 ?꾩꽦??
+## 🎯 요청 사항 완성도
 
-| # | ?붿껌 ?ы빆 | ?곹깭 | ?ㅻ챸 |
+| # | 요청 사항 | 상태 | 설명 |
 |----|---------|------|------|
-| 1 | 留듭쓣 `worlds/mart.yaml` ?ъ슜 | ???꾨즺 | `robot_nav.launch.py`?먯꽌 湲곕낯媛??ㅼ젙 |
-| 2 | SLAM ???湲곗〈 留?濡쒕뱶 | ???꾨즺 | `robot_nav_update.launch.py`?먯꽌 `map_type:=existing` 湲곕낯媛?|
-| 3 | ?좏뵆由ъ??댁뀡 (`robot_app.launch.py`) ?먮룞 ?ㅽ뻾 | ???꾨즺 | tasks.json?먯꽌 3?④퀎濡?遺꾨━ |
-| 4 | ?섎뱶?⑥뼱 = 媛쒕퀎 遺???뚯뒪???쒖슜 | ???꾨즺 | `robot_hardware.launch.py`?먯꽌 tasks.json 紐낅졊???ъ궗??|
-| 5 | 湲곗〈 肄붾뱶 ?섏젙 ??`_update` ?뚯씪 ?앹꽦 | ???꾨즺 | 3媛??뚯씪 ?앹꽦 ?꾨즺 |
+| 1 | 맵을 `worlds/mart.yaml` 사용 | ✅ 완료 | `robot_nav.launch.py`에서 기본값 설정 |
+| 2 | SLAM 대신 기존 맵 로드 | ✅ 완료 | `robot_nav_update.launch.py`에서 `map_type:=existing` 기본값 |
+| 3 | 애플리케이션 (`robot_app.launch.py`) 자동 실행 | ✅ 완료 | tasks.json에서 3단계로 분리 |
+| 4 | 하드웨어 = 개별 부품 테스트 활용 | ✅ 완료 | `robot_hardware.launch.py`에서 tasks.json 명령어 재사용 |
+| 5 | 기존 코드 수정 시 `_update` 파일 생성 | ✅ 완료 | 3개 파일 생성 완료 |
 
 ---
 
-## ?뱚 ?앹꽦???뚯씪 紐⑸줉
+## 📁 생성된 파일 목록
 
-### ???덈줈 ?앹꽦???뚯씪 (3媛?
+### ✨ 새로 생성된 파일 (3개)
 
 ```
-/home/d201/S14P11D201/jetson/orin_nano_runtime/
-?쒋?? robot_hardware_update.launch.py
-??  ?쒋? 媛쒕퀎 遺???쒖꽦???댁젣 ?듭뀡
-??  ?쒋? ?듭뀡: lidar, imu, odom, camera, robot_state
-??  ?붴? ?? ros2 launch ./robot_hardware_update.launch.py lidar:=false
-??
-?쒋?? robot_nav_update.launch.py
-??  ?쒋? 留?諛⑹떇 ?좏깮 (湲곗〈/SLAM)
-??  ?쒋? ?듭뀡: map_type (existing/slam)
-??  ?붴? ?? ros2 launch ./robot_nav_update.launch.py map_type:=slam
-??
-?붴?? robot_app_update.launch.py
-    ?쒋? Follower/Controller 媛쒕퀎 ?좏깮
-    ?쒋? ?듭뀡: follower, controller
-    ?붴? ?? ros2 launch ./robot_app_update.launch.py controller:=false
+/home/d201/test_d201_ssafy/test_minseo/Jetson_Orin_Nano/
+├── robot_hardware_update.launch.py
+│   ├─ 개별 부품 활성화/해제 옵션
+│   ├─ 옵션: lidar, imu, odom, camera, robot_state
+│   └─ 예: ros2 launch ./robot_hardware_update.launch.py lidar:=false
+│
+├── robot_nav_update.launch.py
+│   ├─ 맵 방식 선택 (기존/SLAM)
+│   ├─ 옵션: map_type (existing/slam)
+│   └─ 예: ros2 launch ./robot_nav_update.launch.py map_type:=slam
+│
+└── robot_app_update.launch.py
+    ├─ Follower/Controller 개별 선택
+    ├─ 옵션: follower, controller
+    └─ 예: ros2 launch ./robot_app_update.launch.py controller:=false
 ```
 
-### ?뱷 媛?대뱶 臾몄꽌 (???뚯씪怨??④퍡)
+### 📝 가이드 문서 (이 파일과 함께)
 
 ```
 INTEGRATION_GUIDE.md
-?쒋? ?쒖뒪??援ъ“??
-?쒋? 鍮좊Ⅸ ?쒖옉 媛?대뱶
-?쒋? 媛쒕퀎 遺???뚯뒪??諛⑸쾿
-?쒋? 怨좉툒 ?듭뀡 ?곸꽭 ?ㅻ챸
-?쒋? ?뚯씪 援ъ“ 留?
-?쒋? ?ъ슜 ?쒕굹由ъ삤 ?덉떆
-?쒋? 肄붾뱶 ?섏젙 諛⑸쾿
-?쒋? 泥댄겕由ъ뒪??
-?붴? 紐낅졊??鍮좊Ⅸ 李멸퀬
+├─ 시스템 구조도
+├─ 빠른 시작 가이드
+├─ 개별 부품 테스트 방법
+├─ 고급 옵션 상세 설명
+├─ 파일 구조 맵
+├─ 사용 시나리오 예시
+├─ 코드 수정 방법
+├─ 체크리스트
+└─ 명령어 빠른 참고
 ```
 
-### ?륅툘 ?섏젙???뚯씪
+### ✏️ 수정된 파일
 
 **`/home/d201/.vscode/tasks.json`**
-- ?섏젙 ?? `?썱截?5. 吏??(SLAM)` ??SLAM ?ㅽ뻾
-- ?섏젙 ?? `?썱截?5. 吏??(湲곗〈 留?濡쒕뱶: mart.yaml)` ??湲곗〈 留??ъ슜
-- 異붽?: `[UPDATE] 1截뤴깵/2截뤴깵/3截뤴깵` 怨좉툒 ?듭뀡 3媛?異붽?
+- 수정 전: `🛠️ 5. 지도 (SLAM)` → SLAM 실행
+- 수정 후: `🛠️ 5. 지도 (기존 맵 로드: mart.yaml)` → 기존 맵 사용
+- 추가: `[UPDATE] 1️⃣/2️⃣/3️⃣` 고급 옵션 3개 추가
 
 ---
 
-## ?? ?쒖뒪???꾪궎?띿쿂
+## 🚀 시스템 아키텍처
 
 ```
-?뚢????????????????????????????????????????????????????????????
-?? ?쨼 濡쒕큸 ?듯빀 ?쒖뒪??(3??遺꾨━ 援ъ“)                   ??
-?붴????????????????????????????????????????????????????????????
+┌──────────────────────────────────────────────────────────┐
+│  🤖 로봇 통합 시스템 (3단 분리 구조)                   │
+└──────────────────────────────────────────────────────────┘
 
-?뚢? ?곕???1: robot_hardware.launch.py
-?? ?쒋? [O] LiDAR (ydlidar_ros2_driver)
-?? ?쒋? [O] TF Publisher ??laser_frame
-?? ?쒋? [O] Camera (USB Cam)
-?? ?쒋? [O] IMU Publisher (6_imu_publisher.py)
-?? ?쒋? [O] Odom Publisher (5_odom_publisher.py)
-?? ?붴? [O] Robot State Publisher (TurtleBot3 URDF)
-??
-?쒋? ?곕???2: robot_nav.launch.py
-?? ?쒋? [O] Nav2 Bringup
-?? ?? ?붴? 留? worlds/mart.yaml ???대? ?ㅼ젙??
-?? ?쒋? [O] Rosbridge Server (???듭떊??
-?? ?붴? [O] Map Server
-??
-?붴? ?곕???3: robot_app.launch.py
-   ?쒋? [O] Follower Node
-   ?붴? [O] Real Controller Node
-```
-
----
-
-## ?뮶 worlds/mart.yaml ?뺤씤
-
-```
-??/home/d201/S14P11D201/jetson/orin_nano_runtime/worlds/
-?쒋?? create_mart_map.py   (留??앹꽦 ?ㅽ겕由쏀듃)
-?쒋?? mart.pgm             (留??대?吏 ?뚯씪)
-?쒋?? mart.world           (Gazebo ?붾뱶 ?뚯씪)
-?쒋?? mart.yaml            ?????ㅻ퉬寃뚯씠?섏뿉???ъ슜??留?
-?붴?? mart2.world          (?泥??붾뱶 ?뚯씪)
+┌─ 터미널 1: robot_hardware.launch.py
+│  ├─ [O] LiDAR (ydlidar_ros2_driver)
+│  ├─ [O] TF Publisher → laser_frame
+│  ├─ [O] Camera (USB Cam)
+│  ├─ [O] IMU Publisher (6_imu_publisher.py)
+│  ├─ [O] Odom Publisher (5_odom_publisher.py)
+│  └─ [O] Robot State Publisher (TurtleBot3 URDF)
+│
+├─ 터미널 2: robot_nav.launch.py
+│  ├─ [O] Nav2 Bringup
+│  │  └─ 맵: worlds/mart.yaml ← 이미 설정됨!
+│  ├─ [O] Rosbridge Server (웹 통신용)
+│  └─ [O] Map Server
+│
+└─ 터미널 3: robot_app.launch.py
+   ├─ [O] Follower Node
+   └─ [O] Real Controller Node
 ```
 
 ---
 
-## ?럳 ?ъ슜 ?덉떆
+## 💾 worlds/mart.yaml 확인
 
-### 1截뤴깵 媛??媛꾨떒???ъ슜 (異붿쿇)
+```
+✅ /home/d201/test_d201_ssafy/test_minseo/Jetson_Orin_Nano/worlds/
+├── create_mart_map.py   (맵 생성 스크립트)
+├── mart.pgm             (맵 이미지 파일)
+├── mart.world           (Gazebo 월드 파일)
+├── mart.yaml            ← ✅ 네비게이션에서 사용할 맵
+└── mart2.world          (대체 월드 파일)
+```
+
+---
+
+## 🎓 사용 예시
+
+### 1️⃣ 가장 간단한 사용 (추천)
 ```bash
-# VS Code?먯꽌
+# VS Code에서
 Ctrl+Shift+B  
-# ??"?? [異붿쿇] ?쒖뒪???꾩껜 ?쒖옉 (3??遺꾨━)" ?좏깮
-# ???먮룞?쇰줈 3媛??곕??먯뿉??紐⑤뱺 寃??쒖옉??
+# → "🚀 [추천] 시스템 전체 시작 (3단 분리)" 선택
+# → 자동으로 3개 터미널에서 모든 것 시작됨
 ```
 
-### 2截뤴깵 LiDAR留??뚯뒪??
+### 2️⃣ LiDAR만 테스트
 ```bash
-Terminal ??Run Task ??"?썱截?2. ??(LiDAR)"
+Terminal → Run Task → "🛠️ 2. 눈 (LiDAR)"
 ```
 
-### 3截뤴깵 移대찓???쒖쇅?섍퀬 ?ㅽ뻾
+### 3️⃣ 카메라 제외하고 실행
 ```bash
 ros2 launch ./robot_hardware_update.launch.py camera:=false
 ```
 
-### 4截뤴깵 SLAM?쇰줈 ??留??앹꽦
+### 4️⃣ SLAM으로 새 맵 생성
 ```bash
 ros2 launch ./robot_nav_update.launch.py map_type:=slam
 ```
 
-### 5截뤴깵 Controller留??뚯뒪??
+### 5️⃣ Controller만 테스트
 ```bash
 ros2 launch ./robot_app_update.launch.py follower:=false
 ```
 
 ---
 
-## ?뵇 ?듭떖 ?ъ씤??
+## 🔍 핵심 포인트
 
-### ???꾩옱 援ъ“???μ젏
-1. **3??遺꾨━:** ?섎뱶?⑥뼱/?ㅻ퉬寃뚯씠???깆씠 ?낅┰?곸쑝濡??숈옉 媛??
-2. **湲곗〈 留??ъ슜:** SLAM ?ㅻ쾭?ㅻ뱶 ?놁씠 鍮좊Ⅸ ?ㅻ퉬寃뚯씠??
-3. **?좎뿰??而ㅼ뒪?곕쭏?댁쭠:** _update ?뚯씪濡??ъ슫 ?섏젙
-4. **媛쒕퀎 ?뚯뒪??吏??** 媛?遺???낅┰ ?뚯뒪??媛??
-5. **臾몄꽌??** 紐⑤뱺 ?듭뀡 紐낇솗???ㅻ챸
+### ✅ 현재 구조의 장점
+1. **3단 분리:** 하드웨어/네비게이션/앱이 독립적으로 동작 가능
+2. **기존 맵 사용:** SLAM 오버헤드 없이 빠른 네비게이션
+3. **유연한 커스터마이징:** _update 파일로 쉬운 수정
+4. **개별 테스트 지원:** 각 부품 독립 테스트 가능
+5. **문서화:** 모든 옵션 명확히 설명
 
-### ?좑툘 二쇱쓽?ы빆
-1. **?숈떆 ?ㅽ뻾:** ?꾩껜 ?쒖뒪??1,2,3)怨??썱截??뚯뒪?몃뒗 ?숈떆 ?ㅽ뻾 湲덉?
-2. **?ㅽ뻾 ?쒖꽌:** ??긽 1 ??2 ??3 ?쒖꽌濡??쒖옉
-3. **留?寃쎈줈:** ??留듭? 諛섎뱶??`worlds/mart.yaml` ?꾩튂??
-4. **?ы듃:** Rosbridge???ы듃 9090 ?ъ슜
+### ⚠️ 주의사항
+1. **동시 실행:** 전체 시스템(1,2,3)과 🛠️ 테스트는 동시 실행 금지
+2. **실행 순서:** 항상 1 → 2 → 3 순서로 시작
+3. **맵 경로:** 새 맵은 반드시 `worlds/mart.yaml` 위치에
+4. **포트:** Rosbridge는 포트 9090 사용
 
 ---
 
-## ?뱤 ?곗씠???먮쫫
+## 📊 데이터 흐름
 
 ```
-?쇱꽌 ?낅젰                   泥섎━                    ?좏뵆由ъ??댁뀡 異쒕젰
-????????????????????????????????????????????????????????????
+센서 입력                   처리                    애플리케이션 출력
+────────────────────────────────────────────────────────────
 
-LiDAR ??[tf2_ros]           
-        ?붴넂 laser_frame (0.1, 0, 0.2)
-                    ??
-IMU ??????[simple_imu] ??IMU ?좏뵿
-            ??
-Odom ??????EKF Filter ???뺥솗???꾩튂
-            ??
+LiDAR → [tf2_ros]           
+        └→ laser_frame (0.1, 0, 0.2)
+                    ↓
+IMU ────→ [simple_imu] → IMU 토픽
+            ↓
+Odom ────→ EKF Filter → 정확한 위치
+            ↓
         [Nav2] (mart.yaml)
-        ?쒋넂 Path Planning
-        ?쒋넂 Cost Map
-        ?붴넂 Global/Local Planner
-            ??
-Camera ????[usb_cam]
-            ??
-        [Follower] ???μ븷臾??뚰뵾
-            ??       Controller ??紐⑦꽣 ?쒖뼱
-            ??
-        Rosbridge (?ы듃 9090)
-            ??
-        ??釉뚮씪?곗? ?쒓컖??
+        ├→ Path Planning
+        ├→ Cost Map
+        └→ Global/Local Planner
+            ↓
+Camera ──→ [usb_cam]
+            ↓
+        [Follower] → 장애물 회피
+            ↓        Controller → 모터 제어
+            ↓
+        Rosbridge (포트 9090)
+            ↓
+        웹 브라우저 시각화
 ```
 
 ---
 
-## ?썯 臾몄젣 ?닿껐 ??
+## 🛟 문제 해결 팁
 
-| 臾몄젣 | ?먯씤 | ?닿껐 諛⑸쾿 |
+| 문제 | 원인 | 해결 방법 |
 |------|------|---------|
-| LiDAR ?몄떇 ????| ?쒕씪?대쾭 誘몄꽕移?| `apt install ros-humble-ydlidar-ros2-driver` |
-| Nav2 ?먮윭 | nav2_params.yaml 誘몄꽕移?| nav2_bringup ?⑦궎吏 ?뺤씤 |
-| Rosbridge ?묒냽 ????| ?ы듃 9090 ?ъ슜 以?| `lsof -i :9090` ?뺤씤 ??醫낅즺 |
-| 留?濡쒕뱶 ?ㅽ뙣 | mart.yaml 寃쎈줈 ?由?| `worlds/mart.yaml` ?덈? 寃쎈줈 ?뺤씤 |
+| LiDAR 인식 안 됨 | 드라이버 미설치 | `apt install ros-humble-ydlidar-ros2-driver` |
+| Nav2 에러 | nav2_params.yaml 미설치 | nav2_bringup 패키지 확인 |
+| Rosbridge 접속 안 됨 | 포트 9090 사용 중 | `lsof -i :9090` 확인 후 종료 |
+| 맵 로드 실패 | mart.yaml 경로 틀림 | `worlds/mart.yaml` 절대 경로 확인 |
 
 ---
 
-## ?뱴 ?ㅼ쓬 ?④퀎
+## 📚 다음 단계
 
-### 留?而ㅼ뒪?곕쭏?댁쭠
+### 맵 커스터마이징
 ```bash
-# 1. ??留??앹꽦
+# 1. 새 맵 생성
 python3 worlds/create_mart_map.py
 
-# 2. cart.yaml?쇰줈 蹂듭궗
+# 2. cart.yaml으로 복사
 cp new_map.yaml worlds/mart.yaml
 
-# 3. robot_nav ?ъ떎??
+# 3. robot_nav 재실행
 ros2 launch ./robot_nav.launch.py
 ```
 
-### 肄붾뱶 異붽?
+### 코드 추가
 ```python
-# robot_app_update.launch.py?????몃뱶 異붽?
+# robot_app_update.launch.py에 새 노드 추가
 
 new_node = ExecuteProcess(
     cmd=[sys.executable, 'my_new_node.py'],
@@ -220,37 +220,36 @@ new_node = ExecuteProcess(
 return LaunchDescription([
     follower_cmd,
     controller_cmd,
-    new_node  # ??異붽?
+    new_node  # ← 추가
 ])
 ```
 
-### ?깅뒫 紐⑤땲?곕쭅
+### 성능 모니터링
 ```bash
-# CPU/硫붾え由??ъ슜??
+# CPU/메모리 사용량
 ros2 topic hz /tf_static
 ros2 topic hz /scan
 
-# 吏???쒓컙 痢≪젙
+# 지연 시간 측정
 ros2 run message_filters add_metadata /scan
 ```
 
 ---
 
-## ??理쒖쥌 泥댄겕由ъ뒪??
+## ✨ 최종 체크리스트
 
-?ㅽ뻾 ??諛섎뱶???뺤씤:
-- [ ] `worlds/mart.yaml` 議댁옱 (寃쎈줈: `./worlds/mart.yaml`)
-- [ ] `follower_node.py` 議댁옱
-- [ ] `real_controller.py` 議댁옱
-- [ ] `5_odom_publisher.py` 議댁옱
-- [ ] `6_imu_publisher.py` 議댁옱
-- [ ] `/opt/ros/humble/setup.bash` 議댁옱 (ROS2 ?ㅼ튂)
-- [ ] ?쇱씠??USB ?곌껐 ?뺤씤
-- [ ] 移대찓??USB ?곌껐 ?뺤씤 (`/dev/video0` 議댁옱)
+실행 전 반드시 확인:
+- [ ] `worlds/mart.yaml` 존재 (경로: `./worlds/mart.yaml`)
+- [ ] `follower_node.py` 존재
+- [ ] `real_controller.py` 존재
+- [ ] `5_odom_publisher.py` 존재
+- [ ] `6_imu_publisher.py` 존재
+- [ ] `/opt/ros/humble/setup.bash` 존재 (ROS2 설치)
+- [ ] 라이다 USB 연결 확인
+- [ ] 카메라 USB 연결 확인 (`/dev/video0` 존재)
 
 ---
 
-**?댁젣 紐⑤뱺 以鍮꾧? ?꾨즺?섏뿀?듬땲?? ?럦**
+**이제 모든 준비가 완료되었습니다! 🎉**
 
-??沅곴툑???ы빆?대굹 ?섏젙???꾩슂?섎㈃ `INTEGRATION_GUIDE.md`瑜?李몄“?섏꽭??
-
+더 궁금한 사항이나 수정이 필요하면 `INTEGRATION_GUIDE.md`를 참조하세요.

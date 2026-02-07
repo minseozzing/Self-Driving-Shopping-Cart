@@ -1,98 +1,97 @@
-﻿# Jetson Orin Nano 湲곕컲 移댄듃 二쇳뻾 ?쒖뼱
+# Jetson Orin Nano 기반 카트 주행 제어
 
-ROS 2 Humble ?섍꼍?먯꽌 IMU, Encoder(Odom), LiDAR ?곗씠?곕? ?듯빀?섏뿬 ?뺣???二쇳뻾 ?쒖뼱瑜??섑뻾?⑸땲??
+ROS 2 Humble 환경에서 IMU, Encoder(Odom), LiDAR 데이터를 융합하여 정밀한 주행 제어를 수행합니다.
 
-## 二쇱슂 ?뚯씪 ?ㅻ챸
+## 주요 파일 설명
 
-| ?뚯씪紐?| 二쇱슂 湲곕뒫 諛???븷 |
+| 파일명 | 주요 기능 및 역할 |
 | --- | --- |
-| **`1_keyboard_control.py`** | ROS ?좏뵿???ъ슜?섏? ?딄퀬 I2C ?듭떊?쇰줈 紐⑦꽣瑜?吏곸젒 ?쒖뼱?섎뒗 湲곗큹 ?뚯뒪??肄붾뱶?낅땲?? |
-| **`4_autonomous_drive.py`** | LiDAR ?μ븷臾??뚰뵾? 移대찓??YOLO) 媛앹껜 ?몄떇??寃고빀???먯쑉二쇳뻾 ?듯빀 ?쒖뼱 ?ㅽ겕由쏀듃?낅땲?? |
-| **`5_odom_publisher.py`** | 諛뷀??붿퐫??媛믪쓣 ?쎌뼱 濡쒕큸???대룞 嫄곕━? ?띾룄 ?뺣낫??`/odom` ?좏뵿??諛쒗뻾?⑸땲?? |
-| **`6_imu_publisher.py`** | MPU6050 ?쇱꽌 ?곗씠??媛?띾룄/媛곸냽??瑜??쎌뼱 `/imu/data` ?좏뵿??諛쒗뻾?⑸땲?? |
-| **`7_straight_drive_fusion.py`** | **[理쒖쥌 ?섏젙]** IMU 媛곸냽?꾨? 吏곸젒 ?곷텇?섏뿬 怨꾩궛??媛곷룄? EKF ?곗씠?곕? 湲곕컲?쇰줈 吏곸쭊 蹂댁젙???섑뻾?⑸땲?? |
-| **`real_robot_launch.py`** | **[NEW]** ?ㅻЪ 濡쒕큸???꾪븳 ?듯빀 ?ㅽ뻾 ?뚯씪?낅땲?? (YDLidar, Camera, Odom, IMU, Nav2, Rosbridge ?ㅽ뻾) |
-| **`real_controller.py`** | **[NEW]** ?ㅻЪ 濡쒕큸??硫붿씤 而⑦듃濡ㅻ윭 ?몃뱶?낅땲?? Nav2 諛??곹깭 愿由щ? ?대떦?⑸땲?? |
-| **`motor_hat.py`** | Motor HAT ?섎뱶?⑥뼱 ?쒖뼱瑜??꾪븳 ?쒕씪?대쾭 ?뚯씪濡? 醫???紐⑦꽣 ?낅┰ ?쒖뼱瑜?吏?먰빀?덈떎. |
-| **`config.py`** | `MOTOR_SAFE_SPEED` 諛?LiDAR ?먯? 踰붿쐞 ???섎뱶?⑥뼱 愿???ㅼ젙 ?곸닔瑜?愿由ы빀?덈떎. |
-| **`run_straight_stack.sh`** | ?쇱꽌 諛쒗뻾遺??蹂댁젙 ?몃뱶 ?ㅽ뻾源뚯? ?꾩껜 ?꾨줈?몄뒪瑜???踰덉뿉 ?ㅽ뻾?섎뒗 ???ㅽ겕由쏀듃?낅땲?? |
+| **`1_keyboard_control.py`** | ROS 토픽을 사용하지 않고 I2C 통신으로 모터를 직접 제어하는 기초 테스트 코드입니다. |
+| **`4_autonomous_drive.py`** | LiDAR 장애물 회피와 카메라(YOLO) 객체 인식을 결합한 자율주행 통합 제어 스크립트입니다. |
+| **`5_odom_publisher.py`** | 바퀴 엔코더 값을 읽어 로봇의 이동 거리와 속도 정보인 `/odom` 토픽을 발행합니다. |
+| **`6_imu_publisher.py`** | MPU6050 센서 데이터(가속도/각속도)를 읽어 `/imu/data` 토픽을 발행합니다. |
+| **`7_straight_drive_fusion.py`** | **[최종 수정]** IMU 각속도를 직접 적분하여 계산한 각도와 EKF 데이터를 기반으로 직진 보정을 수행합니다. |
+| **`real_robot_launch.py`** | **[NEW]** 실물 로봇을 위한 통합 실행 파일입니다. (YDLidar, Camera, Odom, IMU, Nav2, Rosbridge 실행) |
+| **`real_controller.py`** | **[NEW]** 실물 로봇용 메인 컨트롤러 노드입니다. Nav2 및 상태 관리를 담당합니다. |
+| **`motor_hat.py`** | Motor HAT 하드웨어 제어를 위한 드라이버 파일로, 좌/우 모터 독립 제어를 지원합니다. |
+| **`config.py`** | `MOTOR_SAFE_SPEED` 및 LiDAR 탐지 범위 등 하드웨어 관련 설정 상수를 관리합니다. |
+| **`run_straight_stack.sh`** | 센서 발행부터 보정 노드 실행까지 전체 프로세스를 한 번에 실행하는 쉘 스크립트입니다. |
 
 ---
 
-## ?? ?ㅻЪ 濡쒕큸 ?듯빀 ?ㅽ뻾 媛?대뱶 (Real Robot Integration)
+## 🚀 실물 로봇 통합 실행 가이드 (Real Robot Integration)
 
-?ㅼ젣 濡쒕큸(Jetson Orin Nano)?먯꽌 ?먯쑉 二쇳뻾 諛??쒖뼱 ?쒖뒪?쒖쓣 援щ룞?섎뒗 諛⑸쾿?낅땲??
+실제 로봇(Jetson Orin Nano)에서 자율 주행 및 제어 시스템을 구동하는 방법입니다.
 
-### 1. ?쒖뒪???듯빀 援ъ“ (Architecture)
+### 1. 시스템 통합 구조 (Architecture)
 
-?쒖뒪?쒖? ?ш쾶 **濡쒕큸(Jetson)**, **AI ?쒕쾭(Docker)**, **?쒖뼱湲?Laptop)** ??遺遺꾩쑝濡??섎돥?덈떎. 紐⑤뱺 ?μ튂??**?숈씪??Wi-Fi ?ㅽ듃?뚰겕**???곌껐?섏뼱 ?덉뼱???⑸땲??
+시스템은 크게 **로봇(Jetson)**, **AI 서버(Docker)**, **제어기(Laptop)** 세 부분으로 나뉩니다. 모든 장치는 **동일한 Wi-Fi 네트워크**에 연결되어 있어야 합니다.
 
 *   **Jetson Orin Nano (Robot)**
-    *   **?섎뱶?⑥뼱 ?쒕씪?대쾭**: YDLidar, USB Camera, Motor Driver, IMU/Encoder
-    *   **肄붿뼱 ?쒖뒪??*: ROS 2 Humble, Nav2 (AMCL/Planner), Rosbridge Server
-    *   **?좏뵆由ъ??댁뀡**: `real_controller.py` (?곹깭 愿由?, `follower_node.py` (異붿쥌 濡쒖쭅)
+    *   **하드웨어 드라이버**: YDLidar, USB Camera, Motor Driver, IMU/Encoder
+    *   **코어 시스템**: ROS 2 Humble, Nav2 (AMCL/Planner), Rosbridge Server
+    *   **애플리케이션**: `real_controller.py` (상태 관리), `follower_node.py` (추종 로직)
 *   **Docker Container (AI)**
-    *   **Detector Node**: `/camera/image_raw` ?좏뵿??援щ룆?섏뿬 YOLO 媛앹껜 ?몄떇???섑뻾?섍퀬, `/detections` ?좏뵿?쇰줈 寃곌낵 ?꾩넚.
+    *   **Detector Node**: `/camera/image_raw` 토픽을 구독하여 YOLO 객체 인식을 수행하고, `/detections` 토픽으로 결과 전송.
 *   **Laptop (Frontend/Control)**
-    *   **Vue.js App**: Rosbridge(`ws://<JETSON_IP>:9090`)瑜??듯빐 濡쒕큸 ?곹깭 ?뺤씤 諛?紐낅졊 ?꾩넚.
-    *   **Rviz2**: 濡쒕큸??吏??諛?寃쎈줈 ?쒓컖??(SSH X11 forwarding ?뱀? 濡쒖뺄 ?ㅽ뻾 ??ROS_DOMAIN_ID ?쇱튂).
+    *   **Vue.js App**: Rosbridge(`ws://<JETSON_IP>:9090`)를 통해 로봇 상태 확인 및 명령 전송.
+    *   **Rviz2**: 로봇의 지도 및 경로 시각화 (SSH X11 forwarding 혹은 로컬 실행 후 ROS_DOMAIN_ID 일치).
 
-### 2. ?ㅽ뻾 ?쒖꽌 (Execution Steps)
+### 2. 실행 순서 (Execution Steps)
 
-#### ?④퀎 1: 濡쒕큸 ?ㅽ뻾 (Jetson Orin Nano)
+#### 단계 1: 로봇 실행 (Jetson Orin Nano)
 
-`real_robot_launch.py` ?섎굹留??ㅽ뻾?섎㈃ ?꾩슂??紐⑤뱺 ?섎뱶?⑥뼱 ?쒕씪?대쾭? ?몃뱶媛 ?ㅽ뻾?⑸땲??
+`real_robot_launch.py` 하나만 실행하면 필요한 모든 하드웨어 드라이버와 노드가 실행됩니다.
 
 ```bash
-# ?뚰겕?ㅽ럹?댁뒪 ?뚯떛 (?꾩슂 ??
+# 워크스페이스 소싱 (필요 시)
 source /opt/ros/humble/setup.bash
-source ~/S14P11D201/jetson/ros2_ws/install/setup.bash
+source ~/ros2_ws/install/setup.bash
 
-# ?곗튂 ?뚯씪 ?ㅽ뻾
-cd /home/d201/S14P11D201/jetson/orin_nano_runtime
+# 런치 파일 실행
+cd /home/d201/test_d201_ssafy/test_minseo/Jetson_Orin_Nano
 ros2 launch real_robot_launch.py
 ```
 
-> **二쇱슂 ?ㅽ뻾 ?댁슜:**
-> *   Lidar, Camera, IMU, Odom ?쒕씪?대쾭 ?쒖옉
-> *   Nav2 ?ㅻ퉬寃뚯씠???ㅽ깮 (Map 濡쒕뱶 ?ы븿) ?쒖옉
-> *   Rosbridge Server (?ы듃 9090) ?쒖옉
-> *   Follower 諛?Real Controller ?몃뱶 ?쒖옉
+> **주요 실행 내용:**
+> *   Lidar, Camera, IMU, Odom 드라이버 시작
+> *   Nav2 네비게이션 스택 (Map 로드 포함) 시작
+> *   Rosbridge Server (포트 9090) 시작
+> *   Follower 및 Real Controller 노드 시작
 
-#### ?④퀎 2: 媛앹껜 ?몄떇 ?ㅽ뻾 (Docker)
+#### 단계 2: 객체 인식 실행 (Docker)
 
-蹂꾨룄???곕????먮뒗 Docker 而⑦뀒?대꼫)?먯꽌 媛앹껜 ?몄떇 ?몃뱶瑜??ㅽ뻾?⑸땲?? ???몃뱶??濡쒕큸??諛쒗뻾???대?吏瑜?諛쏆븘 ?щ엺??媛먯??⑸땲??
+별도의 터미널(또는 Docker 컨테이너)에서 객체 인식 노드를 실행합니다. 이 노드는 로봇이 발행한 이미지를 받아 사람을 감지합니다.
 
 ```bash
-# (?덉떆) Docker 吏꾩엯 ??Detector ?ㅽ뻾
+# (예시) Docker 진입 후 Detector 실행
 python3 detector_node.py
 ```
 
-#### ?④퀎 3: ?먭꺽 ?쒖뼱 諛??쒓컖??(Laptop)
+#### 단계 3: 원격 제어 및 시각화 (Laptop)
 
-?명듃遺곸뿉??濡쒕큸怨??듭떊?섏뿬 紐⑤땲?곕쭅?섍굅???쒖뼱?⑸땲??
+노트북에서 로봇과 통신하여 모니터링하거나 제어합니다.
 
-**1. Rviz2 ?ㅽ뻾 (?쒓컖??**
-媛숈? ??댄뙆??留앹뿉??`ROS_DOMAIN_ID`瑜?留욎텛嫄곕굹, SSH `-X` ?듭뀡 ?깆쓣 ?쒖슜?⑸땲??
+**1. Rviz2 실행 (시각화)**
+같은 와이파이 망에서 `ROS_DOMAIN_ID`를 맞추거나, SSH `-X` 옵션 등을 활용합니다.
 
 ```bash
-# Nav2 湲곕낯 Rviz ?ㅼ젙?쇰줈 ?ㅽ뻾 (?듭뀡)
+# Nav2 기본 Rviz 설정으로 실행 (옵션)
 ros2 run rviz2 rviz2 -d $(ros2 pkg prefix nav2_bringup)/share/nav2_bringup/rviz/nav2_default_view.rviz
 ```
 
-**2. ?꾨줎?몄뿏???곌껐 (???쒖뼱)**
-???좏뵆由ъ??댁뀡?먯꽌 濡쒕큸??IP 二쇱냼? ?ы듃(9090)瑜??낅젰?섏뿬 ?곌껐?⑸땲??
+**2. 프론트엔드 연결 (웹 제어)**
+웹 애플리케이션에서 로봇의 IP 주소와 포트(9090)를 입력하여 연결합니다.
 
 ---
 
-## ?뵩 臾몄젣 ?닿껐 (Troubleshooting)
+## 🔧 문제 해결 (Troubleshooting)
 
-*   **移대찓???대?吏媛 ???섏삱 ??**
-    *   `ls /dev/video*` 濡??μ튂 ?뺤씤 ???곗튂 ?뚯씪??`video_device` 寃쎈줈瑜??섏젙?섏꽭??
-*   **LiDAR ?먮윭:**
-    *   USB ?곌껐???뺤씤?섍퀬 沅뚰븳??遺?ы븯?몄슂 (`sudo chmod 666 /dev/ttyUSB0` ??.
-*   **Nav2 留듭씠 濡쒕뱶?섏? ?딆쓬:**
-    *   `worlds/mart.yaml` ?뚯씪 寃쎈줈媛 ?뺥솗?쒖? ?뺤씤?섏꽭??
-*   **紐⑦꽣媛 ?吏곸씠吏 ?딆쓬:**
-    *   `1_keyboard_control.py`濡??섎뱶?⑥뼱 ?곌껐??癒쇱? ?뚯뒪?명븯?몄슂.
-
+*   **카메라 이미지가 안 나올 때:**
+    *   `ls /dev/video*` 로 장치 확인 후 런치 파일의 `video_device` 경로를 수정하세요.
+*   **LiDAR 에러:**
+    *   USB 연결을 확인하고 권한을 부여하세요 (`sudo chmod 666 /dev/ttyUSB0` 등).
+*   **Nav2 맵이 로드되지 않음:**
+    *   `worlds/mart.yaml` 파일 경로가 정확한지 확인하세요.
+*   **모터가 움직이지 않음:**
+    *   `1_keyboard_control.py`로 하드웨어 연결을 먼저 테스트하세요.

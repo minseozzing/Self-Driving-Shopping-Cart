@@ -1,7 +1,6 @@
 <template>
   <v-app>
     <div class="payment-page">
-      <!-- Header Section -->
       <header class="header-section">
         <div class="header-container">
           <div class="store-name">카터가든</div>
@@ -13,10 +12,8 @@
         </div>
       </header>
 
-      <!-- Main Section -->
       <main class="main-section">
         <div class="main-container">
-          <!-- 쿠폰 섹션 -->
           <div class="coupon-section">
             <div class="section-header">
               <div class="section-title">
@@ -28,7 +25,6 @@
               </div>
             </div>
 
-            <!-- 쿠폰 리스트 -->
             <div class="coupon-scroll-wrapper">
               <div v-if="coupons.length > 0" class="coupon-grid">
                 <div v-for="coupon in coupons" :key="coupon.coupon_id" class="coupon-item"
@@ -51,7 +47,6 @@
             </div>
           </div>
 
-          <!-- 결제 방법 섹션 -->
           <div class="payment-methods">
             <div class="payment-button" :class="{ active: paymentMethod === 'card' }" @click="paymentMethod = 'card'">
               <div class="payment-icon-wrapper">
@@ -78,11 +73,9 @@
               <div class="payment-description">멤버십 포인트 사용</div>
             </div>
           </div>
-
         </div>
       </main>
 
-      <!-- 최종 금액 -->
       <div class="total-amount-section">
         <div class="final-row">
           <div class="total-label">최종 결제 금액</div>
@@ -96,7 +89,6 @@
         </div>
       </div>
 
-      <!-- Footer Navigation -->
       <footer class="footer-section">
         <div class="footer-container">
           <v-btn class="footer-btn-back" variant="outlined" @click="goBack">
@@ -106,18 +98,20 @@
             <div class="footer-text">이전 화면</div>
           </v-btn>
 
-          <v-btn class="footer-btn-cancel" @click="finishShopping">
+          <v-btn class="footer-btn-cancel" @click="openConfirmDialog">
             <v-img :src="iconFinish" alt="Finish" class="footer-icon footer-icon-list"></v-img>
             <div class="footer-text">결제 및 쇼핑 종료</div>
           </v-btn>
         </div>
       </footer>
 
-      <!-- 결제 확인 다이얼로그 -->
       <v-dialog v-model="confirmDialog" max-width="500" persistent>
         <v-card class="pa-6 text-center mono-dialog" style="border-radius: 24px;">
           <v-card-title class="text-h5 font-weight-bold">결제 확인</v-card-title>
           <v-card-text class="text-body-1 py-4">
+            <div class="mb-2">
+              결제 수단: <strong>{{ paymentMethodName }}</strong>
+            </div>
             <div class="mb-4">
               총 <span class="font-weight-bold mono-highlight">{{ formatPrice(cartStore.finalPrice) }}원</span>을<br>
               결제하시겠습니까?
@@ -128,36 +122,14 @@
             </div>
           </v-card-text>
           <v-card-actions class="justify-center gap-4">
-            <v-btn variant="text" color="grey-darken-1" @click="cancelPayment" class="px-6"
+            <v-btn variant="text" color="grey-darken-1" @click="confirmDialog = false" class="px-6"
               style="font-size: 1.2rem;">취소</v-btn>
             <v-btn variant="flat" color="#166534" @click="processPayment" class="px-8 mono-confirm-btn"
-              style="font-size: 1.2rem; height: 50px;">결제하기</v-btn>
+              style="font-size: 1.2rem; height: 50px;" :loading="isLoading">결제하기</v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>
 
-      <!-- 간편결제 모달 (Payment Widget) -->
-      <v-dialog v-model="widgetDialog" max-width="550" max-height="600" persistent>
-        <v-card class="widget-modal-card">
-          <v-card-title class="widget-modal-header">
-            <span>간편결제</span>
-            <v-btn icon="mdi-close" variant="text" size="small" @click="closeWidgetDialog"></v-btn>
-          </v-card-title>
-
-          <v-card-text class="widget-modal-content">
-            <!-- 위젯이 렌더링될 영역 -->
-            <div id="payment-widget" class="widget-container"></div>
-          </v-card-text>
-
-          <v-card-actions class="widget-modal-actions">
-            <v-btn variant="outlined" color="grey" @click="closeWidgetDialog" class="flex-1">취소</v-btn>
-            <v-btn variant="flat" color="#166534" @click="handleWidgetPayment" :loading="isLoading"
-              class="flex-1">결제하기</v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
-
-      <!-- Toast Message -->
       <v-snackbar v-model="snackbar.show" location="top" :timeout="3000" flat class="kiosk-toast"
         :style="snackbar.color === 'error' ? '--toast-accent: #ff5252' : '--toast-accent: #4caf50'">
         <div class="toast-content">
@@ -166,18 +138,16 @@
           {{ snackbar.text }}
         </div>
       </v-snackbar>
-
     </div>
   </v-app>
 </template>
 
 <script setup>
-import { ref, onMounted, reactive, watch } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { ref, onMounted, reactive, computed } from 'vue';
+import { useRouter } from 'vue-router';
 import { useCartStore } from '@/store/cart';
 import { useUserStore } from '@/store/user';
 import { getUserCoupons } from '@/api/couponApi';
-import { useTossPayment } from '@/composables/useTossPayment';
 
 // Icon Imports
 import iconCart from '@/assets/Cart.png';
@@ -189,18 +159,25 @@ import iconArrowBack from '@/assets/arrow_back.png';
 import iconFinish from '@/assets/finish.png';
 
 const router = useRouter();
-const route = useRoute();
 const cartStore = useCartStore();
 const userStore = useUserStore();
-const { isLoading, requestTossPayment, initWidget, requestWidgetPayment, updateAmount } = useTossPayment();
 
 // State
 const paymentMethod = ref('card');
 const coupons = ref([]);
 const confirmDialog = ref(false);
-const widgetDialog = ref(false);  // 간편결제 모달
-const widgetInitialized = ref(false);  // 위젯 초기화 상태
+const isLoading = ref(false);
 const snackbar = reactive({ show: false, text: '', color: 'success' });
+
+// Computed
+const paymentMethodName = computed(() => {
+  switch (paymentMethod.value) {
+    case 'card': return '신용카드';
+    case 'mobile': return '간편결제';
+    case 'point': return '포인트';
+    default: return '';
+  }
+});
 
 // Methods
 const formatPrice = (price) => price.toLocaleString();
@@ -214,7 +191,6 @@ const formatDate = (dateStr) => {
 const fetchCoupons = async () => {
   const userId = userStore.userInfo?.user_id;
   if (!userId) return;
-
   try {
     const data = await getUserCoupons(userId);
     coupons.value = (data.coupons || []).filter(c => !c.is_used);
@@ -229,11 +205,6 @@ const selectCoupon = (coupon) => {
   } else {
     cartStore.applyCoupon(coupon);
   }
-
-  // 위젯이 초기화되어 있으면 금액 업데이트
-  if (widgetInitialized.value) {
-    updateAmount(cartStore.finalPrice);
-  }
 };
 
 const isSelected = (coupon) => {
@@ -241,9 +212,11 @@ const isSelected = (coupon) => {
 };
 
 const goBack = () => router.go(-1);
-const finishShopping = () => confirmDialog.value = true;
-const cancelPayment = () => confirmDialog.value = false;
 const goToCart = () => router.push('/cart');
+
+const openConfirmDialog = () => {
+  confirmDialog.value = true;
+};
 
 const handleSuccess = () => {
   snackbar.text = '결제가 성공적으로 완료되었습니다!';
@@ -254,106 +227,27 @@ const handleSuccess = () => {
 
   setTimeout(() => {
     router.push('/finish');
-  }, 1500);
+  }, 1000);
 };
 
-const handleFail = (msg) => {
-  snackbar.text = `결제 실패: ${msg}`;
-  snackbar.color = 'error';
-  snackbar.show = true;
-};
-
-// 간편결제 모달 열기
-const openWidgetDialog = async () => {
-  widgetDialog.value = true;
-
-  // 위젯 초기화 (한 번만)
-  if (!widgetInitialized.value) {
-    try {
-      await initWidget('#payment-widget', cartStore.finalPrice);
-      widgetInitialized.value = true;
-    } catch (error) {
-      console.error('위젯 초기화 실패:', error);
-      handleFail('간편결제를 불러오는 중 오류가 발생했습니다.');
-      widgetDialog.value = false;
-    }
-  } else {
-    // 이미 초기화되어 있으면 금액만 업데이트
-    updateAmount(cartStore.finalPrice);
-  }
-};
-
-// 간편결제 모달 닫기
-const closeWidgetDialog = () => {
-  widgetDialog.value = false;
-};
-
-// 위젯으로 결제 요청
-const handleWidgetPayment = async () => {
-  try {
-    await requestWidgetPayment({
-      amount: cartStore.finalPrice,
-      orderName: '카터가든 상품 결제'
-    });
-  } catch (error) {
-    console.error('결제 처리 에러:', error);
-
-    if (error.message && error.message.includes('취소')) {
-      snackbar.text = '결제가 취소되었습니다.';
-      snackbar.color = 'error';
-      snackbar.show = true;
-    } else {
-      handleFail(error.message || '결제 요청 중 오류가 발생했습니다.');
-    }
-  }
-};
-
-// 결제 프로세스
-const processPayment = async () => {
+// 가상 결제 프로세스 (모든 결제 수단 통합)
+const processPayment = () => {
+  // 로딩 상태를 보여주고 싶지 않다면 isLoading 관련 코드를 빼도 무방합니다.
+  isLoading.value = true;
+  
+  // 지연 시간 없이 즉시 실행
+  isLoading.value = false;
   confirmDialog.value = false;
-
-  try {
-    // 1. 포인트 결제인 경우
-    if (paymentMethod.value === 'point') {
-      handleSuccess();
-      return;
-    }
-
-    // 2. 간편결제 - 모달 열기
-    if (paymentMethod.value === 'mobile') {
-      openWidgetDialog();
-      return;
-    }
-
-    // 3. 신용카드 결제
-    if (paymentMethod.value === 'card') {
-      await requestTossPayment({
-        paymentMethod: paymentMethod.value,
-        mobilePayMethod: null,
-        amount: cartStore.finalPrice,
-        orderName: '카터가든 상품 결제'
-      });
-    }
-
-  } catch (error) {
-    handleFail('결제 시스템을 불러오는 중 오류가 발생했습니다.');
-  }
+  handleSuccess();
 };
 
-// URL 쿼리 파라미터 확인
 onMounted(() => {
   fetchCoupons();
-
-  const { code, message } = route.query;
-
-  if (code) {
-    handleFail(message);
-    router.replace({ query: null });
-  }
 });
 </script>
 
 <style scoped>
+/* 기존 스타일 그대로 유지 (불필요한 위젯 관련 스타일 제외) */
 * {
   box-sizing: border-box;
 }
@@ -733,52 +627,6 @@ onMounted(() => {
   color: #fff;
   background-color: #166534;
   border-radius: 12px;
-}
-
-.widget-modal-card {
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.widget-modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
-  border-bottom: 1px solid #e5e7eb;
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: #166534;
-}
-
-.widget-modal-content {
-  flex: 1;
-  overflow-y: auto;
-  padding: 16px;
-  max-height: 450px;
-}
-
-.widget-container {
-  width: 100%;
-  min-height: 400px;
-}
-
-.widget-container :deep(iframe) {
-  max-width: 100%;
-  border: none;
-}
-
-.widget-modal-actions {
-  padding: 16px;
-  border-top: 1px solid #e5e7eb;
-  gap: 12px;
-}
-
-.widget-modal-actions .v-btn {
-  height: 48px;
-  font-size: 1.1rem;
-  font-weight: 600;
 }
 
 .kiosk-toast :deep(.v-snackbar__wrapper) {
