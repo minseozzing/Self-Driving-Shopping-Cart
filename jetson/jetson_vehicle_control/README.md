@@ -25,14 +25,14 @@ ROS 2 Humble 환경에서 IMU, Encoder(Odom), LiDAR 데이터를 융합하여 �
 
 ```bash
 # 1. 워크스페이스 이동
-cd ~/S14P11D201/jetson/ros2_ws
+cd ~/ros2_ws
 
 # 2. 변경된 패키지 빌드 (ekf.yaml 반영)
 colcon build --packages-select simple_imu
 
 # 3. 환경 소싱 (모든 터미널에서 실행)
 source /opt/ros/humble/setup.bash
-source ~/S14P11D201/jetson/ros2_ws/install/setup.bash
+source ~/ros2_ws/install/setup.bash
 
 ```
 

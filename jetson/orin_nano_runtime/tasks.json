@@ -5,13 +5,13 @@
         {
             "label": "1. 다리 (Odom)",
             "type": "shell",
-            "command": "source /opt/ros/humble/setup.bash && source /home/d201/S14P11D201/jetson/ros2_ws/install/setup.bash && python3 /home/d201/S14P11D201/jetson/jetson_vehicle_control/5_odom_publisher.py",
+            "command": "source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && python3 /home/d201/S14P11D201/jetson/jetson_vehicle_control/5_odom_publisher.py",
             "presentation": { "group": "base", "reveal": "always", "panel": "new" }
         },
         {
             "label": "2. 눈 (LiDAR)",
             "type": "shell",
-            "command": "source /opt/ros/humble/setup.bash && source /home/d201/S14P11D201/jetson/ros2_ws/install/setup.bash && ros2 launch ydlidar_ros2_driver ydlidar_launch.py",
+            "command": "source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && ros2 launch ydlidar_ros2_driver ydlidar_launch.py",
             "presentation": { "group": "base", "reveal": "always", "panel": "new" }
         },
         {
@@ -25,13 +25,13 @@
         {
             "label": "4. 뇌-센서 (IMU)",
             "type": "shell",
-            "command": "source ~/S14P11D201/jetson/ros2_ws/install/setup.bash && python3 ~/S14P11D201/jetson/jetson_vehicle_control/6_imu_publisher.py",
+            "command": "source ~/ros2_ws/install/setup.bash && python3 ~/S14P11D201/jetson/jetson_vehicle_control/6_imu_publisher.py",
             "presentation": { "group": "manual", "reveal": "always", "panel": "new" }
         },
         {
             "label": "5. 뇌-연산 (Fusion)",
             "type": "shell",
-            "command": "source ~/S14P11D201/jetson/ros2_ws/install/setup.bash && python3 ~/S14P11D201/jetson/jetson_vehicle_control/7_straight_drive_fusion.py",
+            "command": "source ~/ros2_ws/install/setup.bash && python3 ~/S14P11D201/jetson/jetson_vehicle_control/7_straight_drive_fusion.py",
             "presentation": { "group": "manual", "reveal": "always", "panel": "new" }
         },
         {
@@ -43,13 +43,13 @@
         {
             "label": "7. 통신브릿지 (Rosbridge)",
             "type": "shell",
-            "command": "source /opt/ros/humble/setup.bash && source ~/S14P11D201/jetson/ros2_ws/install/setup.bash && ros2 run rosbridge_server rosbridge_websocket",
+            "command": "source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && ros2 run rosbridge_server rosbridge_websocket",
             "presentation": { "group": "manual", "reveal": "always", "panel": "new" }
         },
         {
             "label": "8. 영상서버 (Video)",
             "type": "shell",
-            "command": "source /opt/ros/humble/setup.bash && source ~/S14P11D201/jetson/ros2_ws/install/setup.bash && ros2 run web_video_server web_video_server --ros-args -p port:=8080",
+            "command": "source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && ros2 run web_video_server web_video_server --ros-args -p port:=8080",
             "presentation": { "group": "manual", "reveal": "always", "panel": "new" }
         },
 
@@ -57,7 +57,7 @@
         {
             "label": "10. 뇌 (IMU+EKF)",
             "type": "shell",
-            "command": "source /opt/ros/humble/setup.bash && source /home/d201/S14P11D201/jetson/ros2_ws/install/setup.bash && ros2 launch simple_imu imu_ekf_launch.py",
+            "command": "source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && ros2 launch simple_imu imu_ekf_launch.py",
             "presentation": { "group": "auto", "reveal": "always", "panel": "new" }
         },
         {
