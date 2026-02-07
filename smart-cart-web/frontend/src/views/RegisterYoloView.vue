@@ -54,7 +54,7 @@ const isRegisterDone = ref(false);
 // 영상 스트리밍 URL
 // ==========================================
 const videoUrl = computed(() => {
-  return `http://${JETSON_IP}:${JETSON_VIDEO_PORT}/stream?topic=/yolo_result&type=mjpeg&quality=50`;
+  return `http://${JETSON_IP}:${JETSON_VIDEO_PORT}/stream?topic=/yolo_result&type=compressed&quality=50`;
 });
 
 // ==========================================
@@ -78,8 +78,8 @@ const checkConnection = () => {
     attempts++;
     if (rosManager.isConnected) {
       isConnected.value = true;
-      console.log('ROS Manager connected. Sending FOLLOW command.');
-      rosManager.sendMode('FOLLOW');
+      console.log('ROS Manager connected. Sending REGISTER command.');
+      rosManager.sendMode('REGISTER');
       clearInterval(interval);
     } else if (attempts > 10) {
       console.warn('ROS Manager not connected after 5 seconds.');

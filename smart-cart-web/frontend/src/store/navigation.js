@@ -22,6 +22,15 @@ export const useNavigationStore = defineStore('navigation', {
     updateRobotLocation({ x, y }) {
       this.robotCurrentX = x;
       this.robotCurrentY = y;
+
+      // Keep fallback start code aligned with real robot position
+      if (this.mapLoaded && this.graph && this.graph.nodes) {
+        const { code, distance } = this.graph.findNearestNodeWithDistance(x, y);
+        // 노드 간격이 1m일 때 스냅 임계치 0.5m
+        if (code && distance <= 0.5) {
+          this.currentLocationCode = code;
+        }
+      }
     },
 
     // 맵 데이터 초기화

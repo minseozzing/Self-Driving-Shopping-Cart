@@ -37,6 +37,21 @@ export class Graph {
     return nearestCode;
   }
 
+  findNearestNodeWithDistance(x, y) {
+    let nearestCode = null;
+    let minDistance = Infinity;
+
+    Object.entries(this.nodes).forEach(([code, node]) => {
+      const dist = calcDistance(x, y, node.x, node.y);
+      if (dist < minDistance) {
+        minDistance = dist;
+        nearestCode = code;
+      }
+    });
+
+    return { code: nearestCode, distance: minDistance };
+  }
+
   // 최단 경로 탐색
   findPath(startCode, endCode) {
     const distances = {};

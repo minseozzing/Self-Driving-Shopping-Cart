@@ -28,7 +28,6 @@ onMounted(() => {
           if (storage) {
             // 로봇의 물리적 위치(AMCL)와 논리적 위치(Store)를 모두 저장소 위치로 초기화
             rosManager.sendInitialPose(storage.pos_x, storage.pos_y);
-            navStore.setCurrentLocation(storage.location_code);
 
             console.log(`반납 완료: 현재 위치가 ${storage.location_code}로 초기화되었습니다.`);
           }
