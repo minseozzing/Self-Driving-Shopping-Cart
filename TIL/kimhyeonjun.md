@@ -1119,3 +1119,158 @@ pip3 install ultralytics --break-system-packages
 - Rosbridge 및 Web Video Server 연결 상태 점검
 - 수정된 simulation_launch.py로 Gazebo 시뮬레이션 전체 플로우 테스트
 - 시뮬레이션과 실제 하드웨어 간 동작 차이점 문서화
+
+# 2025-02-06 TIL : ROS2 토픽 통신 디버깅 및 Jetson 메모리 최적화
+
+## 오늘 한 일
+
+### 1. ROS2 Launch 파일과 Detector 노드 분석
+- `real_robot_launch.py`: SSH 환경에서 하드웨어 드라이버와 Nav2 시스템 실행
+- `detector_node.py`: Docker 환경에서 YOLO + ReID 기반 사람 추적 노드 실행
+- 두 환경 간 토픽 통신 구조 파악
+
+### 2. 로그 비교를 통한 통신 검증 방법 학습
+```bash
+# 토픽 발행 속도 확인
+ros2 topic hz /yolo_result
+
+# 토픽 헤더 정보 확인
+ros2 topic echo /yolo_result --field header --once
+
+# 전체 토픽 리스트 확인
+ros2 topic list
+```
+
+### 3. Jetson Orin Nano 메모리 부족 문제 발생
+- 아침에는 정상 작동했으나 오후에 메모리 초과 오류 발생
+- 메모리 누수 가능성 확인
+
+---
+
+## 배운 점
+
+### ROS2 토픽 통신 디버깅 절차
+1. **토픽 존재 여부 확인**: `ros2 topic list`로 토픽이 실제로 발행되는지 확인
+2. **발행 속도 확인**: `ros2 topic hz`로 정상적으로 데이터가 흐르는지 확인 (15-30Hz 정상)
+3. **헤더 정보 확인**: 타임스탬프와 frame_id가 올바른지 확인
+
+### Jetson Orin Nano 메모리 최적화 전략
+1. **TensorRT 변환**: YOLO 모델을 TensorRT 엔진으로 변환 시 메모리 40% 감소, 속도 2-3배 향상
+2. **PyTorch CUDA 설정**: `PYTORCH_CUDA_ALLOC_CONF` 환경변수로 메모리 단편화 방지
+3. **갤러리 크기 축소**: 100개 → 30개로 줄여도 인식 정확도는 거의 동일
+4. **명시적 메모리 정리**: 
+   - `torch.no_grad()` 사용으로 gradient 계산 방지
+   - 30프레임마다 캐시 정리
+   - `torch.cuda.empty_cache()` 주기적 실행
+
+### SSH 세션의 경량성
+- SSH 터미널은 1-2MB만 사용하므로 여러 세션 동시 접속 가능
+- tmux를 사용하면 1개 SSH 세션으로 여러 창 관리 가능 (3-5MB)
+- 메모리 부족 상황에서도 안심하고 사용 가능
+
+---
+
+## 어려웠던 점 & 해결
+
+### 문제 1: Launch 파일과 Detector 간 토픽 이름 불일치 가능성
+**증상**: 
+- Launch 파일: `/camera/image_raw` 발행
+- Detector: `/image_raw` 구독
+
+**해결 방법**:
+```python
+# Launch 파일에서 remap 추가
+usb_cam_node = Node(
+    package='usb_cam',
+    executable='usb_cam_node_exe',
+    remappings=[('/camera/image_raw', '/image_raw')]
+)
+```
+
+### 문제 2: 메모리 누수로 인한 갑작스러운 OOM 에러
+**원인 분석**:
+1. YOLO 모델 로딩 후 `del` 처리 누락
+2. ReID 특징 추출 시 `torch.no_grad()` 누락
+3. 캐시가 무한정 누적
+4. 이전 실행의 좀비 프로세스가 메모리 점유
+
+**해결 방법**:
+```python
+# 1. 모델 변환 후 명시적 삭제
+if not os.path.exists(engine_path):
+    temp_model = YOLO(YOLO_MODEL)
+    temp_model.export(format='engine', half=True, imgsz=320)
+    del temp_model
+    torch.cuda.empty_cache()
+    gc.collect()
+
+# 2. ReID 추론 시 gradient 방지
+def get_body_embedding(self, frame, box):
+    # ...
+    with torch.no_grad():
+        embedding = self.reid(crop).cpu().detach().numpy()
+    del crop
+    return embedding
+
+# 3. 주기적 캐시 정리
+if self.frame_count % 30 == 0:
+    self.cached_results = {k: v for k, v in self.cached_results.items() 
+                          if k in current_ids}
+    torch.cuda.empty_cache()
+
+# 4. 시스템 정리
+# 프로세스 강제 종료
+pkill -9 -f detector_node.py
+docker stop $(docker ps -aq)
+
+# 시스템 캐시 정리
+sudo sh -c 'echo 3 > /proc/sys/vm/drop_caches'
+```
+
+### 문제 3: 메모리 모니터링 필요성
+**해결**:
+```python
+# 메모리 모니터링 타이머 추가
+def check_memory(self):
+    if self.device.type == 'cuda':
+        allocated = torch.cuda.memory_allocated() / (1024**3)
+        total = torch.cuda.get_device_properties(0).total_memory / (1024**3)
+        gpu_usage = (allocated / total) * 100
+        
+        if gpu_usage > 90:
+            self.force_cleanup()
+
+# 강제 정리 메서드
+def force_cleanup(self):
+    self.cached_results.clear()
+    if len(self.owner_gallery) > 15:
+        self.owner_gallery = self.owner_gallery[-15:]
+    gc.collect()
+    torch.cuda.empty_cache()
+```
+
+---
+
+## 느낀점
+
+1. **하드웨어 제약 속에서의 개발의 어려움**: Jetson Orin Nano의 제한된 메모리 환경에서 AI 모델을 돌리려면 단순히 코드가 작동하는 것을 넘어서 메모리 관리까지 철저히 해야 한다는 것을 실감했다.
+
+2. **디버깅의 중요성**: 아침에는 작동했던 코드가 오후에 안 되는 상황을 통해, 메모리 누수처럼 시간이 지나면서 누적되는 문제의 존재를 알게 되었다. 주기적인 리소스 정리가 필수적이다.
+
+3. **체계적인 문제 해결**: ROS2 토픽 통신 문제를 해결할 때 단계적으로 확인하는 방법(토픽 존재 → 발행 속도 → 헤더 정보)을 배웠고, 이런 체계적 접근이 효율적인 디버깅에 도움이 된다는 것을 느꼈다.
+
+4. **최적화의 균형**: 성능을 유지하면서 메모리를 줄이는 것이 쉽지 않지만, TensorRT 변환처럼 두 마리 토끼를 다 잡을 수 있는 방법도 있다는 것을 알게 되었다.
+
+---
+
+## 내일 할 일
+
+### 1. 안정성 테스트
+- 장시간 실행 테스트 (1시간 이상)
+- 메모리 누수 재발 여부 확인
+- 프로세스 종료 시 리소스가 제대로 해제되는지 확인
+
+### 5. 문서화
+- 메모리 최적화 가이드 작성
+- 디버깅 체크리스트 정리
+- 팀원들과 공유할 트러블슈팅 문서 작성

@@ -213,10 +213,10 @@ const moveRobotToProduct = async (product) => {
 
   if (payload) {
     console.log(`Sending Navigation Payload: ${navStore.currentLocationCode} -> ${targetCode}`);
+    rosManager.sendMode('NAV');
     rosManager.sendDestination(payload);
 
     // 논리적 현재 위치 업데이트
-    navStore.setCurrentLocation(targetCode);
   } else {
     console.error("경로를 찾을 수 없습니다.");
   }
