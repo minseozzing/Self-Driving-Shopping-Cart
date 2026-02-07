@@ -16,11 +16,8 @@
         </section>
 
         <section class="panel map-panel" aria-label="지도">
-          <div class="map-body">
-            <!-- 로봇 맵 컴포넌트로 교체하거나 위치 정보 전달 가능 -->
-            <div class="map-placeholder">
-              목적지: ({{ destX }}, {{ destY }})
-            </div>
+          <div class="map-body" ref="mapContainer">
+            <canvas ref="mapCanvas" class="map-canvas"></canvas>
           </div>
         </section>
       </div>
@@ -49,17 +46,116 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import moveIcon from '@/assets/move.png'
 import pauseIcon from '@/assets/Stop.png'
 import playIcon from '@/assets/play.png'
 import locationIcon from '@/assets/location.png'
+import martMapImg from '@/assets/mart_high_res.png'
 import rosManager from '@/api/rosManager'
+import { MAP_INFO } from '@/config'
+import { useNavigationStore } from '@/store/navigation'
+import * as mapRenderer from '@/utils/mapRenderer'
 
 const route = useRoute()
 const router = useRouter()
+const navStore = useNavigationStore()
 const isPaused = ref(false)
+
+const mapCanvas = ref(null)
+const mapContainer = ref(null)
+const robotPath = ref([])
+const currentPose = ref({ x: 0, y: 0 })
+const mapImage = new Image()
+let imageLoaded = false
+
+// Map adjustment settings
+const mapConfig = {
+  zoom: 1.3,       // 130% 확대
+  offsetX: -0.25,  // 왼쪽으로 25% 이동
+  offsetY: -0.165  // 위쪽으로 16.5% 이동
+}
+
+mapImage.src = martMapImg
+mapImage.onload = () => {
+  imageLoaded = true
+  drawMap()
+}
+
+// Waypoints from store (Dijkstra path)
+const waypoints = computed(() => navStore.plannedWaypoints || [])
+
+const drawMap = () => {
+  if (!imageLoaded || !mapCanvas.value) return
+  const canvas = mapCanvas.value
+  const ctx = canvas.getContext('2d')
+
+  const container = mapContainer.value
+  if (container) {
+    canvas.width = container.clientWidth
+    canvas.height = container.clientHeight
+  }
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  
+  // 1. Draw Background
+  mapRenderer.drawBackground(ctx, mapImage, canvas, mapConfig)
+
+  // 2. Draw Planned Path
+  mapRenderer.drawPath(ctx, waypoints.value, canvas, mapImage, mapConfig, {
+    color: 'rgba(59, 130, 246, 0.4)',
+    lineWidth: 4,
+    dashed: [10, 8]
+  })
+
+  // 3. Draw Traveled Path
+  mapRenderer.drawPath(ctx, robotPath.value, canvas, mapImage, mapConfig, {
+    color: '#22C55E',
+    lineWidth: 6
+  })
+
+  // 4. Draw Destination
+  const destX = parseFloat(route.query.x || 0)
+  const destY = parseFloat(route.query.y || 0)
+  mapRenderer.drawMarker(ctx, destX, destY, canvas, mapImage, mapConfig, {
+    color: '#3B82F6',
+    radius: 12,
+    strokeColor: 'white',
+    strokeWidth: 3
+  })
+
+  // 5. Draw Robot Position
+  mapRenderer.drawMarker(ctx, currentPose.value.x, currentPose.value.y, canvas, mapImage, mapConfig, {
+    color: '#EF4444',
+    radius: 10,
+    strokeColor: 'white',
+    strokeWidth: 2
+  })
+}
+
+onMounted(() => {
+  rosManager.onPoseUpdate((pose) => {
+    currentPose.value = { x: pose.x, y: pose.y }
+    // Only add to path if moved significantly to reduce points
+    const lastPoint = robotPath.value[robotPath.value.length - 1]
+    if (!lastPoint || Math.hypot(lastPoint.x - pose.x, lastPoint.y - pose.y) > 0.05) {
+      robotPath.value.push({ x: pose.x, y: pose.y })
+    }
+    drawMap()
+  })
+
+  // Initial draw
+  if (imageLoaded) drawMap()
+
+  // Handle window resize to keep map responsive if needed
+  window.addEventListener('resize', drawMap)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', drawMap)
+  rosManager.onPoseUpdate(null) // Unsubscribe
+})
 
 const source = computed(() => {
   const querySource = String(route.query.from || '')
@@ -159,6 +255,13 @@ const togglePause = () => {
   background: #f9fafc;
   border-radius: 15px;
   border: 1px solid #eef0f3;
+  overflow: hidden;
+}
+
+.map-canvas {
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
 }
 
 .status {

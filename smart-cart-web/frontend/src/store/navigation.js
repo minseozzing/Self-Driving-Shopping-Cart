@@ -9,7 +9,8 @@ export const useNavigationStore = defineStore('navigation', {
     mapLoaded: false,
     currentLocationCode: 'STOR-001', // 초기 위치 (카트보관함)
     robotCurrentX: null,
-    robotCurrentY: null
+    robotCurrentY: null,
+    plannedWaypoints: [] // [추가] 계획된 경로 저장용
   }),
 
   actions: {
@@ -49,7 +50,10 @@ export const useNavigationStore = defineStore('navigation', {
       }
 
       const pathCodes = this.graph.findPath(actualStartCode, endCode);
-      if (!pathCodes) return null;
+      if (!pathCodes) {
+        this.plannedWaypoints = [];
+        return null;
+      }
 
       const waypoints = pathCodes.map((code, index) => {
         const node = this.graph.nodes[code];
@@ -73,6 +77,8 @@ export const useNavigationStore = defineStore('navigation', {
           w: orientation.w
         };
       });
+
+      this.plannedWaypoints = waypoints; // [추가] 경로 저장
 
       return {
         command: "navigate_waypoints",
