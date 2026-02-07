@@ -10,28 +10,30 @@ export const useNavigationStore = defineStore('navigation', {
     currentLocationCode: 'STOR-001', // 초기 위치 (카트보관함)
     robotCurrentX: null,
     robotCurrentY: null,
+    lastDestX: null, // [추가] 시연용: 마지막 목적지 X
+    lastDestY: null, // [추가] 시연용: 마지막 목적지 Y
     plannedWaypoints: [] // [추가] 계획된 경로 저장용
   }),
 
   actions: {
+    // 마지막 목적지 좌표 강제 업데이트 (시연용)
+    setLastDestination(x, y) {
+      this.lastDestX = x;
+      this.lastDestY = y;
+      console.log(`[Demo Mode] Next start point reserved: (${x}, ${y})`);
+    },
+
     // 현재 위치 업데이트 (수동 혹은 로직상)
     setCurrentLocation(code) {
       this.currentLocationCode = code;
     },
 
     // 로봇 실시간 좌표 업데이트
-    updateRobotLocation({ x, y }) {
+    updateRobotLocation(data) {
+      if (!data) return;
+      const { x, y } = data;
       this.robotCurrentX = x;
       this.robotCurrentY = y;
-
-      // Keep fallback start code aligned with real robot position
-      if (this.mapLoaded && this.graph && this.graph.nodes) {
-        const { code, distance } = this.graph.findNearestNodeWithDistance(x, y);
-        // 노드 간격이 1m일 때 스냅 임계치 0.5m
-        if (code && distance <= 0.5) {
-          this.currentLocationCode = code;
-        }
-      }
     },
 
     // 맵 데이터 초기화
@@ -49,8 +51,16 @@ export const useNavigationStore = defineStore('navigation', {
     getNavigationPayload(startCode, endCode) {
       let actualStartCode = startCode;
 
-      // 로봇의 현재 좌표가 있다면, 가장 가까운 노드를 시작점으로 변경
-      if (this.robotCurrentX !== null && this.robotCurrentY !== null) {
+      // [시연용] 마지막 목적지 좌표가 있다면 최우선 시작점으로 사용
+      if (this.lastDestX !== null && this.lastDestY !== null) {
+        const nearest = this.graph.findNearestNode(this.lastDestX, this.lastDestY);
+        if (nearest) {
+          actualStartCode = nearest;
+          console.log(`[Demo Mode] Start Adjusted to Last Dest: ${nearest}`);
+        }
+      }
+      // [기존] 실시간 좌표 기반 시작점 변경
+      else if (this.robotCurrentX !== null && this.robotCurrentY !== null) {
         const nearest = this.graph.findNearestNode(this.robotCurrentX, this.robotCurrentY);
         if (nearest) {
           actualStartCode = nearest;

@@ -66,7 +66,7 @@ const isPaused = ref(false)
 const mapCanvas = ref(null)
 const mapContainer = ref(null)
 const robotPath = ref([])
-const currentPose = ref({ x: 0, y: 0 })
+const currentPose = ref(null)
 const mapImage = new Image()
 let imageLoaded = false
 
@@ -126,35 +126,37 @@ const drawMap = () => {
   })
 
   // 5. Draw Robot Position
-  mapRenderer.drawMarker(ctx, currentPose.value.x, currentPose.value.y, canvas, mapImage, mapConfig, {
-    color: '#EF4444',
-    radius: 10,
-    strokeColor: 'white',
-    strokeWidth: 2
-  })
+  // ROS 데이터가 없으면 시연용 마지막 목적지(현재 출발지)를 사용
+  const displayPose = currentPose.value || { x: navStore.lastDestX, y: navStore.lastDestY }
+
+  if (displayPose.x !== null && displayPose.y !== null) {
+    mapRenderer.drawMarker(ctx, displayPose.x, displayPose.y, canvas, mapImage, mapConfig, {
+      color: '#EF4444',
+      radius: 10,
+      strokeColor: 'white',
+      strokeWidth: 2
+    })
+  }
+}
+
+const poseUpdateHandler = (pose) => {
+  currentPose.value = { x: pose.x, y: pose.y }
+  const lastPoint = robotPath.value[robotPath.value.length - 1]
+  if (!lastPoint || Math.hypot(lastPoint.x - pose.x, lastPoint.y - pose.y) > 0.05) {
+    robotPath.value.push({ x: pose.x, y: pose.y })
+  }
+  drawMap()
 }
 
 onMounted(() => {
-  rosManager.onPoseUpdate((pose) => {
-    currentPose.value = { x: pose.x, y: pose.y }
-    // Only add to path if moved significantly to reduce points
-    const lastPoint = robotPath.value[robotPath.value.length - 1]
-    if (!lastPoint || Math.hypot(lastPoint.x - pose.x, lastPoint.y - pose.y) > 0.05) {
-      robotPath.value.push({ x: pose.x, y: pose.y })
-    }
-    drawMap()
-  })
-
-  // Initial draw
+  rosManager.onPoseUpdate(poseUpdateHandler)
   if (imageLoaded) drawMap()
-
-  // Handle window resize to keep map responsive if needed
   window.addEventListener('resize', drawMap)
 })
 
 onUnmounted(() => {
   window.removeEventListener('resize', drawMap)
-  rosManager.onPoseUpdate(null) // Unsubscribe
+  rosManager.offPoseUpdate(poseUpdateHandler)
 })
 
 const source = computed(() => {
@@ -162,15 +164,9 @@ const source = computed(() => {
   if (querySource === 'finish' || querySource === 'products') {
     return querySource
   }
-
   const historyBack = router.options.history.state.back || ''
-  if (historyBack.includes('/finish')) {
-    return 'finish'
-  }
-  if (historyBack.includes('/products')) {
-    return 'products'
-  }
-
+  if (historyBack.includes('/finish')) return 'finish'
+  if (historyBack.includes('/products')) return 'products'
   return 'products'
 })
 
@@ -188,14 +184,11 @@ const destinationCode = computed(() => {
   return route.query.code || '-';
 });
 
-const destX = computed(() => route.query.x || 0);
-const destY = computed(() => route.query.y || 0);
-
 const pauseLabel = computed(() =>
   isPaused.value ? '주행 시작' : '일시 정지'
 )
 
-const iconSrc = computed(() => moveIcon) // Assuming move.png for exploration
+const iconSrc = computed(() => moveIcon)
 
 const btnIconSrc = computed(() =>
   isPaused.value ? playIcon : pauseIcon
@@ -207,7 +200,6 @@ const goBack = () => {
 
 const togglePause = () => {
   isPaused.value = !isPaused.value
-  // 로봇에게 정지/재개 명령 전송
   const command = isPaused.value ? 'STOP' : 'RESUME';
   rosManager.sendMode(command);
 }

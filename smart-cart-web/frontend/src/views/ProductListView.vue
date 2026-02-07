@@ -216,7 +216,9 @@ const moveRobotToProduct = async (product) => {
     rosManager.sendMode('NAV');
     rosManager.sendDestination(payload);
 
-    // 논리적 현재 위치 업데이트
+    // 논리적 현재 위치 및 마지막 목적지 좌표 업데이트 (시연용)
+    navStore.setCurrentLocation(targetCode);
+    navStore.setLastDestination(product.location?.pos_x || 0, product.location?.pos_y || 0);
   } else {
     console.error("경로를 찾을 수 없습니다.");
   }

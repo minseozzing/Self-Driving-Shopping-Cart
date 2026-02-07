@@ -29,6 +29,8 @@ onMounted(async () => {
         // ROS 연결 대기 후 전송 (약간의 딜레이 필요할 수 있음)
         setTimeout(() => {
           rosManager.sendInitialPose(storage.pos_x, storage.pos_y);
+          // 시연용 초기 출발지 설정
+          navigationStore.setLastDestination(storage.pos_x, storage.pos_y);
           sessionStorage.setItem('robot_initialized', 'true');
           console.log('초기 위치 설정 완료 (최초 1회)');
         }, 1000);

@@ -142,6 +142,9 @@ const goThanks = async () => {
       const payload = navStore.getNavigationPayload(navStore.currentLocationCode, storageLocation.location_code);
       if (payload) {
         rosManager.sendDestination(payload);
+        // 시연용 좌표 및 코드 보정
+        navStore.setCurrentLocation(storageLocation.location_code);
+        navStore.setLastDestination(storageLocation.pos_x, storageLocation.pos_y);
       } else {
         console.error("반납 경로 생성 실패");
       }
@@ -171,6 +174,9 @@ const goGuide = async () => {
 
   if (payload) {
     rosManager.sendDestination(payload);
+    // 시연용 좌표 및 코드 보정
+    navStore.setCurrentLocation(targetCode);
+    navStore.setLastDestination(selectedLocation.value.pos_x, selectedLocation.value.pos_y);
   } else {
     console.error("주차장 경로 생성 실패");
   }

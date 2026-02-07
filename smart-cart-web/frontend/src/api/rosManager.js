@@ -10,8 +10,8 @@ class RosManager {
     this.poseTopic = null;
     this.initPoseTopic = null;
     this.statusTopic = null;
-    this.poseCallback = null;
     this.statusListeners = [];
+    this.poseListeners = [];
 
     this.connect();
   }
@@ -80,13 +80,11 @@ class RosManager {
     });
 
     this.poseTopic.subscribe((message) => {
-      if (this.poseCallback) {
-        try {
-          const data = JSON.parse(message.data);
-          this.poseCallback(data);
-        } catch (e) {
-          console.error('Failed to parse pose:', e);
-        }
+      try {
+        const data = JSON.parse(message.data);
+        this.poseListeners.forEach((callback) => callback(data));
+      } catch (e) {
+        console.error('Failed to parse pose:', e);
       }
     });
   }
@@ -96,7 +94,13 @@ class RosManager {
   }
 
   onPoseUpdate(callback) {
-    this.poseCallback = callback;
+    if (typeof callback === 'function') {
+      this.poseListeners.push(callback);
+    }
+  }
+
+  offPoseUpdate(callback) {
+    this.poseListeners = this.poseListeners.filter((cb) => cb !== callback);
   }
 
   /**
