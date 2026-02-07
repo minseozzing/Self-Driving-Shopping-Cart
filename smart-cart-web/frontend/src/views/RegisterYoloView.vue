@@ -54,7 +54,7 @@ const isRegisterDone = ref(false);
 // 영상 스트리밍 URL
 // ==========================================
 const videoUrl = computed(() => {
-  return `http://${JETSON_IP}:${JETSON_VIDEO_PORT}/stream?topic=/yolo_result&type=compressed&quality=50`;
+  return `http://${JETSON_IP}:${JETSON_VIDEO_PORT}/stream?topic=/yolo_result`;
 });
 
 // ==========================================
