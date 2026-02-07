@@ -89,7 +89,7 @@ INSERT INTO products (category_id, location_id, product_name, price, image_url, 
 (2, 9, '주방세제 퐁퐁', 3500, '/생활용품/주방세제 퐁퐁.webp', '기름기 제거 탁월'),
 (2, 9, '지퍼백', 2500, '/생활용품/지퍼백.webp', '신선 보관의 필수품'),					-- 실제 사용
 (2, 9, '칫솔 세트', 4000, '/생활용품/칫솔 세트.webp', '미세모 4개입'),
-(2, 9, '크리넥스 두루마리 휴지', 18000, '/생활용품/크리넥스 두루마리 휴지.webp', '부드러운 3겹'),		-- 실제 사용
+(2, 5, '크리넥스 두루마리 휴지', 18000, '/생활용품/크리넥스 두루마리 휴지.webp', '부드러운 3겹'),		-- 실제 사용
 (2, 9, '페리오 치약', 1200, '/생활용품/페리오 치약.webp', '상쾌한 구강 관리'),
 (2, 14, '일회용 나무젓가락 50입', 2500, '/생활용품/일회용 나무젓가락 50입.webp', '캠핑 및 배달용 필수 아이템');		-- 실제 사용
 
@@ -147,3 +147,5 @@ SELECT product_id, category_name, product_name, image_url, location_code
 FROM products 
 JOIN categories ON products.category_id = categories.category_id
 JOIN locations ON products.location_id = locations.location_id;
+
+SELECT * from locations;
