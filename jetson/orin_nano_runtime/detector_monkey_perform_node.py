@@ -36,6 +36,7 @@ class SmartYoloDetector(Node):
         self.declare_parameter("conf_thres", 0.35)
         self.declare_parameter("iou_thres", 0.5)
         self.declare_parameter("frame_skip", 1)
+        self.declare_parameter("start_active", False)
 
         self.image_topic = self.get_parameter("image_topic").value
         self.result_topic = self.get_parameter("result_topic").value
@@ -47,6 +48,7 @@ class SmartYoloDetector(Node):
         self.conf_thres = float(self.get_parameter("conf_thres").value)
         self.iou_thres = float(self.get_parameter("iou_thres").value)
         self.frame_skip = max(1, int(self.get_parameter("frame_skip").value))
+        self.start_active = bool(self.get_parameter("start_active").value)
 
         qos_fast = QoSProfile(
             reliability=ReliabilityPolicy.BEST_EFFORT,
@@ -56,9 +58,12 @@ class SmartYoloDetector(Node):
 
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.bridge = CvBridge()
-        self.is_active = False
+        self.is_active = self.start_active
         self.processing = False
         self.frame_count = 0
+        self.total_rx_frames = 0
+        self.published_frames = 0
+        self.last_mode = "INIT"
 
         self.get_logger().info(f"Loading model: {MODEL_PATH}")
         self.yolo = YOLO(MODEL_PATH)
@@ -81,35 +86,40 @@ class SmartYoloDetector(Node):
         self.result_pub = self.create_publisher(Image, self.result_topic, 10)
         self.det_pub = self.create_publisher(Detection2DArray, self.detection_topic, 10)
         self.status_pub = self.create_publisher(String, self.status_topic, 10)
+        self.debug_timer = self.create_timer(5.0, self.debug_tick)
 
         self.get_logger().info(
-            f"Detector ready (device={self.device.type}, imgsz={self.imgsz}, conf={self.conf_thres}, skip={self.frame_skip})"
+            f"Detector ready (device={self.device.type}, imgsz={self.imgsz}, conf={self.conf_thres}, skip={self.frame_skip}, active={self.is_active})"
         )
 
     def mode_callback(self, msg: String) -> None:
         mode = msg.data.strip().upper()
+        prev_active = self.is_active
+        self.last_mode = mode
+        self.get_logger().info(f"[mode] received={mode} active_before={prev_active}")
 
         # Minimal behavior for keyboard-drive demo:
         # REGISTER => detection ON, STOP/IDLE => detection OFF
         if mode == "REGISTER":
-            was_inactive = not self.is_active
             self.is_active = True
-            if was_inactive:
-                done = String()
-                done.data = "REGISTER_DONE"
-                self.status_pub.publish(done)
+            done = String()
+            done.data = "REGISTER_DONE"
+            self.status_pub.publish(done)
+            self.get_logger().info("[mode] REGISTER -> active=True, published REGISTER_DONE")
             return
 
         if mode in ("STOP", "IDLE"):
             self.is_active = False
             if self.device.type == "cuda":
                 torch.cuda.empty_cache()
+            self.get_logger().info(f"[mode] {mode} -> active=False")
             return
 
         # FOLLOW/NAV/RESUME/... are intentionally ignored for keyboard-drive demo.
-        self.get_logger().debug(f"Ignored mode: {mode}")
+        self.get_logger().info(f"[mode] ignored={mode} active={self.is_active}")
 
     def image_callback(self, msg: Image) -> None:
+        self.total_rx_frames += 1
         if not self.is_active or self.processing:
             return
 
@@ -177,6 +187,7 @@ class SmartYoloDetector(Node):
                 view_msg = self.bridge.cv2_to_imgmsg(view, encoding="bgr8")
                 view_msg.header = msg.header
                 self.result_pub.publish(view_msg)
+                self.published_frames += 1
 
         except Exception as exc:
             self.get_logger().error(f"Detector error: {exc}")
@@ -184,6 +195,13 @@ class SmartYoloDetector(Node):
             self.processing = False
             if self.frame_count % 200 == 0:
                 gc.collect()
+
+    def debug_tick(self) -> None:
+        self.get_logger().info(
+            f"[debug] active={self.is_active} last_mode={self.last_mode} "
+            f"rx={self.total_rx_frames} infer_count={self.frame_count} pub={self.published_frames} "
+            f"img_subs={self.result_pub.get_subscription_count()}"
+        )
 
 
 def main(args: Optional[List[str]] = None) -> None:

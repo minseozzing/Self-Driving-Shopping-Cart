@@ -10,6 +10,7 @@ export const useNavigationStore = defineStore('navigation', {
     currentLocationCode: 'STOR-001', // 초기 위치 (카트보관함)
     robotCurrentX: null,
     robotCurrentY: null,
+    lastStartPose: { code: 'STOR-001', x: 1.400, y: 1.46 },
     plannedWaypoints: [] // [추가] 계획된 경로 저장용
   }),
 
@@ -56,6 +57,24 @@ export const useNavigationStore = defineStore('navigation', {
           actualStartCode = nearest;
           console.log(`Dynamic Start Point Adjusted: ${nearest} (Based on Robot Pos: ${this.robotCurrentX.toFixed(2)}, ${this.robotCurrentY.toFixed(2)})`);
         }
+      }
+
+      const fixedStartPose = actualStartCode === 'STOR-001'
+        ? { code: 'STOR-001', x: 1.400, y: 1.46 }
+        : actualStartCode === 'GATE-002'
+          ? { code: 'GATE-002', x: 1.650, y: -1.56 }
+          : null;
+      const startNode = this.graph.nodes?.[actualStartCode];
+      if (fixedStartPose) {
+        this.lastStartPose = fixedStartPose;
+      } else if (startNode) {
+        this.lastStartPose = {
+          code: actualStartCode,
+          x: startNode.x,
+          y: startNode.y
+        };
+      } else {
+        this.lastStartPose = { code: actualStartCode, x: 1.400, y: 1.46 };
       }
 
       const pathCodes = this.graph.findPath(actualStartCode, endCode);

@@ -75,6 +75,7 @@ export const useCartStore = defineStore('cart', () => {
   const isLoadingRecommendation = ref(false);
   const rfidRemovalTargetId = ref(null);
   const lastRfidEvent = ref(null);
+  const lastAddedProductLocation = ref(null);
 
   const loadCartFromStorage = () => {
     try {
@@ -159,6 +160,14 @@ export const useCartStore = defineStore('cart', () => {
       } else {
         cartItems.value.push(normalizeCartItem(product));
       }
+      if (product.location?.location_code) {
+        lastAddedProductLocation.value = {
+          code: product.location.location_code,
+          x: product.location.pos_x,
+          y: product.location.pos_y,
+          name: product.product_name || product.name || ''
+        };
+      }
       return true;
     }
     return false;
@@ -175,6 +184,14 @@ export const useCartStore = defineStore('cart', () => {
       existing.quantity += 1;
     } else {
       cartItems.value.push(normalizeCartItem(product));
+    }
+    if (product.location?.location_code) {
+      lastAddedProductLocation.value = {
+        code: product.location.location_code,
+        x: product.location.pos_x,
+        y: product.location.pos_y,
+        name: product.product_name || product.name || ''
+      };
     }
     return true;
   };
@@ -255,6 +272,7 @@ export const useCartStore = defineStore('cart', () => {
 
   const clearCart = () => {
     cartItems.value = [];
+    lastAddedProductLocation.value = null;
     try {
       localStorage.removeItem(CART_STORAGE_KEY);
     } catch (error) {
@@ -296,6 +314,7 @@ export const useCartStore = defineStore('cart', () => {
     setRfidRemovalTarget,
     clearRfidRemovalTarget,
     lastRfidEvent,
+    lastAddedProductLocation,
     getFilteredProducts,
     applyCoupon,
     clearCoupon,

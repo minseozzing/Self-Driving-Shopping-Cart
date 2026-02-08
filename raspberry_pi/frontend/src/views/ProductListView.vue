@@ -155,6 +155,7 @@ const searchQuery = ref('');
 const selectedCategory = ref(0);
 const showSearchKeyboard = ref(false);
 const categoryList = ref([]);
+const STORAGE_START = { code: 'STOR-001', x: 1.400, y: 1.46 };
 
 const productList = computed(() => {
   return cartStore.getFilteredProducts(selectedCategory.value, searchQuery.value);
@@ -209,10 +210,19 @@ const moveRobotToProduct = async (product) => {
   }
 
   // 현재 위치 -> 목표 위치 경로 계산
-  const payload = navStore.getNavigationPayload(navStore.currentLocationCode, targetCode);
+  const hasCartItems = cartStore.cartItems.length > 0;
+  const recentLocation = cartStore.lastAddedProductLocation;
+  const startCode = hasCartItems && recentLocation?.code
+    ? recentLocation.code
+    : STORAGE_START.code;
+  navStore.lastStartPose = hasCartItems && recentLocation?.code
+    ? { code: recentLocation.code, x: recentLocation.x, y: recentLocation.y }
+    : STORAGE_START;
+
+  const payload = navStore.getNavigationPayload(startCode, targetCode);
 
   if (payload) {
-    console.log(`Sending Navigation Payload: ${navStore.currentLocationCode} -> ${targetCode}`);
+    console.log(`Sending Navigation Payload: ${startCode} -> ${targetCode}`);
     rosManager.sendMode('NAV');
     rosManager.sendDestination(payload);
 

@@ -62,11 +62,15 @@ const route = useRoute()
 const router = useRouter()
 const navStore = useNavigationStore()
 const isPaused = ref(false)
+const STORAGE_START = { code: 'STOR-001', x: 1.400, y: 1.46 }
 
 const mapCanvas = ref(null)
 const mapContainer = ref(null)
 const robotPath = ref([])
-const currentPose = ref({ x: 0, y: 0 })
+const currentPose = ref({
+  x: navStore.lastStartPose?.x ?? STORAGE_START.x,
+  y: navStore.lastStartPose?.y ?? STORAGE_START.y
+})
 const mapImage = new Image()
 let imageLoaded = false
 
@@ -135,6 +139,11 @@ const drawMap = () => {
 }
 
 onMounted(() => {
+  currentPose.value = {
+    x: navStore.lastStartPose?.x ?? STORAGE_START.x,
+    y: navStore.lastStartPose?.y ?? STORAGE_START.y
+  }
+
   rosManager.onPoseUpdate((pose) => {
     currentPose.value = { x: pose.x, y: pose.y }
     // Only add to path if moved significantly to reduce points

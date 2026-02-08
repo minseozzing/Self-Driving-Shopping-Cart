@@ -84,6 +84,7 @@ const showParkingKeyboard = ref(false)
 const searchResults = ref([])
 const selectedLocation = ref(null)
 const snackbar = reactive({ show: false, text: '' })
+const GATE_START = { code: 'GATE-002', x: 1.650, y: -1.56 }
 
 const openParkingModal = () => {
   showParkingModal.value = true
@@ -167,7 +168,8 @@ const goGuide = async () => {
 
   // [수정] 주차장 경로 생성 및 전송
   const targetCode = selectedLocation.value.location_code;
-  const payload = navStore.getNavigationPayload(navStore.currentLocationCode, targetCode);
+  navStore.lastStartPose = GATE_START;
+  const payload = navStore.getNavigationPayload(GATE_START.code, targetCode);
 
   if (payload) {
     rosManager.sendDestination(payload);
