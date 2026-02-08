@@ -1,7 +1,7 @@
 import gc
 import os
 import sys
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
 import cv2
 import torch
@@ -16,17 +16,18 @@ from std_msgs.msg import String
 from ultralytics import YOLO
 from vision_msgs.msg import Detection2D, Detection2DArray
 
+# GPU 최적화 설정
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "max_split_size_mb:32,expandable_segments:True")
 os.environ.setdefault("CUDA_MODULE_LOADING", "LAZY")
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(CURRENT_DIR, "models", "monkey_model.pt")
 
-
 class SmartYoloDetector(Node):
     def __init__(self) -> None:
         super().__init__("smart_yolo_detector_perform")
 
+        # 파라미터 설정
         self.declare_parameter("image_topic", "/image_raw")
         self.declare_parameter("result_topic", "/yolo_result")
         self.declare_parameter("detection_topic", "/detections")
@@ -36,6 +37,7 @@ class SmartYoloDetector(Node):
         self.declare_parameter("conf_thres", 0.35)
         self.declare_parameter("iou_thres", 0.5)
         self.declare_parameter("frame_skip", 1)
+        self.declare_parameter("start_active", False)
 
         self.image_topic = self.get_parameter("image_topic").value
         self.result_topic = self.get_parameter("result_topic").value
@@ -47,6 +49,7 @@ class SmartYoloDetector(Node):
         self.conf_thres = float(self.get_parameter("conf_thres").value)
         self.iou_thres = float(self.get_parameter("iou_thres").value)
         self.frame_skip = max(1, int(self.get_parameter("frame_skip").value))
+        self.start_active = bool(self.get_parameter("start_active").value)
 
         qos_fast = QoSProfile(
             reliability=ReliabilityPolicy.BEST_EFFORT,
@@ -56,60 +59,55 @@ class SmartYoloDetector(Node):
 
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.bridge = CvBridge()
-        self.is_active = False
+        self.is_active = self.start_active
         self.processing = False
         self.frame_count = 0
+        self.total_rx_frames = 0
+        self.published_frames = 0
+        self.last_mode = "INIT"
 
-        self.get_logger().info(f"Loading model: {MODEL_PATH}")
+        self.get_logger().info(f"모델 로딩 중: {MODEL_PATH}")
         self.yolo = YOLO(MODEL_PATH)
         if self.device.type == "cuda":
             self.yolo.to("cuda")
             torch.backends.cudnn.benchmark = True
 
-        self.image_sub = self.create_subscription(
-            Image,
-            self.image_topic,
-            self.image_callback,
-            qos_fast,
-        )
-        self.mode_sub = self.create_subscription(
-            String,
-            self.mode_topic,
-            self.mode_callback,
-            10,
-        )
+        self.image_sub = self.create_subscription(Image, self.image_topic, self.image_callback, qos_fast)
+        self.mode_sub = self.create_subscription(String, self.mode_topic, self.mode_callback, 10)
         self.result_pub = self.create_publisher(Image, self.result_topic, 10)
         self.det_pub = self.create_publisher(Detection2DArray, self.detection_topic, 10)
         self.status_pub = self.create_publisher(String, self.status_topic, 10)
+        self.debug_timer = self.create_timer(5.0, self.debug_tick)
 
         self.get_logger().info(
-            f"Detector ready (device={self.device.type}, imgsz={self.imgsz}, conf={self.conf_thres}, skip={self.frame_skip})"
+            f"탐지기 준비 완료 (장치={self.device.type}, 크기={self.imgsz}, 신뢰도={self.conf_thres}, 스킵={self.frame_skip}, 활성화={self.is_active})"
         )
 
     def mode_callback(self, msg: String) -> None:
         mode = msg.data.strip().upper()
+        prev_active = self.is_active
+        self.last_mode = mode
+        self.get_logger().info(f"[모드 변경] 수신: {mode}, 이전 활성화 상태: {prev_active}")
 
-        # Minimal behavior for keyboard-drive demo:
-        # REGISTER => detection ON, STOP/IDLE => detection OFF
         if mode == "REGISTER":
-            was_inactive = not self.is_active
             self.is_active = True
-            if was_inactive:
-                done = String()
-                done.data = "REGISTER_DONE"
-                self.status_pub.publish(done)
+            done = String()
+            done.data = "REGISTER_DONE"
+            self.status_pub.publish(done)
+            self.get_logger().info("[모드] REGISTER -> 탐지 시작, REGISTER_DONE 전송")
             return
 
         if mode in ("STOP", "IDLE"):
             self.is_active = False
             if self.device.type == "cuda":
                 torch.cuda.empty_cache()
+            self.get_logger().info(f"[모드] {mode} -> 탐지 중지")
             return
 
-        # FOLLOW/NAV/RESUME/... are intentionally ignored for keyboard-drive demo.
-        self.get_logger().debug(f"Ignored mode: {mode}")
+        self.get_logger().info(f"[모드] 무시됨: {mode}, 현재 활성화 상태: {self.is_active}")
 
     def image_callback(self, msg: Image) -> None:
+        self.total_rx_frames += 1
         if not self.is_active or self.processing:
             return
 
@@ -138,37 +136,42 @@ class SmartYoloDetector(Node):
             annotated_frame = frame
             if results:
                 result = results[0]
+                
+                # 에러 방지를 위해 YOLO의 기본 plot() 사용
                 annotated_frame = result.plot()
+                
                 boxes = result.boxes
                 if boxes is not None and len(boxes) > 0:
                     xywhs = boxes.xywh.detach().cpu().numpy()
                     confs = boxes.conf.detach().cpu().numpy()
+                    xyxys = boxes.xyxy.detach().cpu().numpy() # 박스 색상 수정을 위해 추가
+
                     for i, (bbox, conf) in enumerate(zip(xywhs, confs)):
                         cx, cy, w, h = bbox
+                        
+                        # [추가] 0.90 이상일 때 빨간색 박스로 덮어씌우기
+                        if conf >= 0.90:
+                            x1, y1, x2, y2 = map(int, xyxys[i])
+                            # 굵은 빨간색 박스 (BGR: 0, 0, 255)
+                            cv2.rectangle(annotated_frame, (x1, y1), (x2, y2), (0, 0, 255), 3)
+                            cv2.putText(annotated_frame, f"Match: {conf:.2f}", (x1, max(0, y1 - 10)),
+                                        cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
+
+                        # Detection2D 구조 에러 방지 (Humble 안전 구조)
                         det = Detection2D()
                         det.id = str(i + 1000)
+                        
+                        # .x 대신 .position.x 구조 사용 (에러 해결 핵심)
                         try:
                             det.bbox.center.position.x = float(cx)
                             det.bbox.center.position.y = float(cy)
                         except AttributeError:
                             det.bbox.center.x = float(cx)
                             det.bbox.center.y = float(cy)
+                            
                         det.bbox.size_x = float(w)
                         det.bbox.size_y = float(h)
                         det_arr.detections.append(det)
-
-                        x1, y1 = int(cx - w / 2), int(cy - h / 2)
-                        label = f"{conf:.2f}"
-                        cv2.putText(
-                            annotated_frame,
-                            label,
-                            (max(0, x1), max(0, y1 - 8)),
-                            cv2.FONT_HERSHEY_SIMPLEX,
-                            0.5,
-                            (0, 0, 255),
-                            1,
-                            cv2.LINE_AA,
-                        )
 
             self.det_pub.publish(det_arr)
 
@@ -177,14 +180,21 @@ class SmartYoloDetector(Node):
                 view_msg = self.bridge.cv2_to_imgmsg(view, encoding="bgr8")
                 view_msg.header = msg.header
                 self.result_pub.publish(view_msg)
+                self.published_frames += 1
 
         except Exception as exc:
-            self.get_logger().error(f"Detector error: {exc}")
+            self.get_logger().error(f"탐지기 에러 발생: {exc}")
         finally:
             self.processing = False
             if self.frame_count % 200 == 0:
                 gc.collect()
 
+    def debug_tick(self) -> None:
+        self.get_logger().info(
+            f"[디버그] 활성={self.is_active} 모드={self.last_mode} "
+            f"수신={self.total_rx_frames} 추론={self.frame_count} 발행={self.published_frames} "
+            f"구독자={self.result_pub.get_subscription_count()}"
+        )
 
 def main(args: Optional[List[str]] = None) -> None:
     rclpy.init(args=args)
@@ -199,7 +209,6 @@ def main(args: Optional[List[str]] = None) -> None:
     finally:
         node.destroy_node()
         rclpy.shutdown()
-
 
 if __name__ == "__main__":
     main(sys.argv)
