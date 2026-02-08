@@ -1,94 +1,58 @@
 ﻿{
     "version": "2.0.0",
     "tasks": [
-        // --- [공통 기초 하드웨어: 1~3] ---
         {
             "label": "1. 다리 (Odom)",
             "type": "shell",
-            "command": "source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && python3 /home/d201/S14P11D201/jetson/jetson_vehicle_control/5_odom_publisher.py",
-            "presentation": { "group": "base", "reveal": "always", "panel": "new" }
+            "command": "source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && python3 ~/S14P11D201/jetson/jetson_vehicle_control/5_odom_publisher.py",
+            "presentation": { "group": "robot", "reveal": "always", "panel": "new" }
         },
         {
             "label": "2. 눈 (LiDAR)",
             "type": "shell",
             "command": "source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && ros2 launch ydlidar_ros2_driver ydlidar_launch.py",
-            "presentation": { "group": "base", "reveal": "always", "panel": "new" }
+            "presentation": { "group": "robot", "reveal": "always", "panel": "new" }
         },
         {
-            "label": "3. 몸체 (Hardware)",
-            "type": "shell",
-            "command": "source /opt/ros/humble/setup.bash && cd ~/S14P11D201/jetson/orin_nano_runtime && ros2 launch ./robot_hardware.launch.py",
-            "presentation": { "group": "base", "reveal": "always", "panel": "new" }
-        },
-
-        // --- [수동/AI 전용 노드: 4~9] ---
-        {
-            "label": "4. 뇌-센서 (IMU)",
-            "type": "shell",
-            "command": "source ~/ros2_ws/install/setup.bash && python3 ~/S14P11D201/jetson/jetson_vehicle_control/6_imu_publisher.py",
-            "presentation": { "group": "manual", "reveal": "always", "panel": "new" }
-        },
-        {
-            "label": "5. 뇌-연산 (Fusion)",
-            "type": "shell",
-            "command": "source ~/ros2_ws/install/setup.bash && python3 ~/S14P11D201/jetson/jetson_vehicle_control/7_straight_drive_fusion.py",
-            "presentation": { "group": "manual", "reveal": "always", "panel": "new" }
-        },
-        {
-            "label": "6. 수동제어 (Teleop)",
-            "type": "shell",
-            "command": "source /opt/ros/humble/setup.bash && ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r /cmd_vel:=/cmd_vel",
-            "presentation": { "group": "manual", "reveal": "always", "panel": "new" }
-        },
-        {
-            "label": "7. 통신브릿지 (Rosbridge)",
-            "type": "shell",
-            "command": "source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && ros2 run rosbridge_server rosbridge_websocket",
-            "presentation": { "group": "manual", "reveal": "always", "panel": "new" }
-        },
-        {
-            "label": "8. 영상서버 (Video)",
-            "type": "shell",
-            "command": "source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && ros2 run web_video_server web_video_server --ros-args -p port:=8080",
-            "presentation": { "group": "manual", "reveal": "always", "panel": "new" }
-        },
-
-        // --- [자율주행 전용 노드: 10~12] ---
-        {
-            "label": "10. 뇌 (IMU+EKF)",
+            "label": "3. 뇌 (IMU+EKF)",
             "type": "shell",
             "command": "source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && ros2 launch simple_imu imu_ekf_launch.py",
-            "presentation": { "group": "auto", "reveal": "always", "panel": "new" }
+            "presentation": { "group": "robot", "reveal": "always", "panel": "new" }
         },
         {
-            "label": "11. 네비게이션 (Nav2)",
+            "label": "4. 관절 (TF)",
+            "type": "shell",
+            "command": "source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && ros2 run tf2_ros static_transform_publisher 0.1 0 0.2 0 0 0 base_link laser_frame",
+            "presentation": { "group": "robot", "reveal": "always", "panel": "new" }
+        },
+        {
+            "label": "5. 나머지 하드웨어 (Camera + URDF + Footprint)",
+            "type": "shell",
+            "command": "source /opt/ros/humble/setup.bash && cd ~/S14P11D201/jetson/orin_nano_runtime && ros2 launch ./robot_hardware.launch.py",
+            "presentation": { "group": "robot_ext", "reveal": "always", "panel": "new" }
+        },
+        {
+            "label": "6. 네비게이션 (Nav2 + Web + Map)",
             "type": "shell",
             "command": "source /opt/ros/humble/setup.bash && cd ~/S14P11D201/jetson/orin_nano_runtime && ros2 launch ./robot_nav.launch.py",
-            "presentation": { "group": "auto", "reveal": "always", "panel": "new" }
+            "presentation": { "group": "robot_ext", "reveal": "always", "panel": "new" }
         },
         {
-            "label": "12. 애플리케이션 (My Code)",
+            "label": "7. 애플리케이션 (My Code)",
             "type": "shell",
             "command": "source /opt/ros/humble/setup.bash && cd ~/S14P11D201/jetson/orin_nano_runtime && ros2 launch ./robot_app.launch.py",
-            "presentation": { "group": "auto", "reveal": "always", "panel": "new" }
+            "presentation": { "group": "robot_ext", "reveal": "always", "panel": "new" }
         },
-
-        // --- [실행 메뉴] ---
         {
-            "label": "🔥 [Set A] 수동 주행 + YOLO 테스트",
-            "dependsOn": [
-                "1. 다리 (Odom)", "2. 눈 (LiDAR)", "3. 몸체 (Hardware)",
-                "4. 뇌-센서 (IMU)", "5. 뇌-연산 (Fusion)", "6. 수동제어 (Teleop)",
-                "7. 통신브릿지 (Rosbridge)", "8. 영상서버 (Video)"
-            ],
+            "label": "Docker 실행 전 (1 ~ 5)",
+            "dependsOn": ["1. 다리 (Odom)", "2. 눈 (LiDAR)", "3. 뇌 (IMU+EKF)", "4. 관절 (TF)", "5. 나머지 하드웨어 (Camera + URDF + Footprint)"],
+            "problemMatcher": [],
             "group": { "kind": "build", "isDefault": true }
         },
         {
-            "label": "🤖 [Set B] 자율 주행 (Nav2 + App)",
-            "dependsOn": [
-                "1. 다리 (Odom)", "2. 눈 (LiDAR)", "3. 몸체 (Hardware)",
-                "10. 뇌 (IMU+EKF)", "11. 네비게이션 (Nav2)", "12. 애플리케이션 (My Code)"
-            ],
+            "label": "Docker 실행 후 (6 ~ 7)",
+            "dependsOn": ["6. 네비게이션 (Nav2 + Web + Map)", "7. 애플리케이션 (My Code)"],
+            "problemMatcher": [],
             "group": { "kind": "build", "isDefault": false }
         }
     ]

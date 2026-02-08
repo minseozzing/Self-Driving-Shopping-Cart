@@ -1,7 +1,7 @@
 import gc
 import os
 import sys
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
 import cv2
 import torch
@@ -16,17 +16,18 @@ from std_msgs.msg import String
 from ultralytics import YOLO
 from vision_msgs.msg import Detection2D, Detection2DArray
 
+# GPU 理쒖쟻???ㅼ젙
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "max_split_size_mb:32,expandable_segments:True")
 os.environ.setdefault("CUDA_MODULE_LOADING", "LAZY")
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(CURRENT_DIR, "models", "monkey_model.pt")
 
-
 class SmartYoloDetector(Node):
     def __init__(self) -> None:
         super().__init__("smart_yolo_detector_perform")
 
+        # ?뚮씪誘명꽣 ?ㅼ젙
         self.declare_parameter("image_topic", "/image_raw")
         self.declare_parameter("result_topic", "/yolo_result")
         self.declare_parameter("detection_topic", "/detections")
@@ -65,58 +66,45 @@ class SmartYoloDetector(Node):
         self.published_frames = 0
         self.last_mode = "INIT"
 
-        self.get_logger().info(f"Loading model: {MODEL_PATH}")
+        self.get_logger().info(f"紐⑤뜽 濡쒕뵫 以? {MODEL_PATH}")
         self.yolo = YOLO(MODEL_PATH)
         if self.device.type == "cuda":
             self.yolo.to("cuda")
             torch.backends.cudnn.benchmark = True
 
-        self.image_sub = self.create_subscription(
-            Image,
-            self.image_topic,
-            self.image_callback,
-            qos_fast,
-        )
-        self.mode_sub = self.create_subscription(
-            String,
-            self.mode_topic,
-            self.mode_callback,
-            10,
-        )
+        self.image_sub = self.create_subscription(Image, self.image_topic, self.image_callback, qos_fast)
+        self.mode_sub = self.create_subscription(String, self.mode_topic, self.mode_callback, 10)
         self.result_pub = self.create_publisher(Image, self.result_topic, 10)
         self.det_pub = self.create_publisher(Detection2DArray, self.detection_topic, 10)
         self.status_pub = self.create_publisher(String, self.status_topic, 10)
         self.debug_timer = self.create_timer(5.0, self.debug_tick)
 
         self.get_logger().info(
-            f"Detector ready (device={self.device.type}, imgsz={self.imgsz}, conf={self.conf_thres}, skip={self.frame_skip}, active={self.is_active})"
+            f"?먯?湲?以鍮??꾨즺 (?μ튂={self.device.type}, ?ш린={self.imgsz}, ?좊ː??{self.conf_thres}, ?ㅽ궢={self.frame_skip}, ?쒖꽦??{self.is_active})"
         )
 
     def mode_callback(self, msg: String) -> None:
         mode = msg.data.strip().upper()
         prev_active = self.is_active
         self.last_mode = mode
-        self.get_logger().info(f"[mode] received={mode} active_before={prev_active}")
+        self.get_logger().info(f"[紐⑤뱶 蹂寃? ?섏떊: {mode}, ?댁쟾 ?쒖꽦???곹깭: {prev_active}")
 
-        # Minimal behavior for keyboard-drive demo:
-        # REGISTER => detection ON, STOP/IDLE => detection OFF
         if mode == "REGISTER":
             self.is_active = True
             done = String()
             done.data = "REGISTER_DONE"
             self.status_pub.publish(done)
-            self.get_logger().info("[mode] REGISTER -> active=True, published REGISTER_DONE")
+            self.get_logger().info("[紐⑤뱶] REGISTER -> ?먯? ?쒖옉, REGISTER_DONE ?꾩넚")
             return
 
         if mode in ("STOP", "IDLE"):
             self.is_active = False
             if self.device.type == "cuda":
                 torch.cuda.empty_cache()
-            self.get_logger().info(f"[mode] {mode} -> active=False")
+            self.get_logger().info(f"[紐⑤뱶] {mode} -> ?먯? 以묒?")
             return
 
-        # FOLLOW/NAV/RESUME/... are intentionally ignored for keyboard-drive demo.
-        self.get_logger().info(f"[mode] ignored={mode} active={self.is_active}")
+        self.get_logger().info(f"[紐⑤뱶] 臾댁떆?? {mode}, ?꾩옱 ?쒖꽦???곹깭: {self.is_active}")
 
     def image_callback(self, msg: Image) -> None:
         self.total_rx_frames += 1
@@ -148,37 +136,42 @@ class SmartYoloDetector(Node):
             annotated_frame = frame
             if results:
                 result = results[0]
+                
+                # ?먮윭 諛⑹?瑜??꾪빐 YOLO??湲곕낯 plot() ?ъ슜
                 annotated_frame = result.plot()
+                
                 boxes = result.boxes
                 if boxes is not None and len(boxes) > 0:
                     xywhs = boxes.xywh.detach().cpu().numpy()
                     confs = boxes.conf.detach().cpu().numpy()
+                    xyxys = boxes.xyxy.detach().cpu().numpy() # 諛뺤뒪 ?됱긽 ?섏젙???꾪빐 異붽?
+
                     for i, (bbox, conf) in enumerate(zip(xywhs, confs)):
                         cx, cy, w, h = bbox
+                        
+                        # [異붽?] 0.90 ?댁긽????鍮④컙??諛뺤뒪濡???뼱?뚯슦湲?
+                        if conf >= 0.90:
+                            x1, y1, x2, y2 = map(int, xyxys[i])
+                            # 援듭? 鍮④컙??諛뺤뒪 (BGR: 0, 0, 255)
+                            cv2.rectangle(annotated_frame, (x1, y1), (x2, y2), (0, 0, 255), 3)
+                            cv2.putText(annotated_frame, f"Match: {conf:.2f}", (x1, max(0, y1 - 10)),
+                                        cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
+
+                        # Detection2D 援ъ“ ?먮윭 諛⑹? (Humble ?덉쟾 援ъ“)
                         det = Detection2D()
                         det.id = str(i + 1000)
+                        
+                        # .x ???.position.x 援ъ“ ?ъ슜 (?먮윭 ?닿껐 ?듭떖)
                         try:
                             det.bbox.center.position.x = float(cx)
                             det.bbox.center.position.y = float(cy)
                         except AttributeError:
                             det.bbox.center.x = float(cx)
                             det.bbox.center.y = float(cy)
+                            
                         det.bbox.size_x = float(w)
                         det.bbox.size_y = float(h)
                         det_arr.detections.append(det)
-
-                        x1, y1 = int(cx - w / 2), int(cy - h / 2)
-                        label = f"{conf:.2f}"
-                        cv2.putText(
-                            annotated_frame,
-                            label,
-                            (max(0, x1), max(0, y1 - 8)),
-                            cv2.FONT_HERSHEY_SIMPLEX,
-                            0.5,
-                            (0, 0, 255),
-                            1,
-                            cv2.LINE_AA,
-                        )
 
             self.det_pub.publish(det_arr)
 
@@ -190,7 +183,7 @@ class SmartYoloDetector(Node):
                 self.published_frames += 1
 
         except Exception as exc:
-            self.get_logger().error(f"Detector error: {exc}")
+            self.get_logger().error(f"?먯?湲??먮윭 諛쒖깮: {exc}")
         finally:
             self.processing = False
             if self.frame_count % 200 == 0:
@@ -198,11 +191,10 @@ class SmartYoloDetector(Node):
 
     def debug_tick(self) -> None:
         self.get_logger().info(
-            f"[debug] active={self.is_active} last_mode={self.last_mode} "
-            f"rx={self.total_rx_frames} infer_count={self.frame_count} pub={self.published_frames} "
-            f"img_subs={self.result_pub.get_subscription_count()}"
+            f"[?붾쾭洹? ?쒖꽦={self.is_active} 紐⑤뱶={self.last_mode} "
+            f"?섏떊={self.total_rx_frames} 異붾줎={self.frame_count} 諛쒗뻾={self.published_frames} "
+            f"援щ룆??{self.result_pub.get_subscription_count()}"
         )
-
 
 def main(args: Optional[List[str]] = None) -> None:
     rclpy.init(args=args)
@@ -217,7 +209,6 @@ def main(args: Optional[List[str]] = None) -> None:
     finally:
         node.destroy_node()
         rclpy.shutdown()
-
 
 if __name__ == "__main__":
     main(sys.argv)
