@@ -12,6 +12,7 @@ class RosManager {
     this.statusTopic = null;
     this.poseCallback = null;
     this.statusListeners = [];
+    this.connectionListeners = [];
 
     this.connect();
   }
@@ -19,25 +20,27 @@ class RosManager {
   connect() {
     if (this.ros) return;
 
-    // config.js 및 .env 설정을 기반으로 접속
     this.ros = new ROSLIB.Ros({
       url: `ws://${JETSON_IP}:${JETSON_ROS_PORT}`
     });
 
     this.ros.on('connection', () => {
-      console.log(`✅ Connected to ROS Bridge (${JETSON_ROS_PORT})`);
+      console.log(`Connected to ROS Bridge (${JETSON_ROS_PORT})`);
       this.isConnected = true;
+      this.connectionListeners.forEach((callback) => callback(true));
       this.initTopics();
     });
 
     this.ros.on('error', (error) => {
-      console.warn('❌ Error connecting to ROS Bridge:', error);
+      console.warn('Error connecting to ROS Bridge:', error);
       this.isConnected = false;
+      this.connectionListeners.forEach((callback) => callback(false));
     });
 
     this.ros.on('close', () => {
-      console.log('⚠️ Connection to ROS Bridge closed.');
+      console.log('Connection to ROS Bridge closed.');
       this.isConnected = false;
+      this.connectionListeners.forEach((callback) => callback(false));
       this.ros = null;
       setTimeout(() => this.connect(), 3000);
     });
@@ -70,7 +73,7 @@ class RosManager {
 
     this.statusTopic.subscribe((message) => {
       console.log(`[ROS Status] Received: ${message.data}`);
-      this.statusListeners.forEach(callback => callback(message.data));
+      this.statusListeners.forEach((callback) => callback(message.data));
     });
 
     this.poseTopic = new ROSLIB.Topic({
@@ -80,49 +83,55 @@ class RosManager {
     });
 
     this.poseTopic.subscribe((message) => {
-      if (this.poseCallback) {
-        try {
-          const data = JSON.parse(message.data);
-          this.poseCallback(data);
-        } catch (e) {
-          console.error('Failed to parse pose:', e);
-        }
+      if (!this.poseCallback) return;
+
+      try {
+        const data = JSON.parse(message.data);
+        this.poseCallback(data);
+      } catch (e) {
+        console.error('Failed to parse pose:', e);
       }
     });
   }
 
   onStatus(callback) {
     this.statusListeners.push(callback);
+    return () => {
+      this.statusListeners = this.statusListeners.filter((cb) => cb !== callback);
+    };
+  }
+
+  onConnectionChange(callback) {
+    this.connectionListeners.push(callback);
+    callback(this.isConnected);
+    return () => {
+      this.connectionListeners = this.connectionListeners.filter((cb) => cb !== callback);
+    };
   }
 
   onPoseUpdate(callback) {
     this.poseCallback = callback;
   }
 
-  /**
-   * [수정] new ROSLIB.Message() 대신 객체 직접 전달 방식으로 변경
-   * Vite의 의존성 최적화 에러를 피하기 위한 가장 안정적인 방식입니다.
-   */
   sendDestination(locationData) {
     if (!this.isConnected || !this.destinationTopic) {
       console.warn('ROS not connected.');
       return;
     }
 
-    // 객체 형태로 직접 발행
     this.destinationTopic.publish({
       data: JSON.stringify(locationData)
     });
-    console.log('🚀 Published destination (Object Mode):', locationData);
+    console.log('Published destination:', locationData);
   }
 
   sendInitialPose(x, y) {
     if (!this.isConnected || !this.initPoseTopic) return;
 
     this.initPoseTopic.publish({
-      data: JSON.stringify({ x: x, y: y })
+      data: JSON.stringify({ x, y })
     });
-    console.log(`📍 Published initial pose (Object Mode): (${x}, ${y})`);
+    console.log(`Published initial pose: (${x}, ${y})`);
   }
 
   sendMode(modeStr) {
@@ -131,7 +140,7 @@ class RosManager {
     this.modeTopic.publish({
       data: modeStr
     });
-    console.log(`⚙️ Published mode (Object Mode): ${modeStr}`);
+    console.log(`Published mode: ${modeStr}`);
   }
 }
 

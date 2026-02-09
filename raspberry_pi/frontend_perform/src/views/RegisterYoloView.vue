@@ -1,39 +1,39 @@
 <template>
   <v-app class="kiosk-app">
     <div class="d-flex flex-column fill-height bg-grey-lighten-5">
-
-      <!-- Title for Registration -->
       <div class="d-flex justify-center pt-6 pb-2">
         <h2 class="text-h4 font-weight-bold" style="color: #166534">사용자 등록</h2>
       </div>
 
       <div class="d-flex flex-grow-1 align-center justify-center py-4 page-gutter overflow-hidden">
-
         <v-card
           class="camera-frame rounded-xl elevation-3 d-flex align-center justify-center camera-frame-bg overflow-hidden"
-          style="width: 100%; height: 100%; max-height: 75vh;">
-          <!-- Live Camera Feed -->
-          <img v-if="isConnected" :src="videoUrl" alt="Robot Camera Feed"
-            style="width: 100%; height: 100%; object-fit: contain;" />
+          style="width: 100%; height: 100%; max-height: 75vh;"
+        >
+          <img
+            v-if="isConnected"
+            :src="videoUrl"
+            alt="Robot Camera Feed"
+            style="width: 100%; height: 100%; object-fit: contain;"
+            @error="handleVideoError"
+            @load="handleVideoLoad"
+          />
 
-          <!-- Fallback if not connected -->
-          <div v-if="!isConnected" class="position-absolute text-white text-center">
+          <div v-if="!isConnected || hasVideoError" class="position-absolute text-white text-center">
             <v-icon size="64" class="mb-2">mdi-wifi-off</v-icon>
-            <div class="text-h5">연결 중...</div>
-            <div class="text-subtitle-1 mt-2">IP: {{ JETSON_IP }} (유선)</div>
+            <div class="text-h5">{{ hasVideoError ? '영상 스트림 연결 중...' : '연결 중...' }}</div>
+            <div class="text-subtitle-1 mt-2">IP: {{ JETSON_IP }}</div>
           </div>
         </v-card>
       </div>
 
       <footer class="footer-section">
         <div class="footer-container">
-
           <v-btn class="footer-btn-list" :ripple="false" @click="finishRegistration" :disabled="!isRegisterDone">
             <div class="footer-btn-content">
               <div class="footer-text-list">{{ isRegisterDone ? '등록 완료 및 쇼핑 시작' : '사용자 인식 중...' }}</div>
             </div>
           </v-btn>
-
         </div>
       </footer>
     </div>
@@ -41,7 +41,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import rosManager from '@/api/rosManager';
 import { JETSON_IP, JETSON_VIDEO_PORT } from '../config';
@@ -49,50 +49,90 @@ import { JETSON_IP, JETSON_VIDEO_PORT } from '../config';
 const router = useRouter();
 const isConnected = ref(false);
 const isRegisterDone = ref(false);
+const hasVideoError = ref(false);
+const streamNonce = ref(Date.now());
 
-// ==========================================
-// 영상 스트리밍 URL
-// ==========================================
+let unregisterConnectionListener = null;
+let unregisterStatusListener = null;
+let registerKeepAliveTimer = null;
+let streamRetryTimer = null;
+
 const videoUrl = computed(() => {
-  return `http://${JETSON_IP}:${JETSON_VIDEO_PORT}/stream?topic=/yolo_result`;
+  return `http://${JETSON_IP}:${JETSON_VIDEO_PORT}/stream?topic=/yolo_result&t=${streamNonce.value}`;
 });
 
-// ==========================================
-// RosManager 연결 확인 및 상태 구독
-// ==========================================
-onMounted(() => {
-  checkConnection();
+const sendRegisterIfConnected = () => {
+  if (rosManager.isConnected) {
+    rosManager.sendMode('REGISTER');
+  }
+};
 
-  // 로봇으로부터 등록 완료 신호 수신 대기
-  rosManager.onStatus((status) => {
+const startRegisterKeepAlive = () => {
+  stopRegisterKeepAlive();
+  registerKeepAliveTimer = setInterval(sendRegisterIfConnected, 2000);
+};
+
+const stopRegisterKeepAlive = () => {
+  if (registerKeepAliveTimer) {
+    clearInterval(registerKeepAliveTimer);
+    registerKeepAliveTimer = null;
+  }
+};
+
+const startStreamRetry = () => {
+  if (streamRetryTimer) return;
+  streamRetryTimer = setInterval(() => {
+    streamNonce.value = Date.now();
+  }, 2000);
+};
+
+const stopStreamRetry = () => {
+  if (streamRetryTimer) {
+    clearInterval(streamRetryTimer);
+    streamRetryTimer = null;
+  }
+};
+
+const handleVideoError = () => {
+  hasVideoError.value = true;
+  startStreamRetry();
+};
+
+const handleVideoLoad = () => {
+  hasVideoError.value = false;
+  stopStreamRetry();
+};
+
+onMounted(() => {
+  unregisterConnectionListener = rosManager.onConnectionChange((connected) => {
+    isConnected.value = connected;
+    if (connected) {
+      sendRegisterIfConnected();
+      startRegisterKeepAlive();
+    } else {
+      stopRegisterKeepAlive();
+      hasVideoError.value = true;
+    }
+  });
+
+  unregisterStatusListener = rosManager.onStatus((status) => {
     if (status === 'REGISTER_DONE') {
-      console.log('Target registration complete signal received.');
       isRegisterDone.value = true;
     }
   });
 });
 
-const checkConnection = () => {
-  let attempts = 0;
-  const interval = setInterval(() => {
-    attempts++;
-    if (rosManager.isConnected) {
-      isConnected.value = true;
-      console.log('ROS Manager connected. Sending REGISTER command.');
-      rosManager.sendMode('REGISTER');
-      clearInterval(interval);
-    } else if (attempts > 10) {
-      console.warn('ROS Manager not connected after 5 seconds.');
-      clearInterval(interval);
-    }
-  }, 500)
-};
+onUnmounted(() => {
+  stopRegisterKeepAlive();
+  stopStreamRetry();
+  if (unregisterConnectionListener) unregisterConnectionListener();
+  if (unregisterStatusListener) unregisterStatusListener();
+});
 
 const finishRegistration = () => {
   rosManager.sendMode('STOP');
   router.push({ name: 'products' });
 };
-
 </script>
 
 <style scoped>
@@ -145,7 +185,7 @@ const finishRegistration = () => {
   box-sizing: border-box;
   display: flex;
   justify-content: center;
-  padding: 2.67vh 0px;
+  padding: 2.67vh 0;
   min-height: 10.67vh;
   position: relative;
   width: 90vw;
@@ -155,13 +195,13 @@ const finishRegistration = () => {
 }
 
 .footer-btn-list.v-btn--disabled {
-  background-color: #E0E0E0 !important;
-  color: #9E9E9E !important;
+  background-color: #e0e0e0 !important;
+  color: #9e9e9e !important;
   box-shadow: none !important;
 }
 
 .footer-btn-list.v-btn--disabled .footer-text-list {
-  color: #9E9E9E !important;
+  color: #9e9e9e !important;
 }
 
 .footer-text-list {
