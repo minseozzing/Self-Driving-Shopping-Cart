@@ -11,7 +11,6 @@
           style="width: 100%; height: 100%; max-height: 75vh;"
         >
           <img
-            v-if="isConnected"
             :src="videoUrl"
             alt="Robot Camera Feed"
             style="width: 100%; height: 100%; object-fit: contain;"
@@ -19,9 +18,9 @@
             @load="handleVideoLoad"
           />
 
-          <div v-if="!isConnected || hasVideoError" class="position-absolute text-white text-center">
+          <div v-if="hasVideoError" class="position-absolute text-white text-center">
             <v-icon size="64" class="mb-2">mdi-wifi-off</v-icon>
-            <div class="text-h5">{{ hasVideoError ? '영상 스트림 연결 중...' : '연결 중...' }}</div>
+            <div class="text-h5">카메라 스트림 연결 중...</div>
             <div class="text-subtitle-1 mt-2">IP: {{ JETSON_IP }}</div>
           </div>
         </v-card>
@@ -31,7 +30,7 @@
         <div class="footer-container">
           <v-btn class="footer-btn-list" :ripple="false" @click="finishRegistration" :disabled="!isRegisterDone">
             <div class="footer-btn-content">
-              <div class="footer-text-list">{{ isRegisterDone ? '등록 완료 및 쇼핑 시작' : '사용자 인식 중...' }}</div>
+              <div class="footer-text-list">{{ isRegisterDone ? '등록 완료 및 쇼핑 시작' : '카메라 연결 중...' }}</div>
             </div>
           </v-btn>
         </div>
@@ -47,10 +46,11 @@ import rosManager from '@/api/rosManager';
 import { JETSON_IP, JETSON_VIDEO_PORT } from '../config';
 
 const router = useRouter();
-const isConnected = ref(false);
 const isRegisterDone = ref(false);
-const hasVideoError = ref(false);
+const hasVideoError = ref(true);
 const streamNonce = ref(Date.now());
+const streamTopics = ['/image_raw', '/camera/image_raw'];
+const streamTopicIndex = ref(0);
 
 let unregisterConnectionListener = null;
 let unregisterStatusListener = null;
@@ -58,7 +58,7 @@ let registerKeepAliveTimer = null;
 let streamRetryTimer = null;
 
 const videoUrl = computed(() => {
-  return `http://${JETSON_IP}:${JETSON_VIDEO_PORT}/stream?topic=/yolo_result&t=${streamNonce.value}`;
+  return `http://${JETSON_IP}:${JETSON_VIDEO_PORT}/stream?topic=${streamTopics[streamTopicIndex.value]}&t=${streamNonce.value}`;
 });
 
 const sendRegisterIfConnected = () => {
@@ -95,23 +95,27 @@ const stopStreamRetry = () => {
 
 const handleVideoError = () => {
   hasVideoError.value = true;
+  if (streamTopicIndex.value < streamTopics.length - 1) {
+    streamTopicIndex.value += 1;
+    streamNonce.value = Date.now();
+    return;
+  }
   startStreamRetry();
 };
 
 const handleVideoLoad = () => {
   hasVideoError.value = false;
+  isRegisterDone.value = true;
   stopStreamRetry();
 };
 
 onMounted(() => {
   unregisterConnectionListener = rosManager.onConnectionChange((connected) => {
-    isConnected.value = connected;
     if (connected) {
       sendRegisterIfConnected();
       startRegisterKeepAlive();
     } else {
       stopRegisterKeepAlive();
-      hasVideoError.value = true;
     }
   });
 
