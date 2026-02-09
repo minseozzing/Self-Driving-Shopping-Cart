@@ -1,7 +1,6 @@
 import gc
 import os
 import sys
-import time
 from typing import List, Optional
 
 import cv2
@@ -17,19 +16,19 @@ from std_msgs.msg import String
 from ultralytics import YOLO
 from vision_msgs.msg import Detection2D, Detection2DArray
 
+# GPU 메모리 안전 설정
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "max_split_size_mb:32,expandable_segments:True")
 os.environ.setdefault("CUDA_MODULE_LOADING", "LAZY")
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(CURRENT_DIR, "models", "monkey_model.pt")
 
-
 class SmartYoloDetector(Node):
     def __init__(self) -> None:
         super().__init__("smart_yolo_detector_perform")
 
+        # 파라미터 선언
         self.declare_parameter("image_topic", "/image_raw")
-        self.declare_parameter("camera_fallback_topic", "/camera/image_raw")
         self.declare_parameter("result_topic", "/yolo_result")
         self.declare_parameter("detection_topic", "/detections")
         self.declare_parameter("status_topic", "/robot/status")
@@ -38,10 +37,9 @@ class SmartYoloDetector(Node):
         self.declare_parameter("conf_thres", 0.35)
         self.declare_parameter("iou_thres", 0.5)
         self.declare_parameter("frame_skip", 1)
-        self.declare_parameter("start_active", True)
+        self.declare_parameter("start_active", False)
 
         self.image_topic = self.get_parameter("image_topic").value
-        self.camera_fallback_topic = self.get_parameter("camera_fallback_topic").value
         self.result_topic = self.get_parameter("result_topic").value
         self.detection_topic = self.get_parameter("detection_topic").value
         self.status_topic = self.get_parameter("status_topic").value
@@ -68,32 +66,13 @@ class SmartYoloDetector(Node):
         self.published_frames = 0
         self.last_mode = "INIT"
 
-        self.active_image_source = None
-        self.last_frame_time = 0.0
-        self.source_lock_timeout_sec = 2.0
-        self.source_rx_frames = {}
-
-        self.get_logger().info(f"Loading model: {MODEL_PATH}")
+        self.get_logger().info(f"모델 로딩: {MODEL_PATH}")
         self.yolo = YOLO(MODEL_PATH)
         if self.device.type == "cuda":
             self.yolo.to("cuda")
             torch.backends.cudnn.benchmark = True
 
-        self.image_sub = self.create_subscription(
-            Image,
-            self.image_topic,
-            lambda msg: self.image_callback(msg, self.image_topic),
-            qos_fast,
-        )
-        self.fallback_image_sub = None
-        if self.camera_fallback_topic and self.camera_fallback_topic != self.image_topic:
-            self.fallback_image_sub = self.create_subscription(
-                Image,
-                self.camera_fallback_topic,
-                lambda msg: self.image_callback(msg, self.camera_fallback_topic),
-                qos_fast,
-            )
-
+        self.image_sub = self.create_subscription(Image, self.image_topic, self.image_callback, qos_fast)
         self.mode_sub = self.create_subscription(String, self.mode_topic, self.mode_callback, 10)
         self.result_pub = self.create_publisher(Image, self.result_topic, 10)
         self.det_pub = self.create_publisher(Detection2DArray, self.detection_topic, 10)
@@ -101,53 +80,34 @@ class SmartYoloDetector(Node):
         self.debug_timer = self.create_timer(5.0, self.debug_tick)
 
         self.get_logger().info(
-            f"Detector ready (device={self.device.type}, imgsz={self.imgsz}, conf={self.conf_thres}, "
-            f"frame_skip={self.frame_skip}, start_active={self.is_active}, "
-            f"primary_topic={self.image_topic}, fallback_topic={self.camera_fallback_topic})"
+            f"감지기 준비 완료 (device={self.device.type}, imgsz={self.imgsz}, conf={self.conf_thres}, frame_skip={self.frame_skip}, active={self.is_active})"
         )
 
     def mode_callback(self, msg: String) -> None:
         mode = msg.data.strip().upper()
         prev_active = self.is_active
         self.last_mode = mode
-        self.get_logger().info(f"[Mode] received={mode}, prev_active={prev_active}")
+        self.get_logger().info(f"[모드] 수신: {mode}, 이전 활성 상태: {prev_active}")
 
         if mode == "REGISTER":
             self.is_active = True
             done = String()
             done.data = "REGISTER_DONE"
             self.status_pub.publish(done)
-            self.get_logger().info("[Mode] REGISTER -> active=True, published REGISTER_DONE")
+            self.get_logger().info("[모드] REGISTER -> 감지 활성화, REGISTER_DONE 전송")
             return
 
         if mode in ("STOP", "IDLE"):
             self.is_active = False
             if self.device.type == "cuda":
                 torch.cuda.empty_cache()
-            self.get_logger().info(f"[Mode] {mode} -> active=False")
+            self.get_logger().info(f"[모드] {mode} -> 감지 비활성화")
             return
 
-        self.get_logger().info(f"[Mode] ignored={mode}, active={self.is_active}")
+        self.get_logger().info(f"[모드] 무시: {mode}, 현재 상태: {self.is_active}")
 
-    def image_callback(self, msg: Image, source_topic: Optional[str] = None) -> None:
-        source = source_topic or self.image_topic
-        now = time.monotonic()
-
-        if self.active_image_source is None:
-            self.active_image_source = source
-            self.get_logger().info(f"[Image] active source set to {source}")
-        elif source != self.active_image_source:
-            if (now - self.last_frame_time) < self.source_lock_timeout_sec:
-                return
-            self.get_logger().warn(
-                f"[Image] source timeout, switching {self.active_image_source} -> {source}"
-            )
-            self.active_image_source = source
-
-        self.last_frame_time = now
-        self.source_rx_frames[source] = self.source_rx_frames.get(source, 0) + 1
+    def image_callback(self, msg: Image) -> None:
         self.total_rx_frames += 1
-
         if not self.is_active or self.processing:
             return
 
@@ -177,7 +137,6 @@ class SmartYoloDetector(Node):
             if results:
                 result = results[0]
                 annotated_frame = result.plot()
-
                 boxes = result.boxes
                 if boxes is not None and len(boxes) > 0:
                     xywhs = boxes.xywh.detach().cpu().numpy()
@@ -190,24 +149,19 @@ class SmartYoloDetector(Node):
                         if conf >= 0.90:
                             x1, y1, x2, y2 = map(int, xyxys[i])
                             cv2.rectangle(annotated_frame, (x1, y1), (x2, y2), (0, 0, 255), 3)
-                            cv2.putText(
-                                annotated_frame,
-                                f"Match: {conf:.2f}",
-                                (x1, max(0, y1 - 10)),
-                                cv2.FONT_HERSHEY_SIMPLEX,
-                                0.7,
-                                (0, 0, 255),
-                                2,
-                            )
+                            cv2.putText(annotated_frame, f"Match: {conf:.2f}", (x1, max(0, y1 - 10)),
+                                        cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
 
                         det = Detection2D()
                         det.id = str(i + 1000)
+
                         try:
                             det.bbox.center.position.x = float(cx)
                             det.bbox.center.position.y = float(cy)
                         except AttributeError:
                             det.bbox.center.x = float(cx)
                             det.bbox.center.y = float(cy)
+
                         det.bbox.size_x = float(w)
                         det.bbox.size_y = float(h)
                         det_arr.detections.append(det)
@@ -222,7 +176,7 @@ class SmartYoloDetector(Node):
                 self.published_frames += 1
 
         except Exception as exc:
-            self.get_logger().error(f"Inference failed: {exc}")
+            self.get_logger().error(f"감지 오류: {exc}")
         finally:
             self.processing = False
             if self.frame_count % 200 == 0:
@@ -230,12 +184,10 @@ class SmartYoloDetector(Node):
 
     def debug_tick(self) -> None:
         self.get_logger().info(
-            f"[Debug] active={self.is_active} mode={self.last_mode} rx={self.total_rx_frames} "
-            f"processed={self.frame_count} published={self.published_frames} "
-            f"subs={self.result_pub.get_subscription_count()} active_source={self.active_image_source} "
-            f"source_rx={self.source_rx_frames}"
+            f"[디버그] active={self.is_active} mode={self.last_mode} "
+            f"rx={self.total_rx_frames} proc={self.frame_count} pub={self.published_frames} "
+            f"subs={self.result_pub.get_subscription_count()}"
         )
-
 
 def main(args: Optional[List[str]] = None) -> None:
     rclpy.init(args=args)
@@ -250,7 +202,6 @@ def main(args: Optional[List[str]] = None) -> None:
     finally:
         node.destroy_node()
         rclpy.shutdown()
-
 
 if __name__ == "__main__":
     main(sys.argv)
