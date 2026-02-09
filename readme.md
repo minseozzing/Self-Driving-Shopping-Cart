@@ -1,4 +1,4 @@
-# 스마트 자율주행 쇼핑 카트 PoC
+﻿# 스마트 자율주행 쇼핑 카트 PoC
 
 > **LiDAR SLAM 기반 자율주행과 센서 융합을 통한 미래형 쇼핑 자동화 솔루션**
 
@@ -41,3 +41,12 @@
 | **서백균** | HW & Robotics |
 
 ---
+
+## 5. 현재 저장소 폴더 안내
+
+- `jetson/`: Jetson 실행/제어/ROS2 코드
+- `raspberry_pi/`: RFID 및 키오스크 프론트 코드
+- `server/`: Flask 백엔드 코드
+- `simulation/`: Gazebo/Nav2/추종 실험 코드
+- `yolo/`: 모델/학습 결과물
+- `TIL/`: 기록 문서
