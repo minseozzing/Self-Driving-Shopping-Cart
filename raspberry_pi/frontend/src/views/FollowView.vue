@@ -57,7 +57,7 @@ import rosManager from '@/api/rosManager';
 // Icon Imports
 import iconToList from '@/assets/ToListGreen.png';
 import pauseIcon from '@/assets/Stop.png';
-import playIcon from '@/assets/play.png';
+import playIcon from '@/assets/Play.png';
 import { JETSON_IP, JETSON_VIDEO_PORT, DEMO_MODE } from '../config';
 
 const router = useRouter();
