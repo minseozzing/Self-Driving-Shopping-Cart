@@ -167,8 +167,11 @@ onMounted(() => {
   if (DEMO_MODE) {
     rosManager.onStatus((status) => {
       if (status !== 'ARRIVED' || source.value !== 'products') return
-      const code = route.query.code
-      const product = cartStore.allProducts.find((p) => p.location?.location_code === code)
+      // 같은 진열대에 여러 상품이 있을 수 있으므로 location_code가 아닌 product_id로 정확히 매칭한다.
+      const targetId = route.query.id
+      const product = targetId
+        ? cartStore.allProducts.find((p) => String(p.product_id) === String(targetId))
+        : null
       if (product) {
         cartStore.handleRfidScan(product.product_id)
       }

@@ -237,6 +237,7 @@ const moveRobotToProduct = async (product) => {
       from: 'products',
       name: product.product_name,
       code: targetCode,
+      id: product.product_id,
       x: product.location?.pos_x || 0,
       y: product.location?.pos_y || 0
     }
