@@ -1,5 +1,5 @@
 import * as ROSLIB from 'roslib';
-import { JETSON_IP, JETSON_ROS_PORT } from '@/config';
+import { JETSON_IP, JETSON_ROS_PORT, DEMO_MODE } from '@/config';
 
 class RosManager {
   constructor() {
@@ -135,5 +135,94 @@ class RosManager {
   }
 }
 
-const rosManager = new RosManager();
+/**
+ * 백엔드/Jetson/RFID 없이 동작하는 데모용 ROS 매니저.
+ * RosManager와 동일한 퍼블릭 인터페이스를 제공해 모든 View 코드를 그대로 사용할 수 있게 한다.
+ */
+class MockRosManager {
+  constructor() {
+    this.isConnected = false;
+    this.statusListeners = [];
+    this.poseCallback = null;
+    this.currentPose = { x: 1.400, y: 1.46 }; // STOR-001 기본 위치
+    this._travelTimer = null;
+
+    setTimeout(() => {
+      this.isConnected = true;
+      console.log('✅ [DEMO] Mock ROS Bridge connected');
+    }, 600);
+  }
+
+  onStatus(callback) {
+    this.statusListeners.push(callback);
+  }
+
+  onPoseUpdate(callback) {
+    this.poseCallback = callback;
+  }
+
+  _emitStatus(status) {
+    console.log(`[DEMO][ROS Status] ${status}`);
+    this.statusListeners.forEach((cb) => cb(status));
+  }
+
+  _emitPose(pose) {
+    this.currentPose = pose;
+    if (this.poseCallback) this.poseCallback(pose);
+  }
+
+  // payload: { command: 'navigate_waypoints', waypoints: [{ code, x, y, z, w }, ...] }
+  sendDestination(locationData) {
+    console.log('🚀 [DEMO] Published destination:', locationData);
+    const waypoints = locationData?.waypoints;
+    if (!Array.isArray(waypoints) || waypoints.length === 0) return;
+
+    if (this._travelTimer) clearInterval(this._travelTimer);
+
+    const path = [{ x: this.currentPose.x, y: this.currentPose.y }, ...waypoints.map((w) => ({ x: w.x, y: w.y }))];
+    const stepsPerSegment = 8;
+    const totalSteps = Math.max(1, (path.length - 1) * stepsPerSegment);
+    const stepDelayMs = 4000 / totalSteps;
+
+    let segmentIndex = 0;
+    let stepIndex = 0;
+
+    this._travelTimer = setInterval(() => {
+      if (segmentIndex >= path.length - 1) {
+        clearInterval(this._travelTimer);
+        this._travelTimer = null;
+        this._emitStatus('ARRIVED');
+        return;
+      }
+
+      stepIndex += 1;
+      const from = path[segmentIndex];
+      const to = path[segmentIndex + 1];
+      const t = stepIndex / stepsPerSegment;
+      this._emitPose({
+        x: from.x + (to.x - from.x) * t,
+        y: from.y + (to.y - from.y) * t,
+      });
+
+      if (stepIndex >= stepsPerSegment) {
+        segmentIndex += 1;
+        stepIndex = 0;
+      }
+    }, stepDelayMs);
+  }
+
+  sendInitialPose(x, y) {
+    console.log(`📍 [DEMO] Published initial pose: (${x}, ${y})`);
+    this._emitPose({ x, y });
+  }
+
+  sendMode(modeStr) {
+    console.log(`⚙️ [DEMO] Published mode: ${modeStr}`);
+    if (modeStr === 'REGISTER') {
+      setTimeout(() => this._emitStatus('REGISTER_DONE'), 1500);
+    }
+  }
+}
+
+const rosManager = DEMO_MODE ? new MockRosManager() : new RosManager();
 export default rosManager;

@@ -63,3 +63,16 @@ pkill -f node
 pkill -f chromium
 ```
 
+## 데모(Cloudflare Pages) 배포
+실제 백엔드/Jetson/RFID 하드웨어 없이 화면 흐름만 볼 수 있는 정적 데모용 배포다.
+`.env.production`(이 폴더에 커밋되어 있음)에 `VITE_DEMO_MODE=true`가 설정되어 있어
+`npm run build` 결과물은 자동으로 mock 데이터/ROS 시뮬레이션으로 동작한다.
+(라즈베리파이의 실제 `.env`를 쓰는 `npm run dev` 워크플로에는 영향 없음.)
+
+Cloudflare Pages 프로젝트 설정:
+- Root directory: `raspberry_pi/frontend`
+- Build command: `npm install && npm run build`
+- Build output directory: `dist`
+
+`public/_redirects`가 SPA 라우팅(새로고침/딥링크) 404를 방지한다.
+

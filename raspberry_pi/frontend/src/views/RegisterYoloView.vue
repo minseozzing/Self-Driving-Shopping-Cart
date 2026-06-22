@@ -13,8 +13,15 @@
           class="camera-frame rounded-xl elevation-3 d-flex align-center justify-center camera-frame-bg overflow-hidden"
           style="width: 100%; height: 100%; max-height: 75vh;">
           <!-- Live Camera Feed -->
-          <img v-if="isConnected" :src="videoUrl" alt="Robot Camera Feed"
+          <img v-if="isConnected && !DEMO_MODE" :src="videoUrl" alt="Robot Camera Feed"
             style="width: 100%; height: 100%; object-fit: contain;" />
+
+          <!-- 데모 모드: 실시간 영상 대신 안내 표시 -->
+          <div v-if="isConnected && DEMO_MODE" class="position-absolute text-white text-center">
+            <v-icon size="64" class="mb-2">mdi-camera-outline</v-icon>
+            <div class="text-h5">데모 모드</div>
+            <div class="text-subtitle-1 mt-2">실시간 카메라 영상은 제공되지 않습니다</div>
+          </div>
 
           <!-- Fallback if not connected -->
           <div v-if="!isConnected" class="position-absolute text-white text-center">
@@ -44,7 +51,7 @@
 import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import rosManager from '@/api/rosManager';
-import { JETSON_IP, JETSON_VIDEO_PORT } from '../config';
+import { JETSON_IP, JETSON_VIDEO_PORT, DEMO_MODE } from '../config';
 
 const router = useRouter();
 const isConnected = ref(false);

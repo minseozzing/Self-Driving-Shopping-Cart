@@ -54,13 +54,15 @@ import playIcon from '@/assets/play.png'
 import locationIcon from '@/assets/location.png'
 import martMapImg from '@/assets/mart_high_res.png'
 import rosManager from '@/api/rosManager'
-import { MAP_INFO } from '@/config'
+import { MAP_INFO, DEMO_MODE } from '@/config'
 import { useNavigationStore } from '@/store/navigation'
+import { useCartStore } from '@/store/cart'
 import * as mapRenderer from '@/utils/mapRenderer'
 
 const route = useRoute()
 const router = useRouter()
 const navStore = useNavigationStore()
+const cartStore = useCartStore()
 const isPaused = ref(false)
 const STORAGE_START = { code: 'STOR-001', x: 1.400, y: 1.46 }
 
@@ -159,6 +161,19 @@ onMounted(() => {
 
   // Handle window resize to keep map responsive if needed
   window.addEventListener('resize', drawMap)
+
+  // [DEMO] 실제 RFID 태깅 없이도, 상품 진열대까지 도착하면 해당 상품이 장바구니에
+  // 담긴 것처럼 흉내낸다(기존 RFID 스캔 처리 로직을 그대로 재사용).
+  if (DEMO_MODE) {
+    rosManager.onStatus((status) => {
+      if (status !== 'ARRIVED' || source.value !== 'products') return
+      const code = route.query.code
+      const product = cartStore.allProducts.find((p) => p.location?.location_code === code)
+      if (product) {
+        cartStore.handleRfidScan(product.product_id)
+      }
+    })
+  }
 })
 
 onUnmounted(() => {

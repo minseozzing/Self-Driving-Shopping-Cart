@@ -6,6 +6,7 @@ import { useUserStore } from '@/store/user';
 import { useNavigationStore } from '@/store/navigation';
 import { fetchLocationByCategory } from '@/api/locationApi';
 import rosManager from '@/api/rosManager';
+import { DEMO_MODE } from '@/config';
 
 const cartStore = useCartStore();
 const userStore = useUserStore();
@@ -45,16 +46,20 @@ onMounted(async () => {
     navigationStore.updateRobotLocation(data);
   });
 
-  const rfidServerIP = window.location.hostname;
-  const socket = new WebSocket(`ws://${rfidServerIP}:8765`);
+  // 데모 모드에서는 실제 RFID 리더가 없으므로 연결을 시도하지 않는다.
+  // (데모에서 장바구니 담김은 GuideView의 도착 시뮬레이션이 대신 트리거한다.)
+  if (!DEMO_MODE) {
+    const rfidServerIP = window.location.hostname;
+    const socket = new WebSocket(`ws://${rfidServerIP}:8765`);
 
-  socket.onmessage = (event) => {
-    const productId = event.data.trim();
-    if (productId) {
-      console.log('RFID scan received:', productId);
-      cartStore.handleRfidScan(productId);
-    }
-  };
+    socket.onmessage = (event) => {
+      const productId = event.data.trim();
+      if (productId) {
+        console.log('RFID scan received:', productId);
+        cartStore.handleRfidScan(productId);
+      }
+    };
+  }
 });
 
 watch(() => userStore.token, (nextToken, prevToken) => {

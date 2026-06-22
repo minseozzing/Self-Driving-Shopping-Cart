@@ -7,8 +7,14 @@
         <v-card
           class="camera-frame rounded-xl elevation-3 d-flex align-center justify-center camera-frame-bg overflow-hidden"
           style="width: 100%; height: 100%; max-height: 80vh;">
-          <img v-if="isConnected" :src="videoUrl" alt="Robot Camera Feed"
+          <img v-if="isConnected && !DEMO_MODE" :src="videoUrl" alt="Robot Camera Feed"
             style="width: 100%; height: 100%; object-fit: contain;" />
+
+          <div v-if="isConnected && DEMO_MODE" class="position-absolute text-white text-center">
+            <v-icon size="64" class="mb-2">mdi-camera-outline</v-icon>
+            <div class="text-h5">데모 모드</div>
+            <div class="text-subtitle-1 mt-2">실시간 카메라 영상은 제공되지 않습니다</div>
+          </div>
 
           <div v-if="!isConnected" class="position-absolute text-white text-center">
             <v-icon size="64" class="mb-2">mdi-wifi-off</v-icon>
@@ -52,7 +58,7 @@ import rosManager from '@/api/rosManager';
 import iconToList from '@/assets/ToListGreen.png';
 import pauseIcon from '@/assets/Stop.png';
 import playIcon from '@/assets/play.png';
-import { JETSON_IP, JETSON_VIDEO_PORT } from '../config';
+import { JETSON_IP, JETSON_VIDEO_PORT, DEMO_MODE } from '../config';
 
 const router = useRouter();
 const isConnected = ref(false);

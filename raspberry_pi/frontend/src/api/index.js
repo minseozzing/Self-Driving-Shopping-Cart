@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { useUserStore } from '@/store/user';
-import { API_URL } from '@/config';
+import { API_URL, DEMO_MODE } from '@/config';
+import { mockAdapter } from './mockAdapter';
 
 const api = axios.create({
   baseURL: API_URL,
@@ -8,6 +9,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  ...(DEMO_MODE ? { adapter: mockAdapter } : {}),
 })
 
 // 2. [요청 인터셉터] 전송 전 토큰 실어 보내기
